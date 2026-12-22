@@ -21,7 +21,7 @@ export async function saveRecord(collection: Collection, id: string, fields: Rec
     if (!(collection in schemas)) return {ok:false as const,error:'Unknown collection.'};
     const result = schemas[collection].safeParse(fields);
     if (!result.success) return {ok:false as const,error:result.error.issues[0]?.message ?? 'Check the form.'};
-    updateWorkspace(data => {
+    await updateWorkspace(data => {
       if (collection === 'org') { data.org = result.data as Workspace['org']; return; }
       const rows = data[collection] as unknown as Array<Record<string,unknown>>;
       const existing = rows.find(r=>r.id===id);
@@ -29,47 +29,47 @@ export async function saveRecord(collection: Collection, id: string, fields: Rec
       if (existing) Object.assign(existing,result.data);
       else rows.unshift({...result.data,id:randomUUID(),...(collection==='leads'?{created:new Date().toISOString()}: {})});
     });
-    return {ok:true as const,data:readWorkspace()};
+    return {ok:true as const,data:await readWorkspace()};
   } catch { return {ok:false as const,error:'Could not save this record. Please try again.'}; }
 }
 export async function removeRecord(collection: Exclude<Collection,'org'>, id: string) {
   try {
     if (!(collection in schemas) || !id) throw new Error();
-    updateWorkspace(data => {
+    await updateWorkspace(data => {
       const rows = data[collection] as unknown as Array<{id:string}>;
       const index = rows.findIndex(r=>r.id===id);
       if (index < 0) throw new Error();
       rows.splice(index,1);
     });
-    return {ok:true as const,data:readWorkspace()};
+    return {ok:true as const,data:await readWorkspace()};
   } catch { return {ok:false as const,error:'Could not remove this record.'}; }
 }
 export async function addMessage(conversation: string, body: string) {
   const parsed = z.string().trim().min(1).max(2000).safeParse(body);
   if (!parsed.success) return {ok:false as const,error:'Enter a message of up to 2,000 characters.'};
   try {
-    updateWorkspace(data=>{
+    await updateWorkspace(data=>{
       const chat=data.conversations.find(c=>c.id===conversation);
       if (!chat) throw new Error();
       const created=new Date().toISOString();
       data.messages.push({id:randomUUID(),conversation,body:parsed.data,sender:'Agent',created});
       chat.updated=created;
     });
-    return {ok:true as const,data:readWorkspace()};
+    return {ok:true as const,data:await readWorkspace()};
   } catch { return {ok:false as const,error:'Could not save the message.'}; }
 }
 export async function updateConversation(id: string, status: string) {
   if (!['Open','Pending','Resolved'].includes(status)) return {ok:false as const,error:'Invalid status.'};
   try {
-    updateWorkspace(data=>{const c=data.conversations.find(c=>c.id===id); if(!c) throw new Error(); c.status=status;});
-    return {ok:true as const,data:readWorkspace()};
+    await updateWorkspace(data=>{const c=data.conversations.find(c=>c.id===id); if(!c) throw new Error(); c.status=status;});
+    return {ok:true as const,data:await readWorkspace()};
   } catch { return {ok:false as const,error:'Could not update conversation.'}; }
 }
 export async function submitEnquiry(input: {name:string;email:string;program:string;message:string}) {
   const parsed=z.object({name:required,email:z.email(),program:text,message:text}).safeParse(input);
   if (!parsed.success) return {ok:false as const,error:'Enter a name and valid email address.'};
   try {
-    updateWorkspace(data=>{
+    await updateWorkspace(data=>{
       const {name,email,program,message}=parsed.data;
       const id=randomUUID(), conversation=randomUUID(), created=new Date().toISOString();
       data.leads.unshift({id,name,email,program,phone:'',source:'Website',stage:'New',assigned:'',notes:'',created});
@@ -84,12 +84,12 @@ export async function importLeads(rows:Record<string,string>[]) {
   const parsed=z.array(schemas.leads).safeParse(rows);
   if(!parsed.success) return {ok:false as const,error:'Check the CSV columns and required names.'};
   try {
-    updateWorkspace(data=>{
+    await updateWorkspace(data=>{
       for(const row of parsed.data) {
         if(row.email&&data.leads.some(l=>l.email.toLowerCase()===row.email.toLowerCase())) continue;
         data.leads.unshift({...row,id:randomUUID(),created:new Date().toISOString()});
       }
     });
-    return {ok:true as const,data:readWorkspace()};
+    return {ok:true as const,data:await readWorkspace()};
   } catch {return {ok:false as const,error:'Could not import enquiries.'};}
 }

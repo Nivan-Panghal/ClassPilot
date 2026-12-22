@@ -6,7 +6,7 @@ Completed the initial Next.js foundation, design system, local persistence and p
 
 ## Phase 1 — Institute setup
 
-Local profile editing and a resumable checklist are available. Account signup, invitations, membership and the Supabase application connection remain outstanding.
+First-run institute creation, profile editing and a resumable checklist are available. An optional PostgreSQL development store is implemented using SQL file 002. Live Supabase verification, account signup, invitations and multi-institute membership remain outstanding.
 
 ## Phase 2 — CRM
 

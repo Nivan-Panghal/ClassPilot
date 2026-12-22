@@ -210,7 +210,7 @@ function rowDetail(row:object) {
   if ('trigger' in r) return `${r.trigger} · ${r.enabled?'Draft enabled':'Draft disabled'}`;
   return '';
 }
-export function WorkspaceApp({initial,section,asOf}:{initial:Workspace;section:Section;asOf:number}) {
+export function WorkspaceApp({initial,section,asOf,mode}:{initial:Workspace;section:Section;asOf:number;mode:string}) {
   const [data,setData]=useState(initial);
   const [days,setDays]=useState(30);
   const [editor,setEditor]=useState<Editor|null>(null);
@@ -242,7 +242,7 @@ export function WorkspaceApp({initial,section,asOf}:{initial:Workspace;section:S
     </aside>
     <div className="main-shell"><header className="topbar"><button className="icon-btn mobile-menu" onClick={()=>setMobile(true)} aria-label="Open navigation"><Menu size={20}/></button>
       <div className="crumb"><span>Workspace</span><ChevronRight size={15}/><b>{labelFor(section)}</b></div>
-      <div className="top-actions"><span className="sample-label"><i/> Local workspace</span><button className="search-trigger" onClick={()=>{setSearch('');setGlobalSearch(true);}}><Search size={17}/><span>Search</span></button>
+      <div className="top-actions"><span className="sample-label"><i/> {mode==='postgres'?'PostgreSQL workspace':'Local workspace'}</span><button className="search-trigger" onClick={()=>{setSearch('');setGlobalSearch(true);}}><Search size={17}/><span>Search</span></button>
       <button className="icon-btn notification-btn" onClick={()=>setNotifications(!notifications)} aria-label="Show notifications"><Bell size={19}/><i/></button>
       {notifications&&<div className="notification-pop"><b>Follow-up reminders</b>{data.tasks.filter(t=>!t.done).slice(0,4).map(t=><Link href="/workspace/tasks" key={t.id}>{t.title}</Link>)}{!data.tasks.some(t=>!t.done)&&<p>No pending tasks.</p>}</div>}</div>
     </header>

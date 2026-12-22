@@ -11,9 +11,9 @@ npm ci
 npm run dev
 ~~~
 
-Open http://localhost:3000 for the workspace, http://localhost:3000/welcome for the product page, or http://localhost:3000/enquire for the local enquiry form.
+Open http://localhost:3000 for institute setup, http://localhost:3000/welcome for the product page, or http://localhost:3000/enquire for the enquiry form after setup.
 
-The first request creates `.data/classpilot.sqlite` with fictional sample records. Changes persist in that file. Stop the server before manually replacing local data.
+New workspaces start empty. By default changes persist in `.data/classpilot.sqlite`. Existing local databases are preserved. To use Supabase PostgreSQL for development, follow [environment setup](docs/ENVIRONMENT_SETUP.md).
 
 ## Checks
 
@@ -32,4 +32,4 @@ Replies are saved locally. WhatsApp messages are not sent. Staff directory entri
 
 ## Founder setup
 
-See [environment setup](docs/ENVIRONMENT_SETUP.md) and [implementation status](docs/IMPLEMENTATION_PLAN.md). The SQL in `database/` is a relational design draft for a future PostgreSQL implementation. It is not connected to the application and is not a production migration. Do not run it against a live project without completing the deployment design and review.
+See [environment setup](docs/ENVIRONMENT_SETUP.md) and [implementation status](docs/IMPLEMENTATION_PLAN.md). SQL 001 is a relational design draft. SQL 002 creates the single-workspace development store used by the application. Account signup and multi-institute operation remain unimplemented. Use fictional data only.
