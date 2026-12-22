@@ -17,6 +17,14 @@ const schemas = {
   org:z.object({name:required,type:required,description:text,location:text,email:text,website:text,timezone:required,language:required,assistantName:required}),
 };
 type Collection = keyof typeof schemas;
+export async function saveWhatsAppPlan(input:unknown) {
+  const parsed=z.object({mode:z.enum(['development','production']),businessReady:z.boolean(),numberReady:z.boolean(),existingApp:z.boolean()}).safeParse(input);
+  if(!parsed.success) return {ok:false as const,error:'Check your preparation choices.'};
+  try {
+    await updateWorkspace(data=>{data.whatsappPlan=parsed.data;});
+    return {ok:true as const,data:await readWorkspace()};
+  } catch {return {ok:false as const,error:'Could not save the preparation checklist.'};}
+}
 export async function saveRecord(collection: Collection, id: string, fields: Record<string,string>) {
   try {
     if (!(collection in schemas)) return {ok:false as const,error:'Unknown collection.'};

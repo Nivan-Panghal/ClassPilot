@@ -19,8 +19,8 @@ try {
   const homeBody=await home.text();
   const initialized=homeBody.includes('WORKSPACE OVERVIEW');
   const checks=initialized
-    ? [['/','Overview'],['/workspace/leads','Track enquiries'],['/workspace/setup','Setup guide'],['/enquire','Enquire at'],['/welcome','Every enquiry']]
-    : [['/','Create your institute workspace'],['/start','Create your institute workspace'],['/workspace/leads','Create your institute workspace'],['/welcome','Every enquiry']];
+    ? [['/','Overview'],['/workspace/leads','Track enquiries'],['/workspace/setup','Setup guide'],['/workspace/whatsapp','Connection status'],['/enquire','Enquire at'],['/welcome','From first enquiry']]
+    : [['/','Create your institute workspace'],['/start','Create your institute workspace'],['/workspace/leads','Create your institute workspace'],['/welcome','From first enquiry']];
   for(const [path,expected] of checks) {
     const response=await fetch('http://127.0.0.1:'+port+path);
     assert.equal(response.status,200,path);

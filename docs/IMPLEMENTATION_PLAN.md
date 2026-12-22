@@ -20,7 +20,7 @@ The local enquiry form creates a lead and conversation. A test widget opens the 
 
 ## Phase 4 — WhatsApp
 
-Provider integration, per-institute onboarding, delivery and templates remain outstanding.
+The WhatsApp preparation screen saves a checklist and planned environment. It always displays the channel as disconnected. Provider integration, per-institute onboarding, delivery and templates remain outstanding.
 
 ## Phase 5 — AI and knowledge
 

@@ -12,6 +12,7 @@ import { stages, setupSteps, answerFromKnowledge, type Workspace, type Section }
 import { saveRecord, removeRecord, addMessage, updateConversation, importLeads } from '@/app/actions';
 import { parseCsv, formatCsv } from '@/lib/csv';
 import { INDIA_TIME_ZONE, formatIndiaDate, indiaDateKey, isDueTodayOrOverdue } from '@/lib/dates';
+import { WhatsAppSetup } from './whatsapp-setup';
 
 const nav: {title:string; items:{id:Section;label:string;icon:LucideIcon}[]}[] = [
   {title:'Workspace',items:[
@@ -28,7 +29,7 @@ const nav: {title:string; items:{id:Section;label:string;icon:LucideIcon}[]}[] =
     {id:'settings',label:'Settings',icon:Settings2}
   ]}
 ];
-const labelFor = (id:Section) => id==='setup'?'Workspace setup':nav.flatMap(g=>g.items).find(i=>i.id===id)?.label ?? 'Overview';
+const labelFor = (id:Section) => id==='setup'?'Workspace setup':id==='whatsapp'?'WhatsApp setup':nav.flatMap(g=>g.items).find(i=>i.id===id)?.label ?? 'Overview';
 const href = (id:Section) => id==='overview'?'/':`/workspace/${id}`;
 const initials = (name:string) => name.split(' ').filter(Boolean).slice(0,2).map(s=>s[0]).join('').toUpperCase();
 const prettyDate = formatIndiaDate;
@@ -198,6 +199,7 @@ const descriptions:Partial<Record<Section,string>> = {
   settings:'Update your institute profile and assistant preferences.'
 };
 descriptions.setup='Set up your institute at your own pace. Your changes are saved as you go.';
+descriptions.whatsapp='Prepare your institute’s WhatsApp Business connection.';
 const collectionFor:Partial<Record<Section,Collection>>={leads:'leads',programs:'programs',tasks:'tasks',knowledge:'knowledge',team:'team',automations:'rules',settings:'org'};
 function rowTitle(row:object) {
   const r=row as Record<string,unknown>;
@@ -206,7 +208,7 @@ function rowTitle(row:object) {
 function rowDetail(row:object) {
   const r=row as Record<string,unknown>;
   if ('duration' in r) return [r.duration,r.mode,r.fee?`Fee: ${r.fee}`:''].filter(Boolean).join(' · ');
-  if ('due' in r) return `Due ${prettyDate(String(r.due))} · ${r.priority} priority`;
+  if ('due' in r) return `${r.done?'Completed':`Due ${prettyDate(String(r.due))}`} · ${r.priority} priority`;
   if ('answer' in r) return String(r.answer);
   if ('role' in r) return `${r.email} · ${r.role}`;
   if ('trigger' in r) return `${r.trigger} · ${r.enabled?'Draft enabled':'Draft disabled'}`;
@@ -225,6 +227,7 @@ export function WorkspaceApp({initial,section,asOf,mode}:{initial:Workspace;sect
   const [notifications,setNotifications]=useState(false);
   const [view,setView]=useState<'list'|'board'>('list');
   const [stageFilter,setStageFilter]=useState('All stages');
+  const [taskFilter,setTaskFilter]=useState('All');
   const collection=collectionFor[section];
   const notify=(s:string)=>{setNotice(s);window.setTimeout(()=>setNotice(''),4000);};
   const saved=(d:Workspace)=>{setData(d);notify('Changes saved.');};
@@ -234,6 +237,13 @@ export function WorkspaceApp({initial,section,asOf,mode}:{initial:Workspace;sect
       sections:nav.flatMap(g=>g.items).filter(i=>i.label.toLowerCase().includes(q))};
   },[data,search]);
   const rows=collection&&collection!=='org'&&collection!=='leads'?data[collection]:[];
+  const visibleRows=section==='tasks'?data.tasks.filter(t=>{
+    const due=indiaDateKey(t.due),today=indiaDateKey(asOf);
+    if(taskFilter==='Completed') return Boolean(t.done);
+    if(taskFilter==='Due today') return !t.done&&due===today;
+    if(taskFilter==='Overdue') return !t.done&&Boolean(due)&&due<today;
+    return true;
+  }):rows;
   return <div className="app-shell">
     {mobile&&<div className="mobile-scrim" onClick={()=>setMobile(false)}/>}
     <aside className={`sidebar ${mobile?'shown':''}`}>
@@ -260,7 +270,8 @@ export function WorkspaceApp({initial,section,asOf,mode}:{initial:Workspace;sect
         </section>}
         {section==='assistant'&&<AssistantPanel data={data}/>}
         {section==='settings'&&<section className="card settings-card"><div className="card-head"><div><h2>Institute profile</h2><p>Details used throughout your workspace</p></div><button className="btn secondary" onClick={()=>setEditor(editorFor('org',data.org))}>Edit profile</button></div><dl className="profile-grid">{Object.entries(data.org).map(([k,v])=><div key={k}><dt>{k.replace(/([A-Z])/g,' $1')}</dt><dd>{k==='timezone'?'India Standard Time (IST)':v||'Not set'}</dd></div>)}</dl></section>}
-        {section==='integrations'&&<div className="integration-grid">{[{name:'Website enquiry form',detail:'Preview the local enquiry capture form.',link:'/enquire'},{name:'WhatsApp Cloud API',detail:'Meta connection requires a configured business account.'},{name:'OpenAI',detail:'The assistant currently uses a development mock.'}].map(i=><section className="card integration" key={i.name}><span className="metric-icon blue"><Plug size={20}/></span><h2>{i.name}</h2><p>{i.detail}</p>{i.link?<Link className="btn secondary" href={i.link}>Open form <ArrowUpRight size={15}/></Link>:<span className="badge neutral"><i/> Not connected</span>}</section>)}</div>}
+        {section==='integrations'&&<div className="integration-grid">{[{name:'Website enquiry form',detail:'Preview the local enquiry capture form.',link:'/enquire',action:'Open form'},{name:'WhatsApp Business',detail:'Prepare a separate business connection for your institute.',link:'/workspace/whatsapp',action:'Open setup'},{name:'OpenAI',detail:'The assistant currently uses a development mock.'}].map(i=><section className="card integration" key={i.name}><span className="metric-icon blue"><Plug size={20}/></span><h2>{i.name}</h2><p>{i.detail}</p>{i.link?<Link className="btn secondary" href={i.link}>{i.action} <ArrowUpRight size={15}/></Link>:<span className="badge neutral"><i/> Not connected</span>}</section>)}</div>}
+        {section==='whatsapp'&&<WhatsAppSetup data={data} onSaved={setData} notify={notify}/>}
         {section==='integrations'&&<WidgetSetup notify={notify}/>}
         {section==='analytics'&&<Overview data={data} days={days} setDays={setDays} now={asOf}/>}
         {section==='leads'&&<section className="card"><div className="list-toolbar"><label className="search-field"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search enquiries"/></label>
@@ -281,10 +292,17 @@ export function WorkspaceApp({initial,section,asOf,mode}:{initial:Workspace;sect
           <div className="pipeline">{stages.filter(s=>stageFilter==='All stages'||s===stageFilter).map(s=><div className="pipeline-column" key={s}><h3>{s}</h3>{matches.leads.filter(l=>l.stage===s).map(l=><button key={l.id} onClick={()=>setEditor(editorFor('leads',l))}><b>{l.name}</b><small>{l.program||'General enquiry'}</small></button>)}</div>)}</div>}
         </section>}
         {collection&&collection!=='org'&&collection!=='leads'&&<section className="card record-list">
+          {section==='tasks'&&<div className="list-toolbar"><label className="plan-mode">Show tasks<select value={taskFilter} onChange={e=>setTaskFilter(e.target.value)}>{['All','Due today','Overdue','Completed'].map(f=><option key={f}>{f}</option>)}</select></label></div>}
           {section==='automations'&&<p className="info-note">Rules are saved as drafts. A background worker is required to run them.</p>}
           {section==='team'&&<p className="info-note">This local directory does not send invitations or grant account access.</p>}
-          {rows.map(row=><div className="record-row" key={row.id}><div><h3>{rowTitle(row)}</h3><p>{rowDetail(row)}</p></div><div className="row-actions"><button className="btn secondary" onClick={()=>setEditor(editorFor(collection,row))}>Edit</button><button className="icon-btn" aria-label={`Remove ${rowTitle(row)}`} onClick={()=>setRemove({collection,id:row.id,name:rowTitle(row)})}><X size={16}/></button></div></div>)}
-          {!rows.length&&<p className="empty">No records yet. Add one to get started.</p>}
+          {visibleRows.map(row=><div className="record-row" key={row.id}><div><h3>{rowTitle(row)}</h3><p>{rowDetail(row)}</p></div><div className="row-actions">
+            {section==='tasks'&&'done' in row&&<button className="btn secondary" disabled={pending} onClick={()=>start(async()=>{
+              const values=editorFor('tasks',row).values;
+              const result=await saveRecord('tasks',row.id,{...values,done:row.done?'0':'1'});
+              if(result.ok) saved(result.data);else notify(result.error);
+            })}>{row.done?'Reopen':'Complete'}</button>}
+            <button className="btn secondary" onClick={()=>setEditor(editorFor(collection,row))}>Edit</button><button className="icon-btn" aria-label={`Remove ${rowTitle(row)}`} onClick={()=>setRemove({collection,id:row.id,name:rowTitle(row)})}><X size={16}/></button></div></div>)}
+          {!visibleRows.length&&<p className="empty">No matching records.</p>}
         </section>}
       </>}
     </main></div>
