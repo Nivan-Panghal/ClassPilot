@@ -1,0 +1,298 @@
+'use client';
+import { useMemo, useState, useTransition, type FormEvent, type ReactNode } from 'react';
+import Link from 'next/link';
+import {
+  LayoutDashboard, Inbox, UsersRound, BookOpen, ListTodo, Sparkles, LibraryBig,
+  Workflow, ChartNoAxesCombined, UserRound, Plug, Settings2, ChevronDown,
+  ChevronRight, Search, Bell, Menu, ArrowUpRight, ArrowRight, MessagesSquare,
+  UserPlus, CalendarDays, Target, Check, Circle, X, Plus, Building2, Clock3,
+  SlidersHorizontal, type LucideIcon
+} from 'lucide-react';
+import { stages, setupSteps, answerFromKnowledge, type Workspace, type Section } from '@/lib/domain';
+import { saveRecord, removeRecord, addMessage, updateConversation, importLeads } from '@/app/actions';
+import { parseCsv, formatCsv } from '@/lib/csv';
+
+const nav: {title:string; items:{id:Section;label:string;icon:LucideIcon}[]}[] = [
+  {title:'Workspace',items:[
+    {id:'overview',label:'Overview',icon:LayoutDashboard},{id:'inbox',label:'Inbox',icon:Inbox},
+    {id:'leads',label:'Leads',icon:UsersRound},{id:'programs',label:'Programs',icon:BookOpen},
+    {id:'tasks',label:'Tasks & follow-ups',icon:ListTodo}
+  ]},
+  {title:'Intelligence',items:[
+    {id:'assistant',label:'AI assistant',icon:Sparkles},{id:'knowledge',label:'Knowledge base',icon:LibraryBig},
+    {id:'automations',label:'Automations',icon:Workflow},{id:'analytics',label:'Analytics',icon:ChartNoAxesCombined}
+  ]},
+  {title:'Management',items:[
+    {id:'team',label:'Team',icon:UserRound},{id:'integrations',label:'Integrations',icon:Plug},
+    {id:'settings',label:'Settings',icon:Settings2}
+  ]}
+];
+const labelFor = (id:Section) => id==='setup'?'Workspace setup':nav.flatMap(g=>g.items).find(i=>i.id===id)?.label ?? 'Overview';
+const href = (id:Section) => id==='overview'?'/':`/workspace/${id}`;
+const initials = (name:string) => name.split(' ').filter(Boolean).slice(0,2).map(s=>s[0]).join('').toUpperCase();
+const prettyDate = (value:string) => new Date(value).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+const colors = ['blue','violet','teal','amber','rose'];
+function Avatar({name,index=0}:{name:string;index?:number}) {
+  return <span className={`avatar ${colors[index%colors.length]}`}>{initials(name)}</span>;
+}
+function Badge({children}:{children:string}) {
+  const tone = children==='Converted'||children==='Resolved'?'green':children==='New'||children==='Open'?'blue':children==='Lost'?'rose':children==='Interested'?'violet':'neutral';
+  return <span className={`badge ${tone}`}><i/>{children}</span>;
+}
+type Collection = 'leads'|'programs'|'tasks'|'knowledge'|'team'|'rules'|'org';
+type Editor = { collection:Collection; id:string; values:Record<string,string> };
+type Field = {key:string;label:string;type?:'textarea'|'select'|'date'|'email';options?:string[];required?:boolean};
+const fields:Record<Collection,Field[]> = {
+  leads:[{key:'name',label:'Full name',required:true},{key:'email',label:'Email',type:'email'},{key:'phone',label:'Phone'},{key:'program',label:'Program'},{key:'source',label:'Source',type:'select',options:['Website','WhatsApp','Referral','Other']},{key:'stage',label:'Stage',type:'select',options:[...stages]},{key:'assigned',label:'Assigned to'},{key:'notes',label:'Notes',type:'textarea'}],
+  programs:[{key:'name',label:'Program name',required:true},{key:'description',label:'Description',type:'textarea'},{key:'duration',label:'Duration'},{key:'fee',label:'Fee'},{key:'mode',label:'Delivery mode',type:'select',options:['Online','In person','Hybrid']}],
+  tasks:[{key:'title',label:'Task title',required:true},{key:'due',label:'Due date',type:'date',required:true},{key:'priority',label:'Priority',type:'select',options:['Low','Medium','High']},{key:'lead',label:'Lead ID'},{key:'description',label:'Description',type:'textarea'},{key:'done',label:'Status',type:'select',options:['0','1']}],
+  knowledge:[{key:'question',label:'Question',required:true},{key:'answer',label:'Approved answer',type:'textarea',required:true},{key:'enabled',label:'Enabled',type:'select',options:['1','0']}],
+  team:[{key:'name',label:'Name',required:true},{key:'email',label:'Email',type:'email',required:true},{key:'role',label:'Role',type:'select',options:['Agent','Manager','Admin','Owner']}],
+  rules:[{key:'name',label:'Rule name',required:true},{key:'trigger',label:'Trigger',type:'select',options:['Lead created','Task due','New message']},{key:'enabled',label:'Enabled',type:'select',options:['0','1']}],
+  org:[{key:'name',label:'Institute name',required:true},{key:'type',label:'Institute type',required:true},{key:'description',label:'Description',type:'textarea'},{key:'location',label:'Location'},{key:'email',label:'Contact email',type:'email'},{key:'website',label:'Website'},{key:'timezone',label:'Time zone',required:true},{key:'language',label:'Language',required:true},{key:'assistantName',label:'Assistant name',required:true}]
+};
+function editorFor(collection:Collection, row?:object):Editor {
+  const values:Record<string,string> = {};
+  for (const f of fields[collection]) values[f.key]=f.options?.[0]??'';
+  if (row) for (const [k,v] of Object.entries(row)) values[k]=String(v);
+  if (values.due) values.due=values.due.slice(0,10);
+  return {collection,id:row && 'id' in row?String(row.id):'',values};
+}
+function EditorDialog({editor,data,onClose,onSaved}:{editor:Editor;data:Workspace;onClose:()=>void;onSaved:(d:Workspace)=>void}) {
+  const [values,setValues]=useState(editor.values);
+  const [error,setError]=useState('');
+  const [pending,start]=useTransition();
+  function submit(e:FormEvent) {
+    e.preventDefault();
+    start(async()=>{const result=await saveRecord(editor.collection,editor.id,values);
+      if(result.ok) {onSaved(result.data);onClose();} else setError(result.error);
+    });
+  }
+  return <div className="overlay" onMouseDown={onClose}><div className="dialog" role="dialog" aria-modal="true" aria-label="Edit record" onMouseDown={e=>e.stopPropagation()}>
+    <div className="dialog-head"><h2>{editor.id||editor.collection==='org'?'Edit':'Add'} {editor.collection==='org'?'institute':editor.collection==='knowledge'?'FAQ':editor.collection==='tasks'?'task':editor.collection==='team'?'team member':editor.collection==='rules'?'rule':editor.collection.slice(0,-1)}</h2><button className="icon-btn" onClick={onClose} aria-label="Close"><X size={19}/></button></div>
+    <form onSubmit={submit}><div className="form-grid">{fields[editor.collection].map(f=><label key={f.key} className={f.type==='textarea'?'full':''}>{f.label}
+      {f.type==='textarea'?<textarea value={values[f.key]} onChange={e=>setValues({...values,[f.key]:e.target.value})} required={f.required} rows={3}/>:
+      f.type==='select'?<select value={values[f.key]} onChange={e=>setValues({...values,[f.key]:e.target.value})}>{f.options?.map(o=><option key={o} value={o}>{f.key==='done'||f.key==='enabled'?(o==='1'?'Yes':'No'):o}</option>)}</select>:
+      <input type={f.type??'text'} value={values[f.key]} required={f.required} list={['program','assigned','lead'].includes(f.key)?`options-${f.key}`:undefined} onChange={e=>setValues({...values,[f.key]:e.target.value})}/>}</label>)}</div>
+      <datalist id="options-program">{data.programs.map(p=><option key={p.id} value={p.name}/>)}</datalist>
+      <datalist id="options-assigned">{data.team.map(m=><option key={m.id} value={m.name}/>)}</datalist>
+      <datalist id="options-lead">{data.leads.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</datalist>
+      {error&&<p className="error">{error}</p>}<div className="dialog-actions"><button type="button" className="btn secondary" onClick={onClose}>Cancel</button><button className="btn primary" disabled={pending}>{pending?'Saving…':'Save changes'}</button></div>
+    </form></div></div>;
+}
+function Chart({leads,days,now}:{leads:Workspace['leads'];days:number;now:number}) {
+  const count=7;
+  const values=Array.from({length:count},(_,i)=>{
+    const end=now-(count-1-i)*days/count*86400000;
+    const start=end-days/count*86400000;
+    return leads.filter(l=>new Date(l.created).getTime()>start&&new Date(l.created).getTime()<=end).length;
+  });
+  const max=Math.max(4,...values), width=650, height=168;
+  const pts=values.map((v,i)=>[i*width/(count-1),height-v/max*height]);
+  let line=`M ${pts[0][0]} ${pts[0][1]}`;
+  for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],m=(a[0]+b[0])/2;line+=` C ${m} ${a[1]}, ${m} ${b[1]}, ${b[0]} ${b[1]}`;}
+  return <div className="chart">
+    <div className="y-labels">{[1,.75,.5,.25,0].map(n=><span key={n}>{Math.round(max*n)}</span>)}</div>
+    <div className="plot"><svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" role="img" aria-label="Enquiry volume over the selected period">
+      <defs><linearGradient id="area" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#3984ff" stopOpacity=".33"/><stop offset="100%" stopColor="#3984ff" stopOpacity=".015"/></linearGradient></defs>
+      {[0,.25,.5,.75,1].map(n=><line key={n} x1="0" x2={width} y1={height*n} y2={height*n} stroke="#273143" strokeDasharray="4 5" vectorEffect="non-scaling-stroke"/>)}
+      <path d={`${line} L ${width} ${height} L 0 ${height} Z`} fill="url(#area)"/>
+      <path d={line} fill="none" stroke="#4b91ff" strokeWidth="3" vectorEffect="non-scaling-stroke" strokeLinecap="round"/>
+    </svg><div className="x-labels">{values.map((_,i)=><span key={i}>{prettyDate(new Date(now-(count-1-i)*days/count*86400000).toISOString())}</span>)}</div></div>
+  </div>;
+}
+function Overview({data,days,setDays,now}:{data:Workspace;days:number;setDays:(n:number)=>void;now:number}) {
+  const recent=data.leads.filter(l=>now-new Date(l.created).getTime()<days*86400000);
+  const converted=recent.filter(l=>l.stage==='Converted').length;
+  const due=data.tasks.filter(t=>!t.done&&new Date(t.due).getTime()<=now+86400000).length;
+  const metrics=[
+    {label:'New enquiries',value:recent.length,icon:UserPlus,detail:`In the last ${days} days`,color:'blue'},
+    {label:'Open conversations',value:data.conversations.filter(c=>c.status==='Open').length,icon:MessagesSquare,detail:'Awaiting a response',color:'violet'},
+    {label:'Follow-ups due',value:due,icon:CalendarDays,detail:'Today or overdue',color:'amber'},
+    {label:'Conversion rate',value:`${recent.length?Math.round(converted/recent.length*100):0}%`,icon:Target,detail:`${converted} converted enquiries`,color:'green'}
+  ];
+  const steps=setupSteps(data), completed=steps.filter(s=>s.done).length;
+  return <>
+    <div className="page-heading"><div><div className="eyebrow"><span className="live-dot"/> WORKSPACE OVERVIEW</div><h1>Overview</h1><p>Here’s what’s happening at {data.org.name}.</p></div>
+      <label className="range"><CalendarDays size={16}/><select value={days} onChange={e=>setDays(Number(e.target.value))}><option value={7}>Last 7 days</option><option value={30}>Last 30 days</option><option value={90}>Last 90 days</option></select><ChevronDown size={15}/></label>
+    </div>
+    <div className="metrics">{metrics.map(m=><div className="metric card" key={m.label}><div className="metric-top"><span>{m.label}</span><span className={`metric-icon ${m.color}`}><m.icon size={19}/></span></div><strong>{m.value}</strong><small>{m.detail}</small></div>)}</div>
+    <div className="overview-grid">
+      <section className="card chart-card"><div className="card-head"><div><h2>Enquiry activity</h2><p>Enquiries received over time</p></div><span className="legend"><i/> Enquiries</span></div><Chart leads={data.leads} days={days} now={now}/></section>
+      <section className="card setup-card"><div className="card-head"><div><h2>Setup checklist</h2><p>Get your workspace ready</p></div><span className="setup-icon"><SlidersHorizontal size={17}/></span></div>
+        <div className="progress-label"><span>Setup progress</span><b>{completed} of {steps.length}</b></div><div className="progress"><i style={{width:`${completed/steps.length*100}%`}}/></div>
+        <div className="steps">{[...steps].sort((a,b)=>Number(a.done)-Number(b.done)).slice(0,3).map(s=><Link href={href(s.section)} key={s.label}><span className={s.done?'step-done':'step-pending'}>{s.done?<Check size={13}/>:<Circle size={13}/>}</span><span>{s.label}</span><ChevronRight size={15}/></Link>)}</div>
+        <Link className="text-link" href="/workspace/setup">Continue setup <ArrowRight size={15}/></Link>
+      </section>
+    </div>
+    <section className="card recent"><div className="card-head"><div><h2>Recent enquiries</h2><p>Latest leads across your channels</p></div><Link className="btn secondary" href="/workspace/leads">View all leads <ArrowUpRight size={15}/></Link></div>
+      <LeadTable leads={[...data.leads].sort((a,b)=>b.created.localeCompare(a.created)).slice(0,5)}/>
+    </section>
+  </>;
+}
+function LeadTable({leads,onEdit}:{leads:Workspace['leads'];onEdit?:(row:Workspace['leads'][number])=>void}) {
+  return <div className="table-wrap"><table><thead><tr><th>Enquiry</th><th>Program</th><th>Source</th><th>Status</th><th>Added</th>{onEdit&&<th/>}</tr></thead>
+    <tbody>{leads.map((l,i)=><tr key={l.id}><td><div className="person"><Avatar name={l.name} index={i}/><span><b>{l.name}</b><small>{l.email||l.phone||'No contact details'}</small></span></div></td><td>{l.program||'—'}</td><td>{l.source}</td><td><Badge>{l.stage}</Badge></td><td>{prettyDate(l.created)}</td>{onEdit&&<td><button className="icon-btn" onClick={()=>onEdit(l)} aria-label={`Edit ${l.name}`}><ChevronRight size={17}/></button></td>}</tr>)}</tbody></table>
+    {!leads.length&&<p className="empty">No enquiries found.</p>}</div>;
+}
+function exportLeads(leads:Workspace['leads']) {
+  const keys=['name','email','phone','program','source','stage','assigned','notes'] as const;
+  const csv=formatCsv([[...keys],...leads.map(l=>keys.map(k=>l[k]))]);
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='classpilot-enquiries.csv';a.click();URL.revokeObjectURL(url);
+}
+
+function InboxPanel({data,onSaved,notify}:{data:Workspace;onSaved:(d:Workspace)=>void;notify:(s:string)=>void}) {
+  const [selected,setSelected]=useState(data.conversations[0]?.id??'');
+  const [body,setBody]=useState('');
+  const [filter,setFilter]=useState('All');
+  const [pending,start]=useTransition();
+  const chat=data.conversations.find(c=>c.id===selected);
+  const chats=data.conversations.filter(c=>filter==='All'||c.channel===filter);
+  function reply(e:FormEvent) {
+    e.preventDefault();
+    start(async()=>{const r=await addMessage(selected,body); if(r.ok){onSaved(r.data);setBody('');notify('Reply saved to the local conversation.');}else notify(r.error);});
+  }
+  return <div className="inbox-layout card">
+    <div className="conversation-list"><div className="inbox-filter"><select value={filter} onChange={e=>setFilter(e.target.value)}><option>All</option><option>Website</option><option>WhatsApp</option></select></div>
+      {chats.map((c,i)=><button key={c.id} className={`chat-row ${selected===c.id?'selected':''}`} onClick={()=>setSelected(c.id)}><Avatar name={c.name} index={i}/><span><b>{c.name}</b><small>{c.channel} · {c.status}</small></span></button>)}
+      {!chats.length&&<p className="empty">No conversations.</p>}
+    </div>
+    <div className="chat-panel">{chat?<><div className="chat-head"><div className="person"><Avatar name={chat.name}/><span><b>{chat.name}</b><small>{chat.channel}</small></span></div>
+      <select value={chat.status} onChange={e=>start(async()=>{const r=await updateConversation(chat.id,e.target.value);if(r.ok){onSaved(r.data);notify('Conversation updated.');}else notify(r.error);})}><option>Open</option><option>Pending</option><option>Resolved</option></select></div>
+      <div className="messages">{data.messages.filter(m=>m.conversation===chat.id).map(m=><div key={m.id} className={`message ${m.sender==='Agent'?'outgoing':''}`}><small>{m.sender}</small>{m.body}</div>)}</div>
+      <form className="reply" onSubmit={reply}><input placeholder="Write a local reply…" value={body} onChange={e=>setBody(e.target.value)} required/><button className="btn primary" disabled={pending}>Save reply</button></form>
+    </>:<p className="empty">Select a conversation.</p>}</div>
+  </div>;
+}
+
+function AssistantPanel({data}:{data:Workspace}) {
+  const [question,setQuestion]=useState('');
+  const [history,setHistory]=useState<{q:string;a:string}[]>([]);
+  return <section className="card assistant-panel"><div className="card-head"><div><h2>Assistant playground</h2><p>Test the local knowledge matcher before connecting an AI provider.</p></div><span className="badge violet"><i/>Development mock</span></div>
+    <div className="play-history">{history.length?history.map((h,i)=><div key={i}><div className="message outgoing">{h.q}</div><div className="message">{h.a}</div></div>):<p className="empty">Ask a question about your approved FAQs.</p>}</div>
+    <form className="reply" onSubmit={e=>{e.preventDefault();setHistory([...history,{q:question,a:answerFromKnowledge(question,data.knowledge)}]);setQuestion('');}}><input value={question} onChange={e=>setQuestion(e.target.value)} placeholder="Ask a question…" required/><button className="btn primary">Test answer</button></form>
+  </section>;
+}
+function WidgetSetup({notify}:{notify:(s:string)=>void}) {
+  const [snippet,setSnippet]=useState('');
+  function reveal() {
+    const code=`<script src="${window.location.origin}/widget.js" defer></script>`;
+    setSnippet(code);
+  }
+  return <section className="card settings-card widget-setup"><div className="card-head"><div><h2>Website widget</h2><p>Preview the local enquiry widget on a test website.</p></div>
+    <button className="btn secondary" onClick={reveal}>Show embed code</button></div>
+    {snippet&&<><pre>{snippet}</pre><button className="btn secondary" onClick={async()=>{try{await navigator.clipboard.writeText(snippet);notify('Embed code copied.');}catch{notify('Copy the code shown above.');}}}>Copy code</button></>}
+    <p className="info-note">This widget captures enquiries in the local workspace. External deployment and live messaging require additional setup.</p>
+  </section>;
+}
+
+const descriptions:Partial<Record<Section,string>> = {
+  inbox:'Manage conversations across your communication channels.',leads:'Track enquiries from first contact to admission.',
+  programs:'Manage the programs offered by your institute.',tasks:'Keep track of follow-ups and upcoming work.',
+  assistant:'Test answers against your approved institute knowledge.',knowledge:'Maintain the information your assistant can use.',
+  automations:'Organize the rules you want to automate.',analytics:'Understand activity in your workspace.',
+  team:'Manage your local staff directory.',integrations:'Review communication and provider setup.',
+  settings:'Update your institute profile and assistant preferences.'
+};
+descriptions.setup='Set up your institute at your own pace. Your changes are saved as you go.';
+const collectionFor:Partial<Record<Section,Collection>>={leads:'leads',programs:'programs',tasks:'tasks',knowledge:'knowledge',team:'team',automations:'rules',settings:'org'};
+function rowTitle(row:object) {
+  const r=row as Record<string,unknown>;
+  return String(r.name??r.title??r.question??'Record');
+}
+function rowDetail(row:object) {
+  const r=row as Record<string,unknown>;
+  if ('duration' in r) return [r.duration,r.mode,r.fee?`Fee: ${r.fee}`:''].filter(Boolean).join(' · ');
+  if ('due' in r) return `Due ${prettyDate(String(r.due))} · ${r.priority} priority`;
+  if ('answer' in r) return String(r.answer);
+  if ('role' in r) return `${r.email} · ${r.role}`;
+  if ('trigger' in r) return `${r.trigger} · ${r.enabled?'Draft enabled':'Draft disabled'}`;
+  return '';
+}
+export function WorkspaceApp({initial,section,asOf}:{initial:Workspace;section:Section;asOf:number}) {
+  const [data,setData]=useState(initial);
+  const [days,setDays]=useState(30);
+  const [editor,setEditor]=useState<Editor|null>(null);
+  const [remove,setRemove]=useState<{collection:Exclude<Collection,'org'>;id:string;name:string}|null>(null);
+  const [search,setSearch]=useState('');
+  const [globalSearch,setGlobalSearch]=useState(false);
+  const [mobile,setMobile]=useState(false);
+  const [notice,setNotice]=useState('');
+  const [pending,start]=useTransition();
+  const [notifications,setNotifications]=useState(false);
+  const [view,setView]=useState<'list'|'board'>('list');
+  const [stageFilter,setStageFilter]=useState('All stages');
+  const collection=collectionFor[section];
+  const notify=(s:string)=>{setNotice(s);window.setTimeout(()=>setNotice(''),4000);};
+  const saved=(d:Workspace)=>{setData(d);notify('Changes saved.');};
+  const matches=useMemo(()=>{
+    const q=search.toLowerCase();
+    return {leads:data.leads.filter(l=>`${l.name} ${l.email} ${l.program} ${l.stage}`.toLowerCase().includes(q)),
+      sections:nav.flatMap(g=>g.items).filter(i=>i.label.toLowerCase().includes(q))};
+  },[data,search]);
+  const rows=collection&&collection!=='org'&&collection!=='leads'?data[collection]:[];
+  return <div className="app-shell">
+    {mobile&&<div className="mobile-scrim" onClick={()=>setMobile(false)}/>}
+    <aside className={`sidebar ${mobile?'shown':''}`}>
+      <Link href="/" className="brand" onClick={()=>setMobile(false)}><span className="brand-mark"><svg viewBox="0 0 32 32" fill="none"><path d="M5 12 16 6l11 6-11 6L5 12Z" fill="white"/><path d="m5 17 11 6 11-6v4l-11 6-11-6v-4Z" fill="white" opacity=".75"/></svg></span><span>ClassPilot</span></Link>
+      <div className="workspace-switch"><span className="org-mark"><Building2 size={19}/></span><span><b>{data.org.name}</b><small>Institute workspace</small></span><Link href="/workspace/settings" aria-label="Institute settings"><ChevronDown size={16}/></Link></div>
+      <nav>{nav.map(group=><div className="nav-group" key={group.title}><div className="nav-title">{group.title}</div>{group.items.map(item=><Link onClick={()=>setMobile(false)} key={item.id} href={href(item.id)} className={`nav-item ${section===item.id?'active':''}`}><item.icon size={19} strokeWidth={1.8}/><span>{item.label}</span>{item.id==='inbox'&&<em>{data.conversations.filter(c=>c.status==='Open').length}</em>}</Link>)}</div>)}</nav>
+      <div className="sidebar-bottom"><div className="person"><Avatar name={data.team[0]?.name??'Workspace Owner'} index={1}/><span><b>{data.team[0]?.name??'Workspace Owner'}</b><small>Workspace owner</small></span></div><Link href="/workspace/settings" className="icon-btn" aria-label="Open settings"><Settings2 size={17}/></Link></div>
+    </aside>
+    <div className="main-shell"><header className="topbar"><button className="icon-btn mobile-menu" onClick={()=>setMobile(true)} aria-label="Open navigation"><Menu size={20}/></button>
+      <div className="crumb"><span>Workspace</span><ChevronRight size={15}/><b>{labelFor(section)}</b></div>
+      <div className="top-actions"><span className="sample-label"><i/> Local workspace</span><button className="search-trigger" onClick={()=>{setSearch('');setGlobalSearch(true);}}><Search size={17}/><span>Search</span></button>
+      <button className="icon-btn notification-btn" onClick={()=>setNotifications(!notifications)} aria-label="Show notifications"><Bell size={19}/><i/></button>
+      {notifications&&<div className="notification-pop"><b>Follow-up reminders</b>{data.tasks.filter(t=>!t.done).slice(0,4).map(t=><Link href="/workspace/tasks" key={t.id}>{t.title}</Link>)}{!data.tasks.some(t=>!t.done)&&<p>No pending tasks.</p>}</div>}</div>
+    </header>
+    <main className="content">
+      {section==='overview'?<Overview data={data} days={days} setDays={setDays} now={asOf}/>:<>
+        <div className="page-heading"><div><div className="eyebrow"><span className="live-dot"/> INSTITUTE WORKSPACE</div><h1>{labelFor(section)}</h1><p>{descriptions[section]}</p></div>
+          {collection&&collection!=='org'&&<button className="btn primary" onClick={()=>setEditor(editorFor(collection))}><Plus size={17}/> {collection==='knowledge'?'Add FAQ':collection==='team'?'Add member':collection==='rules'?'Add draft rule':collection==='tasks'?'Add task':collection==='leads'?'Add enquiry':'Add program'}</button>}
+        </div>
+        {section==='inbox'&&<InboxPanel data={data} onSaved={saved} notify={notify}/>}
+        {section==='setup'&&<section className="card settings-card"><div className="card-head"><div><h2>Setup guide</h2><p>Open each step to configure your workspace.</p></div></div>
+          <div className="setup-guide">{[...setupSteps(data),{label:'Configure and preview assistant',detail:'Test answers against your knowledge',section:'assistant' as Section,done:false}].map((s,i)=><Link href={href(s.section)} key={s.label}>
+            <span className={s.done?'step-done':'step-pending'}>{s.done?<Check size={14}/>:i+1}</span><span><b>{s.label}</b><small>{s.detail}</small></span><ChevronRight size={17}/></Link>)}</div>
+        </section>}
+        {section==='assistant'&&<AssistantPanel data={data}/>}
+        {section==='settings'&&<section className="card settings-card"><div className="card-head"><div><h2>Institute profile</h2><p>Details used throughout your workspace</p></div><button className="btn secondary" onClick={()=>setEditor(editorFor('org',data.org))}>Edit profile</button></div><dl className="profile-grid">{Object.entries(data.org).map(([k,v])=><div key={k}><dt>{k.replace(/([A-Z])/g,' $1')}</dt><dd>{v||'Not set'}</dd></div>)}</dl></section>}
+        {section==='integrations'&&<div className="integration-grid">{[{name:'Website enquiry form',detail:'Preview the local enquiry capture form.',link:'/enquire'},{name:'WhatsApp Cloud API',detail:'Meta connection requires a configured business account.'},{name:'OpenAI',detail:'The assistant currently uses a development mock.'}].map(i=><section className="card integration" key={i.name}><span className="metric-icon blue"><Plug size={20}/></span><h2>{i.name}</h2><p>{i.detail}</p>{i.link?<Link className="btn secondary" href={i.link}>Open form <ArrowUpRight size={15}/></Link>:<span className="badge neutral"><i/> Not connected</span>}</section>)}</div>}
+        {section==='integrations'&&<WidgetSetup notify={notify}/>}
+        {section==='analytics'&&<Overview data={data} days={days} setDays={setDays} now={asOf}/>}
+        {section==='leads'&&<section className="card"><div className="list-toolbar"><label className="search-field"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search enquiries"/></label>
+          <select value={stageFilter} onChange={e=>setStageFilter(e.target.value)}><option>All stages</option>{stages.map(s=><option key={s}>{s}</option>)}</select>
+          <div className="view-toggle"><button className={view==='list'?'chosen':''} onClick={()=>setView('list')}>List</button><button className={view==='board'?'chosen':''} onClick={()=>setView('board')}>Pipeline</button></div>
+          <label className="btn secondary file-label">Import CSV<input type="file" accept=".csv,text/csv" onChange={async e=>{
+            const file=e.target.files?.[0]; if(!file) return;
+            try {
+              const [header,...lines]=parseCsv(await file.text());
+              if(!header?.includes('name')) throw new Error('CSV must include a name column.');
+              const rows=lines.map(line=>({name:'',email:'',phone:'',program:'',source:'Other',stage:'New',assigned:'',notes:'',...Object.fromEntries(header.map((h,i)=>[h.trim(),line[i]??'']))}));
+              start(async()=>{const r=await importLeads(rows);if(r.ok) saved(r.data);else notify(r.error);});
+            } catch(error) {notify(error instanceof Error?error.message:'Could not read CSV.');}
+            e.target.value='';
+          }}/></label>
+          <button className="btn secondary" onClick={()=>exportLeads(matches.leads)}>Export CSV</button></div>
+          {view==='list'?<LeadTable leads={matches.leads.filter(l=>stageFilter==='All stages'||l.stage===stageFilter)} onEdit={l=>setEditor(editorFor('leads',l))}/>:
+          <div className="pipeline">{stages.filter(s=>stageFilter==='All stages'||s===stageFilter).map(s=><div className="pipeline-column" key={s}><h3>{s}</h3>{matches.leads.filter(l=>l.stage===s).map(l=><button key={l.id} onClick={()=>setEditor(editorFor('leads',l))}><b>{l.name}</b><small>{l.program||'General enquiry'}</small></button>)}</div>)}</div>}
+        </section>}
+        {collection&&collection!=='org'&&collection!=='leads'&&<section className="card record-list">
+          {section==='automations'&&<p className="info-note">Rules are saved as drafts. A background worker is required to run them.</p>}
+          {section==='team'&&<p className="info-note">This local directory does not send invitations or grant account access.</p>}
+          {rows.map(row=><div className="record-row" key={row.id}><div><h3>{rowTitle(row)}</h3><p>{rowDetail(row)}</p></div><div className="row-actions"><button className="btn secondary" onClick={()=>setEditor(editorFor(collection,row))}>Edit</button><button className="icon-btn" aria-label={`Remove ${rowTitle(row)}`} onClick={()=>setRemove({collection,id:row.id,name:rowTitle(row)})}><X size={16}/></button></div></div>)}
+          {!rows.length&&<p className="empty">No records yet. Add one to get started.</p>}
+        </section>}
+      </>}
+    </main></div>
+    {editor&&<EditorDialog editor={editor} data={data} onClose={()=>setEditor(null)} onSaved={saved}/>}
+    {remove&&<div className="overlay"><div className="dialog" role="dialog" aria-modal="true"><div className="dialog-head"><h2>Remove record?</h2></div><p className="dialog-copy">Remove {remove.name} from this workspace? This cannot be undone.</p><div className="dialog-actions"><button className="btn secondary" onClick={()=>setRemove(null)}>Cancel</button><button className="btn primary" disabled={pending} onClick={()=>start(async()=>{const r=await removeRecord(remove.collection,remove.id);if(r.ok){saved(r.data);setRemove(null);}else notify(r.error);})}>Remove</button></div></div></div>}
+    {globalSearch&&<div className="overlay" onMouseDown={()=>setGlobalSearch(false)}><div className="dialog search-dialog" role="dialog" aria-modal="true" onMouseDown={e=>e.stopPropagation()}><div className="dialog-head"><h2>Search workspace</h2><button className="icon-btn" onClick={()=>setGlobalSearch(false)} aria-label="Close"><X size={18}/></button></div>
+      <label className="search-field"><Search size={17}/><input autoFocus value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search pages or enquiries"/></label>
+      <div className="search-results">{matches.sections.map(i=><Link key={i.id} href={href(i.id)} onClick={()=>setGlobalSearch(false)}><i.icon size={16}/>{i.label}<ChevronRight size={15}/></Link>)}
+      {search&&matches.leads.slice(0,5).map(l=><Link key={l.id} href="/workspace/leads" onClick={()=>{setSearch(l.name);setGlobalSearch(false);}}><UserRound size={16}/>{l.name}<ChevronRight size={15}/></Link>)}</div>
+    </div></div>}
+    {notice&&<div className="toast" role="status"><Check size={16}/>{notice}</div>}
+  </div>;
+}

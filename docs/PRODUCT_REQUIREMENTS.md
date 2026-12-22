@@ -1,0 +1,22 @@
+# Product requirements
+
+ClassPilot is a configurable admissions and enquiry workspace for education and training institutes. It supports different program types without subject-specific assumptions.
+
+## Core experience
+
+An institute should be able to set up its profile, programs, knowledge, staff and channels, capture enquiries, manage a pipeline, communicate with prospects and track follow-ups. AI assists staff using approved institute information and supports human handoff. CRM and communication must remain useful with AI disabled.
+
+## Product areas
+
+- Public product website and account onboarding
+- Institute setup and staff membership
+- Program catalogue and configurable lead pipeline
+- Unified inbox and website enquiry capture
+- WhatsApp Business integration per institute
+- Approved knowledge and supervised AI assistance
+- Tasks, controlled automations and analytics
+- Settings, privacy workflows and operational reporting
+
+## Current boundaries
+
+The local workspace demonstrates the core operational flows with fictional data. Account onboarding, live channels, organization isolation, background processing and production operations remain future work. No admissions outcomes are guaranteed.

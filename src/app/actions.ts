@@ -1,0 +1,95 @@
+'use server';
+import { z } from 'zod';
+import { randomUUID } from 'node:crypto';
+import { readWorkspace, updateWorkspace } from '@/lib/store';
+import { stages, type Workspace } from '@/lib/domain';
+
+const text = z.string().trim().max(2000);
+const required = text.min(1);
+const schemas = {
+  leads: z.object({ name:required,email:text,phone:text,program:text,source:required,stage:z.enum(stages),assigned:text,notes:text }),
+  programs:z.object({name:required,description:text,duration:text,fee:text,mode:text}),
+  tasks:z.object({title:required,due:required,priority:z.enum(['Low','Medium','High']),lead:text,description:text,done:z.coerce.number().int().min(0).max(1)}),
+  knowledge:z.object({question:required,answer:required,enabled:z.coerce.number().int().min(0).max(1)}),
+  team:z.object({name:required,email:z.email(),role:z.enum(['Owner','Admin','Manager','Agent'])}),
+  rules:z.object({name:required,trigger:required,enabled:z.coerce.number().int().min(0).max(1)}),
+  org:z.object({name:required,type:required,description:text,location:text,email:text,website:text,timezone:required,language:required,assistantName:required}),
+};
+type Collection = keyof typeof schemas;
+export async function saveRecord(collection: Collection, id: string, fields: Record<string,string>) {
+  try {
+    if (!(collection in schemas)) return {ok:false as const,error:'Unknown collection.'};
+    const result = schemas[collection].safeParse(fields);
+    if (!result.success) return {ok:false as const,error:result.error.issues[0]?.message ?? 'Check the form.'};
+    updateWorkspace(data => {
+      if (collection === 'org') { data.org = result.data as Workspace['org']; return; }
+      const rows = data[collection] as unknown as Array<Record<string,unknown>>;
+      const existing = rows.find(r=>r.id===id);
+      if (id && !existing) throw new Error('Record no longer exists.');
+      if (existing) Object.assign(existing,result.data);
+      else rows.unshift({...result.data,id:randomUUID(),...(collection==='leads'?{created:new Date().toISOString()}: {})});
+    });
+    return {ok:true as const,data:readWorkspace()};
+  } catch { return {ok:false as const,error:'Could not save this record. Please try again.'}; }
+}
+export async function removeRecord(collection: Exclude<Collection,'org'>, id: string) {
+  try {
+    if (!(collection in schemas) || !id) throw new Error();
+    updateWorkspace(data => {
+      const rows = data[collection] as unknown as Array<{id:string}>;
+      const index = rows.findIndex(r=>r.id===id);
+      if (index < 0) throw new Error();
+      rows.splice(index,1);
+    });
+    return {ok:true as const,data:readWorkspace()};
+  } catch { return {ok:false as const,error:'Could not remove this record.'}; }
+}
+export async function addMessage(conversation: string, body: string) {
+  const parsed = z.string().trim().min(1).max(2000).safeParse(body);
+  if (!parsed.success) return {ok:false as const,error:'Enter a message of up to 2,000 characters.'};
+  try {
+    updateWorkspace(data=>{
+      const chat=data.conversations.find(c=>c.id===conversation);
+      if (!chat) throw new Error();
+      const created=new Date().toISOString();
+      data.messages.push({id:randomUUID(),conversation,body:parsed.data,sender:'Agent',created});
+      chat.updated=created;
+    });
+    return {ok:true as const,data:readWorkspace()};
+  } catch { return {ok:false as const,error:'Could not save the message.'}; }
+}
+export async function updateConversation(id: string, status: string) {
+  if (!['Open','Pending','Resolved'].includes(status)) return {ok:false as const,error:'Invalid status.'};
+  try {
+    updateWorkspace(data=>{const c=data.conversations.find(c=>c.id===id); if(!c) throw new Error(); c.status=status;});
+    return {ok:true as const,data:readWorkspace()};
+  } catch { return {ok:false as const,error:'Could not update conversation.'}; }
+}
+export async function submitEnquiry(input: {name:string;email:string;program:string;message:string}) {
+  const parsed=z.object({name:required,email:z.email(),program:text,message:text}).safeParse(input);
+  if (!parsed.success) return {ok:false as const,error:'Enter a name and valid email address.'};
+  try {
+    updateWorkspace(data=>{
+      const {name,email,program,message}=parsed.data;
+      const id=randomUUID(), conversation=randomUUID(), created=new Date().toISOString();
+      data.leads.unshift({id,name,email,program,phone:'',source:'Website',stage:'New',assigned:'',notes:'',created});
+      data.conversations.unshift({id:conversation,name,channel:'Website',status:'Open',lead:id,updated:created});
+      if(message) data.messages.push({id:randomUUID(),conversation,body:message,sender:'Visitor',created});
+    });
+    return {ok:true as const};
+  } catch { return {ok:false as const,error:'Could not save your enquiry. Please try again.'}; }
+}
+export async function importLeads(rows:Record<string,string>[]) {
+  if(rows.length>1000) return {ok:false as const,error:'Import up to 1,000 enquiries at a time.'};
+  const parsed=z.array(schemas.leads).safeParse(rows);
+  if(!parsed.success) return {ok:false as const,error:'Check the CSV columns and required names.'};
+  try {
+    updateWorkspace(data=>{
+      for(const row of parsed.data) {
+        if(row.email&&data.leads.some(l=>l.email.toLowerCase()===row.email.toLowerCase())) continue;
+        data.leads.unshift({...row,id:randomUUID(),created:new Date().toISOString()});
+      }
+    });
+    return {ok:true as const,data:readWorkspace()};
+  } catch {return {ok:false as const,error:'Could not import enquiries.'};}
+}

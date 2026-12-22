@@ -1,0 +1,37 @@
+# Implementation plan
+
+## Phase 0 — Foundation
+
+Completed the initial Next.js foundation, design system, local persistence and product documentation.
+
+## Phase 1 — Institute setup
+
+Local profile editing and a resumable checklist are available. Account signup, invitations, membership and the Supabase application connection remain outstanding.
+
+## Phase 2 — CRM
+
+Local programs, leads, pipeline views, CSV import/export and tasks are available. Configurable stages, detailed activity history and comprehensive duplicate review remain outstanding.
+
+## Phase 3 — Website communication
+
+The local enquiry form creates a lead and conversation. A test widget opens the form. Live multi-institute widget configuration and messaging remain outstanding.
+
+## Phase 4 — WhatsApp
+
+Provider integration, per-institute onboarding, delivery and templates remain outstanding.
+
+## Phase 5 — AI and knowledge
+
+FAQ editing and a clearly labeled deterministic development matcher are available. Provider generation, document ingestion, embeddings and controlled automation remain outstanding.
+
+## Phase 6 — Automation and analytics
+
+Overview metrics use persisted local data. Rules are drafts. Durable execution, reporting and operational monitoring remain outstanding.
+
+## Phase 7 — Product completion
+
+Complete account settings, organization management, data export and deletion, and platform operations.
+
+## Phase 8 — Release readiness
+
+Complete end-to-end verification, deployment preparation, external provider testing and independent review before onboarding real institutes.
