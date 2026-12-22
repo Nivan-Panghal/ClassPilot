@@ -2,6 +2,8 @@
 
 ClassPilot is a configurable admissions and enquiry workspace for education and training institutes. It supports different program types without subject-specific assumptions.
 
+For the initial Indian market, institute setup uses India Standard Time (`Asia/Kolkata`) automatically. Calendar dates and follow-up deadlines use the India calendar.
+
 ## Core experience
 
 An institute should be able to set up its profile, programs, knowledge, staff and channels, capture enquiries, manage a pipeline, communicate with prospects and track follow-ups. AI assists staff using approved institute information and supports human handoff. CRM and communication must remain useful with AI disabled.

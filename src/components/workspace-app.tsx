@@ -11,6 +11,7 @@ import {
 import { stages, setupSteps, answerFromKnowledge, type Workspace, type Section } from '@/lib/domain';
 import { saveRecord, removeRecord, addMessage, updateConversation, importLeads } from '@/app/actions';
 import { parseCsv, formatCsv } from '@/lib/csv';
+import { INDIA_TIME_ZONE, formatIndiaDate, indiaDateKey, isDueTodayOrOverdue } from '@/lib/dates';
 
 const nav: {title:string; items:{id:Section;label:string;icon:LucideIcon}[]}[] = [
   {title:'Workspace',items:[
@@ -30,7 +31,7 @@ const nav: {title:string; items:{id:Section;label:string;icon:LucideIcon}[]}[] =
 const labelFor = (id:Section) => id==='setup'?'Workspace setup':nav.flatMap(g=>g.items).find(i=>i.id===id)?.label ?? 'Overview';
 const href = (id:Section) => id==='overview'?'/':`/workspace/${id}`;
 const initials = (name:string) => name.split(' ').filter(Boolean).slice(0,2).map(s=>s[0]).join('').toUpperCase();
-const prettyDate = (value:string) => new Date(value).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+const prettyDate = formatIndiaDate;
 const colors = ['blue','violet','teal','amber','rose'];
 function Avatar({name,index=0}:{name:string;index?:number}) {
   return <span className={`avatar ${colors[index%colors.length]}`}>{initials(name)}</span>;
@@ -49,13 +50,14 @@ const fields:Record<Collection,Field[]> = {
   knowledge:[{key:'question',label:'Question',required:true},{key:'answer',label:'Approved answer',type:'textarea',required:true},{key:'enabled',label:'Enabled',type:'select',options:['1','0']}],
   team:[{key:'name',label:'Name',required:true},{key:'email',label:'Email',type:'email',required:true},{key:'role',label:'Role',type:'select',options:['Agent','Manager','Admin','Owner']}],
   rules:[{key:'name',label:'Rule name',required:true},{key:'trigger',label:'Trigger',type:'select',options:['Lead created','Task due','New message']},{key:'enabled',label:'Enabled',type:'select',options:['0','1']}],
-  org:[{key:'name',label:'Institute name',required:true},{key:'type',label:'Institute type',required:true},{key:'description',label:'Description',type:'textarea'},{key:'location',label:'Location'},{key:'email',label:'Contact email',type:'email'},{key:'website',label:'Website'},{key:'timezone',label:'Time zone',required:true},{key:'language',label:'Language',required:true},{key:'assistantName',label:'Assistant name',required:true}]
+  org:[{key:'name',label:'Institute name',required:true},{key:'type',label:'Institute type',required:true},{key:'description',label:'Description',type:'textarea'},{key:'location',label:'Location'},{key:'email',label:'Contact email',type:'email'},{key:'website',label:'Website'},{key:'language',label:'Language',required:true},{key:'assistantName',label:'Assistant name',required:true}]
 };
 function editorFor(collection:Collection, row?:object):Editor {
   const values:Record<string,string> = {};
   for (const f of fields[collection]) values[f.key]=f.options?.[0]??'';
   if (row) for (const [k,v] of Object.entries(row)) values[k]=String(v);
-  if (values.due) values.due=values.due.slice(0,10);
+  if (values.due) values.due=indiaDateKey(values.due);
+  if (collection==='org') values.timezone=INDIA_TIME_ZONE;
   return {collection,id:row && 'id' in row?String(row.id):'',values};
 }
 function EditorDialog({editor,data,onClose,onSaved}:{editor:Editor;data:Workspace;onClose:()=>void;onSaved:(d:Workspace)=>void}) {
@@ -104,7 +106,7 @@ function Chart({leads,days,now}:{leads:Workspace['leads'];days:number;now:number
 function Overview({data,days,setDays,now}:{data:Workspace;days:number;setDays:(n:number)=>void;now:number}) {
   const recent=data.leads.filter(l=>now-new Date(l.created).getTime()<days*86400000);
   const converted=recent.filter(l=>l.stage==='Converted').length;
-  const due=data.tasks.filter(t=>!t.done&&new Date(t.due).getTime()<=now+86400000).length;
+  const due=data.tasks.filter(t=>!t.done&&isDueTodayOrOverdue(t.due,now)).length;
   const metrics=[
     {label:'New enquiries',value:recent.length,icon:UserPlus,detail:`In the last ${days} days`,color:'blue'},
     {label:'Open conversations',value:data.conversations.filter(c=>c.status==='Open').length,icon:MessagesSquare,detail:'Awaiting a response',color:'violet'},
@@ -257,7 +259,7 @@ export function WorkspaceApp({initial,section,asOf,mode}:{initial:Workspace;sect
             <span className={s.done?'step-done':'step-pending'}>{s.done?<Check size={14}/>:i+1}</span><span><b>{s.label}</b><small>{s.detail}</small></span><ChevronRight size={17}/></Link>)}</div>
         </section>}
         {section==='assistant'&&<AssistantPanel data={data}/>}
-        {section==='settings'&&<section className="card settings-card"><div className="card-head"><div><h2>Institute profile</h2><p>Details used throughout your workspace</p></div><button className="btn secondary" onClick={()=>setEditor(editorFor('org',data.org))}>Edit profile</button></div><dl className="profile-grid">{Object.entries(data.org).map(([k,v])=><div key={k}><dt>{k.replace(/([A-Z])/g,' $1')}</dt><dd>{v||'Not set'}</dd></div>)}</dl></section>}
+        {section==='settings'&&<section className="card settings-card"><div className="card-head"><div><h2>Institute profile</h2><p>Details used throughout your workspace</p></div><button className="btn secondary" onClick={()=>setEditor(editorFor('org',data.org))}>Edit profile</button></div><dl className="profile-grid">{Object.entries(data.org).map(([k,v])=><div key={k}><dt>{k.replace(/([A-Z])/g,' $1')}</dt><dd>{k==='timezone'?'India Standard Time (IST)':v||'Not set'}</dd></div>)}</dl></section>}
         {section==='integrations'&&<div className="integration-grid">{[{name:'Website enquiry form',detail:'Preview the local enquiry capture form.',link:'/enquire'},{name:'WhatsApp Cloud API',detail:'Meta connection requires a configured business account.'},{name:'OpenAI',detail:'The assistant currently uses a development mock.'}].map(i=><section className="card integration" key={i.name}><span className="metric-icon blue"><Plug size={20}/></span><h2>{i.name}</h2><p>{i.detail}</p>{i.link?<Link className="btn secondary" href={i.link}>Open form <ArrowUpRight size={15}/></Link>:<span className="badge neutral"><i/> Not connected</span>}</section>)}</div>}
         {section==='integrations'&&<WidgetSetup notify={notify}/>}
         {section==='analytics'&&<Overview data={data} days={days} setDays={setDays} now={asOf}/>}

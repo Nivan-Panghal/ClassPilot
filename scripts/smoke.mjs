@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
 
 const port = 3217;
-const server = spawn(process.execPath, ['node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port',String(port)], {stdio:'pipe'});
+const server = spawn(process.execPath, ['node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port',String(port)], {stdio:'pipe',env:{...process.env,DATABASE_URL:''}});
 let output='';
 server.stdout.on('data', chunk=>{output+=chunk;});
 server.stderr.on('data', chunk=>{output+=chunk;});

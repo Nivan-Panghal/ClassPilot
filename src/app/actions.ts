@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { randomUUID } from 'node:crypto';
 import { readWorkspace, updateWorkspace } from '@/lib/store';
 import { stages, type Workspace } from '@/lib/domain';
+import { INDIA_TIME_ZONE } from '@/lib/dates';
 
 const text = z.string().trim().max(2000);
 const required = text.min(1);
@@ -22,7 +23,7 @@ export async function saveRecord(collection: Collection, id: string, fields: Rec
     const result = schemas[collection].safeParse(fields);
     if (!result.success) return {ok:false as const,error:result.error.issues[0]?.message ?? 'Check the form.'};
     await updateWorkspace(data => {
-      if (collection === 'org') { data.org = result.data as Workspace['org']; return; }
+      if (collection === 'org') { data.org = {...result.data,timezone:INDIA_TIME_ZONE} as Workspace['org']; return; }
       const rows = data[collection] as unknown as Array<Record<string,unknown>>;
       const existing = rows.find(r=>r.id===id);
       if (id && !existing) throw new Error('Record no longer exists.');

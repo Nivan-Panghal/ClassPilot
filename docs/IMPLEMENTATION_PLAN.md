@@ -8,6 +8,8 @@ Completed the initial Next.js foundation, design system, local persistence and p
 
 First-run institute creation, profile editing and a resumable checklist are available. An optional PostgreSQL development store is implemented using SQL file 002. Live Supabase verification, account signup, invitations and multi-institute membership remain outstanding.
 
+New institute setup defaults to India Standard Time without asking for a time zone. Calendar display and due-date counts use India dates.
+
 ## Phase 2 — CRM
 
 Local programs, leads, pipeline views, CSV import/export and tasks are available. Configurable stages, detailed activity history and comprehensive duplicate review remain outstanding.
