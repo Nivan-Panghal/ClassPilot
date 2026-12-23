@@ -47,6 +47,6 @@ export function setupSteps(data: Workspace) {
 }
 export function answerFromKnowledge(question: string, knowledge: Knowledge[]): string {
   const words = question.toLowerCase().match(/[a-z0-9]{3,}/g) ?? [];
-  const ranked = knowledge.filter(k => k.enabled).map(k => ({ k, score: words.filter(w => \`\${k.question} \${k.answer}\`.toLowerCase().includes(w)).length })).sort((a,b) => b.score-a.score);
+  const ranked = knowledge.filter(k => k.enabled).map(k => ({ k, score: words.filter(w => `${k.question} ${k.answer}`.toLowerCase().includes(w)).length })).sort((a,b) => b.score-a.score);
   return ranked[0]?.score ? ranked[0].k.answer : 'I don’t have an approved answer for that yet. Please contact the institute for help.';
 }
