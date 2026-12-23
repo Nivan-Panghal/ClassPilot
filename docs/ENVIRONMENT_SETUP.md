@@ -1,25 +1,37 @@
 # Environment setup
 
-Install Node.js 22.14 or newer, then run `npm ci` and `npm run dev`. Without a database URL the app uses local SQLite.
+Install Node.js 22.14 or newer, then run \`npm ci\` and \`npm run dev\`. Without a database URL the app uses local SQLite.
 
-## Connect a development Supabase project
+## Connect a development PostgreSQL database
 
-1. In the Supabase SQL Editor, run `database/002_workspace_documents.sql`. The app does not use the tables in the earlier relational draft yet.
-2. In the project dashboard, open **Connect** and copy the Session pooler connection string. See the [Supabase connection guide](https://supabase.com/docs/guides/database/connecting-to-postgres).
-3. Create `.env.local` in the project root and set `DATABASE_URL` to that connection string with the project database password filled in. Keep this file local and do not send its contents in chat.
-4. Restart `npm run dev` and open http://localhost:3000. On a fresh database, the institute setup form opens. Enter institute details and add programs, FAQs and tasks.
+1. In your Supabase SQL Editor, run \`database/002_workspace_documents.sql\`.
+2. Copy the Supabase Session pooler connection string from the project dashboard.
+3. Set it as \`DATABASE_URL\` in your local \`.env.local\`. Keep it private.
+4. Restart the app.
 
-The connection has not been verified against a live Supabase project. This development store holds one workspace and has no account signup or multi-institute access. Use fictional data only. The earlier SQL draft and this store are not a production migration.
+The current document store holds one workspace and has no account signup or multi-institute access. Use fictional data only.
 
-## Other integrations
+## WhatsApp development webhook
 
-The other entries in `.env.example` are reserved for future work and are not consumed by the app. OpenAI and WhatsApp are not required for local setup.
+The development-only webhook requires these server-side variables:
 
-## Founder accounts
+- \`META_APP_ID\`
+- \`META_APP_SECRET\`
+- \`META_GRAPH_API_VERSION\`
+- \`WHATSAPP_WEBHOOK_VERIFY_TOKEN\`
+- \`WHATSAPP_TEST_WABA_ID\`
+- \`WHATSAPP_TEST_PHONE_NUMBER_ID\`
+- \`WHATSAPP_TEST_ACCESS_TOKEN\`
+- \`WHATSAPP_TEST_RECIPIENT_PHONE\`
 
-- Supabase project for the future PostgreSQL and account infrastructure.
-- OpenAI API project when real model calls are needed. Usage may incur charges.
-- Meta Business portfolio and WhatsApp Business account for future WhatsApp integration. Each institute will need its own business connection. Meta review and permissions may be required.
-- Hosting account for a future staging deployment.
+Never expose these values in client-side code. Keep the local \`.env.local\` out of Git. The webhook verify token is a random secret you choose and configure identically in the hosting environment and Meta dashboard.
 
-Use fictional data while development and review are incomplete. Review privacy, consent, contracts and handling of student information with appropriate professional support before onboarding real institutes.
+For Render, configure the same required variables in the Web Service's Environment settings. Also configure \`DATABASE_URL\` to a persistent PostgreSQL database and apply \`database/002_workspace_documents.sql\` before receiving events. Follow \`docs/WHATSAPP_INTEGRATION.md\` and \`docs/DEPLOYMENT.md\`.
+
+The test access token is temporary. Regenerate it in Meta API Setup when it expires. Do not put secrets in documentation, commit messages, screenshots or support requests.
+
+## Other services
+
+The OpenAI API is not connected in this development webhook slice. Supabase Auth, multi-tenant RLS and customer Embedded Signup remain planned work.
+
+Use fictional data while development and review are incomplete.

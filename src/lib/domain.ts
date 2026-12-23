@@ -7,11 +7,34 @@ export type Task = { id: string; title: string; due: string; priority: string; l
 export type Knowledge = { id: string; question: string; answer: string; enabled: number };
 export type Member = { id: string; name: string; email: string; role: string };
 export type Conversation = { id: string; name: string; channel: string; status: string; lead: string; updated: string };
-export type Message = { id: string; conversation: string; body: string; sender: string; created: string };
+export type Message = {
+  id: string;
+  conversation: string;
+  body: string;
+  sender: string;
+  created: string;
+  providerId?: string;
+  status?: string;
+};
+export type WhatsAppWebhookEventRecord = { eventKey: string; kind: 'message'|'status'; receivedAt: string };
+export type WhatsAppPendingMessageStatus = { providerMessageId: string; status: string; timestamp: string };
 export type Rule = { id: string; name: string; trigger: string; enabled: number };
 export type Org = { name: string; type: string; description: string; location: string; email: string; website: string; timezone: string; language: string; assistantName: string };
 export type WhatsAppPlan = { mode: 'development'|'production'; businessReady: boolean; numberReady: boolean; existingApp: boolean; testMessageReported?: boolean };
-export type Workspace = { org: Org; leads: Lead[]; programs: Program[]; tasks: Task[]; knowledge: Knowledge[]; team: Member[]; conversations: Conversation[]; messages: Message[]; rules: Rule[]; whatsappPlan?: WhatsAppPlan };
+export type Workspace = {
+  org: Org;
+  leads: Lead[];
+  programs: Program[];
+  tasks: Task[];
+  knowledge: Knowledge[];
+  team: Member[];
+  conversations: Conversation[];
+  messages: Message[];
+  rules: Rule[];
+  whatsappPlan?: WhatsAppPlan;
+  whatsappWebhookEvents?: WhatsAppWebhookEventRecord[];
+  whatsappMessageStatuses?: WhatsAppPendingMessageStatus[];
+};
 export const defaultWhatsAppPlan:WhatsAppPlan = {mode:'development',businessReady:false,numberReady:false,existingApp:false};
 export function setupSteps(data: Workspace) {
   return [
@@ -24,6 +47,6 @@ export function setupSteps(data: Workspace) {
 }
 export function answerFromKnowledge(question: string, knowledge: Knowledge[]): string {
   const words = question.toLowerCase().match(/[a-z0-9]{3,}/g) ?? [];
-  const ranked = knowledge.filter(k => k.enabled).map(k => ({ k, score: words.filter(w => `${k.question} ${k.answer}`.toLowerCase().includes(w)).length })).sort((a,b) => b.score-a.score);
+  const ranked = knowledge.filter(k => k.enabled).map(k => ({ k, score: words.filter(w => \`\${k.question} \${k.answer}\`.toLowerCase().includes(w)).length })).sort((a,b) => b.score-a.score);
   return ranked[0]?.score ? ranked[0].k.answer : 'I don’t have an approved answer for that yet. Please contact the institute for help.';
 }
