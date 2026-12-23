@@ -22,6 +22,8 @@ The local enquiry form creates a lead and conversation. A test widget opens the 
 
 The WhatsApp preparation screen saves a checklist and planned environment. It always displays the channel as disconnected. Provider integration, per-institute onboarding, delivery and templates remain outstanding.
 
+The founder reports a successful outbound test in Meta. The checklist can record that report. ClassPilot has not verified or connected to the test account.
+
 ## Phase 5 — AI and knowledge
 
 FAQ editing and a clearly labeled deterministic development matcher are available. Provider generation, document ingestion, embeddings and controlled automation remain outstanding.

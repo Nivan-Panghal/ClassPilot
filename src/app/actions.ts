@@ -18,7 +18,7 @@ const schemas = {
 };
 type Collection = keyof typeof schemas;
 export async function saveWhatsAppPlan(input:unknown) {
-  const parsed=z.object({mode:z.enum(['development','production']),businessReady:z.boolean(),numberReady:z.boolean(),existingApp:z.boolean()}).safeParse(input);
+  const parsed=z.object({mode:z.enum(['development','production']),businessReady:z.boolean(),numberReady:z.boolean(),existingApp:z.boolean(),testMessageReported:z.boolean().default(false)}).safeParse(input);
   if(!parsed.success) return {ok:false as const,error:'Check your preparation choices.'};
   try {
     await updateWorkspace(data=>{data.whatsappPlan=parsed.data;});

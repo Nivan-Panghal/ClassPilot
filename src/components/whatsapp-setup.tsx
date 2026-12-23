@@ -5,7 +5,7 @@ import { defaultWhatsAppPlan, type WhatsAppPlan, type Workspace } from '@/lib/do
 import { saveWhatsAppPlan } from '@/app/actions';
 
 export function WhatsAppSetup({data,onSaved,notify}:{data:Workspace;onSaved:(data:Workspace)=>void;notify:(message:string)=>void}) {
-  const [plan,setPlan]=useState<WhatsAppPlan>(data.whatsappPlan??defaultWhatsAppPlan);
+  const [plan,setPlan]=useState<WhatsAppPlan>({testMessageReported:false,...(data.whatsappPlan??defaultWhatsAppPlan)});
   const [pending,start]=useTransition();
   const [dirty,setDirty]=useState(false);
   function change<K extends keyof WhatsAppPlan>(key:K,value:WhatsAppPlan[K]) {
@@ -14,7 +14,8 @@ export function WhatsAppSetup({data,onSaved,notify}:{data:Workspace;onSaved:(dat
   const items=[
     {key:'businessReady' as const,title:'Business portfolio available',detail:'Your institute has a Meta business portfolio.'},
     {key:'numberReady' as const,title:'Business number available',detail:'The institute has its own number for enquiries.'},
-    {key:'existingApp' as const,title:'Already using WhatsApp Business App',detail:'Flag this for a coexistence eligibility review.'}
+    {key:'existingApp' as const,title:'Already using WhatsApp Business App',detail:'Flag this for a coexistence eligibility review.'},
+    {key:'testMessageReported' as const,title:'Test message sent in Meta',detail:'Record your external test result. ClassPilot has not verified it.'}
   ];
   return <div className="whatsapp-layout">
     <section className="card settings-card">
@@ -28,7 +29,7 @@ export function WhatsAppSetup({data,onSaved,notify}:{data:Workspace;onSaved:(dat
           <option value="development">Development / test</option><option value="production">Production (planned)</option>
         </select></label>
         <div className="preparation-list">{items.map(item=><label key={item.key}>
-          <input type="checkbox" checked={plan[item.key]} onChange={e=>change(item.key,e.target.checked)}/>
+          <input type="checkbox" checked={Boolean(plan[item.key])} onChange={e=>change(item.key,e.target.checked)}/>
           <span><b>{item.title}</b><small>{item.detail}</small></span>
         </label>)}</div>
         <button className="btn primary" disabled={!dirty||pending}>{pending?'Saving…':'Save preparation'}</button>

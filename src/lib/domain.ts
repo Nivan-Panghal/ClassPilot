@@ -10,7 +10,7 @@ export type Conversation = { id: string; name: string; channel: string; status: 
 export type Message = { id: string; conversation: string; body: string; sender: string; created: string };
 export type Rule = { id: string; name: string; trigger: string; enabled: number };
 export type Org = { name: string; type: string; description: string; location: string; email: string; website: string; timezone: string; language: string; assistantName: string };
-export type WhatsAppPlan = { mode: 'development'|'production'; businessReady: boolean; numberReady: boolean; existingApp: boolean };
+export type WhatsAppPlan = { mode: 'development'|'production'; businessReady: boolean; numberReady: boolean; existingApp: boolean; testMessageReported?: boolean };
 export type Workspace = { org: Org; leads: Lead[]; programs: Program[]; tasks: Task[]; knowledge: Knowledge[]; team: Member[]; conversations: Conversation[]; messages: Message[]; rules: Rule[]; whatsappPlan?: WhatsAppPlan };
 export const defaultWhatsAppPlan:WhatsAppPlan = {mode:'development',businessReady:false,numberReady:false,existingApp:false};
 export function setupSteps(data: Workspace) {
