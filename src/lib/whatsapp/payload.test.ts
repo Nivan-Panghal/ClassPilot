@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parseWhatsAppWebhook } from './payload';
 
 describe('WhatsApp webhook payload parser', () => {
-  const payload = {
+  const payload: unknown = {
     object: 'whatsapp_business_account',
     entry: [{
       id: 'test-waba',
@@ -52,13 +52,24 @@ describe('WhatsApp webhook payload parser', () => {
   });
 
   it('does not invent content for unsupported media types', () => {
-    const media = structuredClone(payload) as typeof payload;
-    media.entry[0].changes[0].value.messages[0] = {
-      id: 'wamid.image-1',
-      from: '919876543210',
-      timestamp: '1730000000',
-      type: 'image',
-      image: {},
+    const media: unknown = {
+      object: 'whatsapp_business_account',
+      entry: [{
+        id: 'test-waba',
+        changes: [{
+          field: 'messages',
+          value: {
+            metadata: { phone_number_id: 'test-phone-id' },
+            messages: [{
+              id: 'wamid.image-1',
+              from: '919876543210',
+              timestamp: '1730000000',
+              type: 'image',
+              image: {},
+            }],
+          },
+        }],
+      }],
     };
     expect(parseWhatsAppWebhook(media)[0]).toMatchObject({
       kind: 'message',
