@@ -1,0 +1,115 @@
+import 'server-only';
+import { randomUUID } from 'node:crypto';
+import { updateWorkspace } from '@/lib/store';
+import type { Message } from '@/lib/domain';
+import type { ParsedWhatsAppEvent } from './payload';
+
+function normalizedPhone(value: string): string {
+  return value.replace(/\D/g, '');
+}
+
+export async function processWhatsAppEvents(events: ParsedWhatsAppEvent[]): Promise<{ processed: number; duplicates: number }> {
+  let processed = 0;
+  let duplicates = 0;
+
+  await updateWorkspace((data) => {
+    const history = data.whatsappWebhookEvents ?? [];
+    const seen = new Set(history.map((event) => event.eventKey));
+    const pendingStatuses = data.whatsappMessageStatuses ?? [];
+
+    for (const event of events) {
+      if (seen.has(event.eventKey)) {
+        duplicates += 1;
+        continue;
+      }
+      seen.add(event.eventKey);
+      history.push({ eventKey: event.eventKey, kind: event.kind, receivedAt: new Date().toISOString() });
+
+      if (event.kind === 'message') {
+        const phone = normalizedPhone(event.from);
+        if (!phone) continue;
+
+        let lead = data.leads.find((candidate) => normalizedPhone(candidate.phone) === phone);
+        if (!lead) {
+          lead = {
+            id: randomUUID(),
+            name: event.contactName || event.from,
+            email: '',
+            phone: '+' + phone,
+            program: '',
+            source: 'WhatsApp',
+            stage: 'New',
+            assigned: '',
+            notes: '',
+            created: event.timestamp,
+          };
+          data.leads.unshift(lead);
+        } else if (!lead.name || lead.name === lead.phone) {
+          lead.name = event.contactName || lead.name;
+        }
+
+        let conversation = data.conversations.find(
+          (candidate) => candidate.lead === lead?.id && candidate.channel === 'WhatsApp',
+        );
+        if (!conversation) {
+          conversation = {
+            id: randomUUID(),
+            name: lead.name,
+            channel: 'WhatsApp',
+            status: 'Open',
+            lead: lead.id,
+            updated: event.timestamp,
+          };
+          data.conversations.unshift(conversation);
+        } else {
+          conversation.status = 'Open';
+          conversation.updated = event.timestamp;
+        }
+
+        const duplicateMessage = data.messages.some((message) => message.providerId === event.providerMessageId);
+        if (!duplicateMessage) {
+          const message: Message = {
+            id: randomUUID(),
+            conversation: conversation.id,
+            body: event.body,
+            sender: 'Visitor',
+            created: event.timestamp,
+            providerId: event.providerMessageId,
+            status: 'received',
+          };
+          let priorStatusIndex = -1;
+          for (let index = pendingStatuses.length - 1; index >= 0; index -= 1) {
+            if (pendingStatuses[index].providerMessageId === event.providerMessageId) {
+              priorStatusIndex = index;
+              break;
+            }
+          }
+          if (priorStatusIndex >= 0) {
+            message.status = pendingStatuses[priorStatusIndex].status;
+            for (let index = pendingStatuses.length - 1; index >= 0; index -= 1) {
+              if (pendingStatuses[index].providerMessageId === event.providerMessageId) pendingStatuses.splice(index, 1);
+            }
+          }
+          data.messages.push(message);
+        }
+      } else {
+        const existing = data.messages.find((message) => message.providerId === event.providerMessageId);
+        if (existing) {
+          existing.status = event.status;
+        } else {
+          pendingStatuses.push({
+            providerMessageId: event.providerMessageId,
+            status: event.status,
+            timestamp: event.timestamp,
+          });
+        }
+      }
+      processed += 1;
+    }
+
+    data.whatsappWebhookEvents = history.slice(-1000);
+    data.whatsappMessageStatuses = pendingStatuses.slice(-500);
+  });
+
+  return { processed, duplicates };
+}
