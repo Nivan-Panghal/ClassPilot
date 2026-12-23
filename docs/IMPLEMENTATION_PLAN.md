@@ -28,6 +28,8 @@ The founder reports a successful outbound test in Meta. The checklist can record
 
 FAQ editing and a clearly labeled deterministic development matcher are available. Provider generation, document ingestion, embeddings and controlled automation remain outstanding.
 
+Inbox agents can review a local FAQ suggestion and use it as an editable draft.
+
 ## Phase 6 — Automation and analytics
 
 Overview metrics use persisted local data. Rules are drafts. Durable execution, reporting and operational monitoring remain outstanding.

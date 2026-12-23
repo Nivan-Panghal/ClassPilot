@@ -165,6 +165,9 @@ h3 { font-size:15px; font-weight:650 }.record-row p { color:var(--muted); margin
 .message small { display:block; color:#9daec4; font-size:11px; margin-bottom:4px }
 .message.outgoing { background:#1c365d; margin-left:auto }
 .reply { display:flex; gap:9px; padding:14px; border-top:1px solid var(--border) }.reply input { flex:1 }
+.reply-assist { padding:0 14px 12px }
+.suggestion-card { margin-top:10px; padding:12px; background:#17243a; border:1px solid #304667; border-radius:10px; display:grid; gap:7px; justify-items:start }
+.suggestion-card small { color:var(--muted); font-size:11px }.suggestion-card p { line-height:1.5; color:#d4e0f2 }
 .assistant-panel .play-history { min-height:150px }
 .toast { position:fixed; bottom:22px; right:22px; z-index:30; display:flex; gap:8px; align-items:center; background:#1b3047; border:1px solid #34567c; border-radius:10px; padding:12px 16px; box-shadow:0 8px 25px #0005 }
 .widget-setup { margin-top:18px }.widget-setup pre { overflow:auto; background:#0b111b; padding:13px; border-radius:8px; margin:12px 0 }

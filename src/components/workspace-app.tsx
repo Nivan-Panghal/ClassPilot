@@ -13,6 +13,7 @@ import { saveRecord, removeRecord, addMessage, updateConversation, importLeads }
 import { parseCsv, formatCsv } from '@/lib/csv';
 import { INDIA_TIME_ZONE, formatIndiaDate, indiaDateKey, isDueTodayOrOverdue } from '@/lib/dates';
 import { WhatsAppSetup } from './whatsapp-setup';
+import { suggestReply } from '@/lib/reply-suggestions';
 
 const nav: {title:string; items:{id:Section;label:string;icon:LucideIcon}[]}[] = [
   {title:'Workspace',items:[
@@ -147,23 +148,39 @@ function exportLeads(leads:Workspace['leads']) {
 
 function InboxPanel({data,onSaved,notify}:{data:Workspace;onSaved:(d:Workspace)=>void;notify:(s:string)=>void}) {
   const [selected,setSelected]=useState(data.conversations[0]?.id??'');
-  const [body,setBody]=useState('');
+  const [drafts,setDrafts]=useState<Record<string,string>>({});
+  const [suggestionFor,setSuggestionFor]=useState('');
   const [filter,setFilter]=useState('All');
   const [pending,start]=useTransition();
   const chat=data.conversations.find(c=>c.id===selected);
   const chats=data.conversations.filter(c=>filter==='All'||c.channel===filter);
+  const body=drafts[selected]??'';
+  const setBody=(value:string)=>setDrafts(previous=>({...previous,[selected]:value}));
+  const lastVisitorMessage=data.messages.filter(m=>m.conversation===selected&&m.sender==='Visitor').at(-1);
+  const suggestion=lastVisitorMessage?suggestReply(lastVisitorMessage.body,data.knowledge):null;
   function reply(e:FormEvent) {
     e.preventDefault();
     start(async()=>{const r=await addMessage(selected,body); if(r.ok){onSaved(r.data);setBody('');notify('Reply saved to the local conversation.');}else notify(r.error);});
   }
   return <div className="inbox-layout card">
     <div className="conversation-list"><div className="inbox-filter"><select value={filter} onChange={e=>setFilter(e.target.value)}><option>All</option><option>Website</option><option>WhatsApp</option></select></div>
-      {chats.map((c,i)=><button key={c.id} className={`chat-row ${selected===c.id?'selected':''}`} onClick={()=>setSelected(c.id)}><Avatar name={c.name} index={i}/><span><b>{c.name}</b><small>{c.channel} · {c.status}</small></span></button>)}
+      {chats.map((c,i)=><button key={c.id} className={`chat-row ${selected===c.id?'selected':''}`} onClick={()=>{setSelected(c.id);setSuggestionFor('');}}><Avatar name={c.name} index={i}/><span><b>{c.name}</b><small>{c.channel} · {c.status}</small></span></button>)}
       {!chats.length&&<p className="empty">No conversations.</p>}
     </div>
     <div className="chat-panel">{chat?<><div className="chat-head"><div className="person"><Avatar name={chat.name}/><span><b>{chat.name}</b><small>{chat.channel}</small></span></div>
       <select value={chat.status} onChange={e=>start(async()=>{const r=await updateConversation(chat.id,e.target.value);if(r.ok){onSaved(r.data);notify('Conversation updated.');}else notify(r.error);})}><option>Open</option><option>Pending</option><option>Resolved</option></select></div>
       <div className="messages">{data.messages.filter(m=>m.conversation===chat.id).map(m=><div key={m.id} className={`message ${m.sender==='Agent'?'outgoing':''}`}><small>{m.sender}</small>{m.body}</div>)}</div>
+      <div className="reply-assist">
+        <button className="btn secondary" type="button" onClick={()=>setSuggestionFor(suggestionFor===selected?'':selected)}><Sparkles size={15}/> Suggest from FAQs</button>
+        {suggestionFor===selected&&<div className="suggestion-card">
+          <b>Local FAQ suggestion</b>
+          {suggestion?<><small>Source · {suggestion.source}</small><p>{suggestion.draft}</p>
+            <button className="btn secondary" type="button" disabled={Boolean(body.trim())} onClick={()=>{setBody(suggestion.draft);setSuggestionFor('');}}>Use as draft</button>
+            {body.trim()&&<small>Clear the current draft to use this suggestion.</small>}
+          </>:<p>No matching approved FAQ found. Write a reply or <Link href="/workspace/knowledge" className="text-link">review FAQs</Link>.</p>}
+          <small>Review before saving. This is a keyword match, not a live AI response.</small>
+        </div>}
+      </div>
       <form className="reply" onSubmit={reply}><input placeholder="Write a local reply…" value={body} onChange={e=>setBody(e.target.value)} required/><button className="btn primary" disabled={pending}>Save reply</button></form>
     </>:<p className="empty">Select a conversation.</p>}</div>
   </div>;
