@@ -109,6 +109,12 @@ export async function POST(request: NextRequest) {
 
   try {
     const result = await processWhatsAppEvents(events);
+    // Log counts only: never include message text, phone numbers, contact names, or tokens.
+    console.info('[whatsapp-webhook] Events accepted.', {
+      received: events.length,
+      processed: result.processed,
+      duplicates: result.duplicates,
+    });
     return Response.json({ accepted: true, ...result });
   } catch {
     // Do not log request bodies, phone numbers, message contents, or credentials.
