@@ -9,7 +9,7 @@ import {
   SlidersHorizontal, type LucideIcon
 } from 'lucide-react';
 import { stages, setupSteps, answerFromKnowledge, type Workspace, type Section } from '@/lib/domain';
-import { saveRecord, removeRecord, addMessage, sendWhatsAppMessage, generateAiReply, updateConversation, importLeads } from '@/app/actions';
+import { saveRecord, removeRecord, addMessage, sendWhatsAppMessage, generateAiReply, updateConversation, createFollowUp, importLeads } from '@/app/actions';
 import { parseCsv, formatCsv } from '@/lib/csv';
 import { INDIA_TIME_ZONE, formatIndiaDate, indiaDateKey, isDueTodayOrOverdue } from '@/lib/dates';
 import { WhatsAppSetup } from './whatsapp-setup';
@@ -151,6 +151,9 @@ function InboxPanel({data,onSaved,notify}:{data:Workspace;onSaved:(d:Workspace)=
   const [drafts,setDrafts]=useState<Record<string,string>>({});
   const [suggestionFor,setSuggestionFor]=useState('');
   const [filter,setFilter]=useState('All');
+  const [showFollowUp,setShowFollowUp]=useState(false);
+  const [followUpDate,setFollowUpDate]=useState(indiaDateKey(Date.now()+86400000));
+  const [followUpNote,setFollowUpNote]=useState('');
   const [pending,start]=useTransition();
   const chat=data.conversations.find(c=>c.id===selected);
   const chats=data.conversations.filter(c=>filter==='All'||c.channel===filter);
@@ -178,6 +181,7 @@ function InboxPanel({data,onSaved,notify}:{data:Workspace;onSaved:(d:Workspace)=
       <select value={chat.status} onChange={e=>start(async()=>{const r=await updateConversation(chat.id,e.target.value);if(r.ok){onSaved(r.data);notify('Conversation updated.');}else notify(r.error);})}><option>Open</option><option>Pending</option><option>Resolved</option></select></div>
       <div className="messages">{data.messages.filter(m=>m.conversation===chat.id).map(m=><div key={m.id} className={`message ${m.sender==='Agent'?'outgoing':''}`}><small>{m.sender}</small>{m.body}</div>)}</div>
       <div className="reply-assist">
+        <button className="btn secondary" type="button" onClick={()=>setShowFollowUp(value=>!value)}><CalendarDays size={15}/> {showFollowUp?'Close follow-up':'Schedule follow-up'}</button>
         <button className="btn secondary" type="button" disabled={pending} onClick={()=>start(async()=>{const result=await generateAiReply(selected);if(result.ok){setBody(result.draft);notify(result.qualificationUpdated?'AI draft ready. Lead qualification details were saved for staff review.':'AI draft ready. Review it before sending.');}else notify(result.error);})}><Sparkles size={15}/> Draft with AI</button>
         <button className="btn secondary" type="button" onClick={()=>setSuggestionFor(suggestionFor===selected?'':selected)}><BookOpen size={15}/> Suggest from FAQs</button>
         {suggestionFor===selected&&<div className="suggestion-card">
@@ -189,6 +193,7 @@ function InboxPanel({data,onSaved,notify}:{data:Workspace;onSaved:(d:Workspace)=
           <small>Review before saving. This is a keyword match, not a live AI response.</small>
         </div>}
       </div>
+      {showFollowUp&&<form className="reply" onSubmit={e=>{e.preventDefault();start(async()=>{const result=await createFollowUp(selected,followUpDate,followUpNote);if(result.ok){onSaved(result.data);setShowFollowUp(false);setFollowUpNote('');notify('Follow-up scheduled and added to Tasks.');}else notify(result.error);});}}><input aria-label="Follow-up due date" type="date" value={followUpDate} min={indiaDateKey(Date.now())} onChange={e=>setFollowUpDate(e.target.value)} required/><input aria-label="Follow-up note" placeholder="What should the team follow up about? (optional)" value={followUpNote} onChange={e=>setFollowUpNote(e.target.value)}/><button className="btn primary" disabled={pending||!followUpDate}>Create task</button></form>}
       <form className="reply" onSubmit={reply}><input placeholder={chat.channel==='WhatsApp'?'Write a WhatsApp message…':'Write a local reply…'} value={body} onChange={e=>setBody(e.target.value)} required/><button className="btn primary" disabled={pending}>{chat.channel==='WhatsApp'?'Send WhatsApp':'Save reply'}</button></form>
       {chat.channel==='WhatsApp'&&<p className="info-note">Live test sending uses the connected Meta test number. Free-form replies are available within 24 hours of the latest incoming message; outside that window, an approved template is required.</p>}
     </>:<p className="empty">Select a conversation.</p>}</div>
