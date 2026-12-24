@@ -59,7 +59,7 @@ returns table(organization_id uuid, payload jsonb, updated_at timestamptz)
 language plpgsql stable security definer set search_path = ''
 as $$
 begin
-  if (select auth.role()) <> 'service_role' then
+  if coalesce((select auth.role()), '') <> 'service_role' then
     raise exception 'Service role required' using errcode = '42501';
   end if;
   return query
@@ -76,7 +76,7 @@ returns boolean
 language plpgsql security definer set search_path = ''
 as $$
 begin
-  if (select auth.role()) <> 'service_role' then
+  if coalesce((select auth.role()), '') <> 'service_role' then
     raise exception 'Service role required' using errcode = '42501';
   end if;
   if jsonb_typeof(new_payload) <> 'object' then
