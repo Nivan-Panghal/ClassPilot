@@ -58,7 +58,7 @@ export async function sendWhatsAppMessage(conversation: string, body: string) {
   if (!parsed.success) return {ok:false as const,error:'Enter a message of up to 2,000 characters.'};
   const token = process.env.WHATSAPP_TEST_ACCESS_TOKEN || '';
   const phoneNumberId = process.env.WHATSAPP_TEST_PHONE_NUMBER_ID || '';
-  const allowedRecipient = (process.env.WHATSAPP_TEST_RECIPIENT_PHONE || '').replace(/\\D/g,'');
+  const allowedRecipient = (process.env.WHATSAPP_TEST_RECIPIENT_PHONE || '').replace(/\D/g,'');
   const version = (process.env.META_GRAPH_API_VERSION || 'v27.0').replace(/^v?/,'v');
   if (!token || !phoneNumberId || !allowedRecipient) return {ok:false as const,error:'WhatsApp test sending is not configured in the server environment.'};
   try {
@@ -66,7 +66,7 @@ export async function sendWhatsAppMessage(conversation: string, body: string) {
     const chat = workspace.conversations.find(item => item.id === conversation && item.channel === 'WhatsApp');
     const lead = chat ? workspace.leads.find(item => item.id === chat.lead) : undefined;
     if (!chat || !lead?.phone) return {ok:false as const,error:'This WhatsApp conversation has no valid lead phone number.'};
-    if (lead.phone.replace(/\\D/g,'') !== allowedRecipient) return {ok:false as const,error:'This development integration can only message the configured test recipient.'};
+    if (lead.phone.replace(/\D/g,'') !== allowedRecipient) return {ok:false as const,error:'This development integration can only message the configured test recipient.'};
     const lastInbound = workspace.messages.filter(item => item.conversation === conversation && item.sender === 'Visitor').at(-1);
     if (!lastInbound || Date.now() - new Date(lastInbound.created).getTime() > 24 * 60 * 60 * 1000) {
       return {ok:false as const,error:'The 24-hour customer service window has expired. Use an approved WhatsApp template instead.'};
@@ -74,7 +74,7 @@ export async function sendWhatsAppMessage(conversation: string, body: string) {
     const response = await fetch(`https://graph.facebook.com/${version}/${phoneNumberId}/messages`, {
       method:'POST',
       headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},
-      body:JSON.stringify({messaging_product:'whatsapp',recipient_type:'individual',to:lead.phone.replace(/\\D/g,''),type:'text',text:{preview_url:false,body:parsed.data}}),
+      body:JSON.stringify({messaging_product:'whatsapp',recipient_type:'individual',to:lead.phone.replace(/\D/g,''),type:'text',text:{preview_url:false,body:parsed.data}}),
       cache:'no-store',
     });
     const result:unknown = await response.json().catch(()=>null);
