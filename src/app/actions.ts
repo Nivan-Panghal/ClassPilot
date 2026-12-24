@@ -55,6 +55,19 @@ export async function saveRecord(collection: Collection, id: string, fields: Rec
         }
         return;
       }
+      if (collection==='tasks') {
+        if(existing) {
+          const previousDone=Number(existing.done??0);
+          Object.assign(existing,result.data);
+          const task=existing as Record<string,unknown>;
+          if(task.lead && previousDone!==Number(task.done??0)) recordActivity(data,String(task.lead),'follow_up',Number(task.done??0)?'Follow-up completed':'Follow-up reopened',String(task.title??'Admissions follow-up'));
+        } else {
+          const task={...result.data,id:randomUUID()} as Record<string,unknown>;
+          rows.unshift(task);
+          if(task.lead) recordActivity(data,String(task.lead),'follow_up','Follow-up task created',String(task.title??'Admissions follow-up'));
+        }
+        return;
+      }
       if (existing) Object.assign(existing,result.data);
       else rows.unshift({...result.data,id:randomUUID()});
     });
