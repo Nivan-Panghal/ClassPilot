@@ -18,6 +18,11 @@ const schemas = {
   org:z.object({name:required,type:required,description:text,location:text,email:text,website:text,timezone:required,language:required,assistantName:required}),
 };
 type Collection = keyof typeof schemas;
+function recordActivity(data:Workspace,lead:string,kind: 'created'|'updated'|'stage'|'message'|'conversation'|'follow_up'|'qualification',title:string,detail='') {
+  const events=data.activities??(data.activities=[]);
+  events.unshift({id:randomUUID(),lead,kind,title,detail,created:new Date().toISOString()});
+  if(events.length>2000) events.length=2000;
+}
 export async function saveWhatsAppPlan(input:unknown) {
   const parsed=z.object({mode:z.enum(['development','production']),businessReady:z.boolean(),numberReady:z.boolean(),existingApp:z.boolean(),testMessageReported:z.boolean().default(false)}).safeParse(input);
   if(!parsed.success) return {ok:false as const,error:'Check your preparation choices.'};
@@ -36,8 +41,22 @@ export async function saveRecord(collection: Collection, id: string, fields: Rec
       const rows = data[collection] as unknown as Array<Record<string,unknown>>;
       const existing = rows.find(r=>r.id===id);
       if (id && !existing) throw new Error('Record no longer exists.');
+      if (collection==='leads') {
+        const previous=existing as unknown as Workspace['leads'][number]|undefined;
+        if(previous) {
+          const oldStage=previous.stage;
+          Object.assign(previous,result.data);
+          if(oldStage!==previous.stage) recordActivity(data,previous.id,'stage','Lead stage changed',oldStage+' → '+previous.stage);
+          else recordActivity(data,previous.id,'updated','Lead profile updated','Contact or admissions details were edited.');
+        } else {
+          const lead={...result.data,id:randomUUID(),created:new Date().toISOString()} as Workspace['leads'][number];
+          data.leads.unshift(lead);
+          recordActivity(data,lead.id,'created','Enquiry created','Added manually by the team.');
+        }
+        return;
+      }
       if (existing) Object.assign(existing,result.data);
-      else rows.unshift({...result.data,id:randomUUID(),...(collection==='leads'?{created:new Date().toISOString()}: {})});
+      else rows.unshift({...result.data,id:randomUUID()});
     });
     return {ok:true as const,data:await readWorkspace()};
   } catch { return {ok:false as const,error:'Could not save this record. Please try again.'}; }
@@ -109,6 +128,7 @@ The reply must be concise, polite, natural, and in the student's language when p
             qualificationUpdated=true;
           }
         }
+        if(qualificationUpdated) recordActivity(data,current.id,'qualification','Lead qualification updated','AI identified new admissions details for staff review.');
       });
     }
     return {ok:true as const,draft:result.data.replyDraft,qualificationUpdated,qualification:result.data.qualification};
@@ -169,6 +189,7 @@ export async function sendWhatsAppMessage(conversation: string, body: string) {
       const created=new Date().toISOString();
       data.messages.push({id:randomUUID(),conversation,body:parsed.data,sender:'Agent',created,providerId,status:'sent'});
       current.updated=created;
+      recordActivity(data,current.lead,'message','WhatsApp reply sent','Staff sent a WhatsApp message.');
     });
     return {ok:true as const,data:await readWorkspace()};
   } catch {
@@ -185,6 +206,7 @@ export async function addMessage(conversation: string, body: string) {
       const created=new Date().toISOString();
       data.messages.push({id:randomUUID(),conversation,body:parsed.data,sender:'Agent',created});
       chat.updated=created;
+      recordActivity(data,chat.lead,'message','Reply saved','Staff added a reply to the conversation.');
     });
     return {ok:true as const,data:await readWorkspace()};
   } catch { return {ok:false as const,error:'Could not save the message.'}; }
@@ -192,7 +214,7 @@ export async function addMessage(conversation: string, body: string) {
 export async function updateConversation(id: string, status: string) {
   if (!['Open','Pending','Resolved'].includes(status)) return {ok:false as const,error:'Invalid status.'};
   try {
-    await updateWorkspace(data=>{const c=data.conversations.find(c=>c.id===id); if(!c) throw new Error(); c.status=status;});
+    await updateWorkspace(data=>{const c=data.conversations.find(c=>c.id===id); if(!c) throw new Error(); const previous=c.status; c.status=status; if(previous!==status) recordActivity(data,c.lead,'conversation','Conversation status changed',previous+' → '+status);});
     return {ok:true as const,data:await readWorkspace()};
   } catch { return {ok:false as const,error:'Could not update conversation.'}; }
 }
@@ -222,6 +244,7 @@ export async function createFollowUp(conversation: string, due: string, descript
       });
       chat.status='Pending';
       chat.updated=new Date().toISOString();
+      recordActivity(data,lead.id,'follow_up','Follow-up scheduled','Due '+parsed.data.due+(parsed.data.description?' · '+parsed.data.description:''));
     });
     return {ok:true as const,data:await readWorkspace()};
   } catch {return {ok:false as const,error:'Could not schedule this follow-up. Try again.'};}
@@ -236,6 +259,8 @@ export async function submitEnquiry(input: {name:string;email:string;program:str
       data.leads.unshift({id,name,email,program,phone:'',source:'Website',stage:'New',assigned:'',notes:'',created});
       data.conversations.unshift({id:conversation,name,channel:'Website',status:'Open',lead:id,updated:created});
       if(message) data.messages.push({id:randomUUID(),conversation,body:message,sender:'Visitor',created});
+      recordActivity(data,id,'created','Website enquiry received',program||'General enquiry');
+      if(message) recordActivity(data,id,'message','Website message received','Student included a message with the enquiry.');
     });
     return {ok:true as const};
   } catch { return {ok:false as const,error:'Could not save your enquiry. Please try again.'}; }
