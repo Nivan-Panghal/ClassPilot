@@ -53,6 +53,49 @@ export async function removeRecord(collection: Exclude<Collection,'org'>, id: st
     return {ok:true as const,data:await readWorkspace()};
   } catch { return {ok:false as const,error:'Could not remove this record.'}; }
 }
+export async function sendWhatsAppMessage(conversation: string, body: string) {
+  const parsed = z.string().trim().min(1).max(2000).safeParse(body);
+  if (!parsed.success) return {ok:false as const,error:'Enter a message of up to 2,000 characters.'};
+  const token = process.env.WHATSAPP_TEST_ACCESS_TOKEN || '';
+  const phoneNumberId = process.env.WHATSAPP_TEST_PHONE_NUMBER_ID || '';
+  const allowedRecipient = (process.env.WHATSAPP_TEST_RECIPIENT_PHONE || '').replace(/\D/g,'');
+  const version = (process.env.META_GRAPH_API_VERSION || 'v27.0').replace(/^v?/,'v');
+  if (!token || !phoneNumberId || !allowedRecipient) return {ok:false as const,error:'WhatsApp test sending is not configured in the server environment.'};
+  try {
+    const workspace = await readWorkspace();
+    const chat = workspace.conversations.find(item => item.id === conversation && item.channel === 'WhatsApp');
+    const lead = chat ? workspace.leads.find(item => item.id === chat.lead) : undefined;
+    if (!chat || !lead?.phone) return {ok:false as const,error:'This WhatsApp conversation has no valid lead phone number.'};
+    if (lead.phone.replace(/\D/g,'') !== allowedRecipient) return {ok:false as const,error:'This development integration can only message the configured test recipient.'};
+    const lastInbound = workspace.messages.filter(item => item.conversation === conversation && item.sender === 'Visitor').at(-1);
+    if (!lastInbound || Date.now() - new Date(lastInbound.created).getTime() > 24 * 60 * 60 * 1000) {
+      return {ok:false as const,error:'The 24-hour customer service window has expired. Use an approved WhatsApp template instead.'};
+    }
+    const response = await fetch(`https://graph.facebook.com/${version}/${phoneNumberId}/messages`, {
+      method:'POST',
+      headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},
+      body:JSON.stringify({messaging_product:'whatsapp',recipient_type:'individual',to:lead.phone.replace(/\D/g,''),type:'text',text:{preview_url:false,body:parsed.data}}),
+      cache:'no-store',
+    });
+    const result:unknown = await response.json().catch(()=>null);
+    const payload = result && typeof result === 'object' ? result as {messages?:{id?:string}[];error?:{message?:string;code?:number}} : {};
+    const providerId = payload.messages?.[0]?.id;
+    if (!response.ok || !providerId) {
+      const code = payload.error?.code;
+      return {ok:false as const,error:code===131047?'WhatsApp requires an approved template because the 24-hour window has expired.':'Meta could not send this message. Check the test token, recipient allowlist and Graph API version.'};
+    }
+    await updateWorkspace(data=>{
+      const current=data.conversations.find(item=>item.id===conversation);
+      if(!current) throw new Error('Conversation no longer exists.');
+      const created=new Date().toISOString();
+      data.messages.push({id:randomUUID(),conversation,body:parsed.data,sender:'Agent',created,providerId,status:'sent'});
+      current.updated=created;
+    });
+    return {ok:true as const,data:await readWorkspace()};
+  } catch {
+    return {ok:false as const,error:'Could not send the WhatsApp message. Check the server logs and try again.'};
+  }
+}
 export async function addMessage(conversation: string, body: string) {
   const parsed = z.string().trim().min(1).max(2000).safeParse(body);
   if (!parsed.success) return {ok:false as const,error:'Enter a message of up to 2,000 characters.'};

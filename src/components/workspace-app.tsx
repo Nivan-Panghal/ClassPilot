@@ -9,7 +9,7 @@ import {
   SlidersHorizontal, type LucideIcon
 } from 'lucide-react';
 import { stages, setupSteps, answerFromKnowledge, type Workspace, type Section } from '@/lib/domain';
-import { saveRecord, removeRecord, addMessage, updateConversation, importLeads } from '@/app/actions';
+import { saveRecord, removeRecord, addMessage, sendWhatsAppMessage, updateConversation, importLeads } from '@/app/actions';
 import { parseCsv, formatCsv } from '@/lib/csv';
 import { INDIA_TIME_ZONE, formatIndiaDate, indiaDateKey, isDueTodayOrOverdue } from '@/lib/dates';
 import { WhatsAppSetup } from './whatsapp-setup';
@@ -160,7 +160,14 @@ function InboxPanel({data,onSaved,notify}:{data:Workspace;onSaved:(d:Workspace)=
   const suggestion=lastVisitorMessage?suggestReply(lastVisitorMessage.body,data.knowledge):null;
   function reply(e:FormEvent) {
     e.preventDefault();
-    start(async()=>{const r=await addMessage(selected,body); if(r.ok){onSaved(r.data);setBody('');notify('Reply saved to the local conversation.');}else notify(r.error);});
+    if (!chat) return;
+    start(async()=>{
+      const result=chat.channel==='WhatsApp'
+        ? await sendWhatsAppMessage(selected,body)
+        : await addMessage(selected,body);
+      if(result.ok){onSaved(result.data);setBody('');notify(chat.channel==='WhatsApp'?'WhatsApp message sent.':'Reply saved to the local conversation.');}
+      else notify(result.error);
+    });
   }
   return <div className="inbox-layout card">
     <div className="conversation-list"><div className="inbox-filter"><select value={filter} onChange={e=>setFilter(e.target.value)}><option>All</option><option>Website</option><option>WhatsApp</option></select></div>
@@ -181,7 +188,8 @@ function InboxPanel({data,onSaved,notify}:{data:Workspace;onSaved:(d:Workspace)=
           <small>Review before saving. This is a keyword match, not a live AI response.</small>
         </div>}
       </div>
-      <form className="reply" onSubmit={reply}><input placeholder="Write a local reply…" value={body} onChange={e=>setBody(e.target.value)} required/><button className="btn primary" disabled={pending}>Save reply</button></form>
+      <form className="reply" onSubmit={reply}><input placeholder={chat.channel==='WhatsApp'?'Write a WhatsApp message…':'Write a local reply…'} value={body} onChange={e=>setBody(e.target.value)} required/><button className="btn primary" disabled={pending}>{chat.channel==='WhatsApp'?'Send WhatsApp':'Save reply'}</button></form>
+      {chat.channel==='WhatsApp'&&<p className="info-note">Live test sending uses the connected Meta test number. Free-form replies are available within 24 hours of the latest incoming message; outside that window, an approved template is required.</p>}
     </>:<p className="empty">Select a conversation.</p>}</div>
   </div>;
 }
