@@ -15,6 +15,9 @@ create table if not exists classpilot.organizations (
   updated_at timestamptz not null default now()
 );
 
+alter table classpilot.organizations
+  add column if not exists updated_at timestamptz not null default now();
+
 create table if not exists classpilot.organization_memberships (
   organization_id uuid not null references classpilot.organizations(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
