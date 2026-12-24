@@ -78,11 +78,26 @@ export async function sendWhatsAppMessage(conversation: string, body: string) {
       cache:'no-store',
     });
     const result:unknown = await response.json().catch(()=>null);
-    const payload = result && typeof result === 'object' ? result as {messages?:{id?:string}[];error?:{message?:string;code?:number}} : {};
+    const payload = result && typeof result === 'object' ? result as {
+      messages?:{id?:string}[];
+      error?:{message?:string;code?:number;type?:string;error_subcode?:number;fbtrace_id?:string};
+    } : {};
     const providerId = payload.messages?.[0]?.id;
     if (!response.ok || !providerId) {
-      const code = payload.error?.code;
-      return {ok:false as const,error:code===131047?'WhatsApp requires an approved template because the 24-hour window has expired.':'Meta could not send this message. Check the test token, recipient allowlist and Graph API version.'};
+      const metaError = payload.error;
+      const code = metaError?.code;
+      // Log diagnostic metadata only. Never log access tokens, recipient numbers, or message text.
+      console.error('[whatsapp-send] Meta rejected outbound message.', {
+        httpStatus:response.status,
+        code,
+        subcode:metaError?.error_subcode,
+        type:metaError?.type,
+        fbtraceId:metaError?.fbtrace_id,
+      });
+      const detail = metaError?.message?.slice(0,240);
+      return {ok:false as const,error:code===131047
+        ? 'WhatsApp requires an approved template because the 24-hour window has expired.'
+        : `Meta error ${code ?? response.status}: ${detail || 'No error detail was returned.'}`};
     }
     await updateWorkspace(data=>{
       const current=data.conversations.find(item=>item.id===conversation);
