@@ -215,3 +215,38 @@ h3 { font-size:15px; font-weight:650 }.record-row p { color:var(--muted); margin
   .marketing-features { grid-template-columns:1fr }.marketing-hero { padding:45px 0 }
   .card-head .btn { padding:7px; font-size:11px }
 }
+
+/* Lead profile and admissions activity */
+.lead-profile { width:min(760px,100%); max-height:92vh; padding:22px; }
+.profile-subtitle { color:var(--muted); margin-top:5px; font-size:13px; }
+.profile-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; padding:14px; border:1px solid var(--border); border-radius:10px; background:#0e1521; }
+.profile-summary>div,.profile-contact>div { display:grid; gap:7px; min-width:0; }
+.profile-label { color:#8292aa; text-transform:uppercase; font-size:10px; font-weight:700; letter-spacing:.8px; }
+.profile-summary b,.profile-contact b { color:#d9e4f4; font-size:13px; overflow-wrap:anywhere; }
+.profile-contact { display:grid; grid-template-columns:1fr 1fr; gap:14px; padding:14px 2px; border-bottom:1px solid var(--border); }
+.profile-section { padding:16px 0 4px; border-bottom:1px solid var(--border); }
+.profile-section h3 { font-size:14px; }
+.profile-section>p { color:#bdcadd; line-height:1.55; margin-top:9px; white-space:pre-wrap; }
+.profile-section .profile-grid { margin-top:12px; }
+.profile-section .profile-grid dd { color:#d5e0ef; font-size:13px; }
+.profile-count { color:var(--muted); font-size:11px; }
+.profile-list-row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 2px; border-top:1px solid #202a39; color:#cbd7e7; font-size:12px; }
+.profile-list-row b,.profile-list-row small { display:block; }
+.profile-list-row small { color:var(--muted); margin-top:4px; }
+.profile-list-row>span:last-child { color:#9baac0; white-space:nowrap; }
+.activity-timeline { margin:13px 0 4px 5px; padding-left:18px; border-left:1px solid #34445d; display:grid; gap:0; }
+.activity-item { position:relative; padding:0 0 17px 4px; display:flex; gap:10px; }
+.activity-marker { position:absolute; left:-24px; top:4px; width:10px; height:10px; border-radius:50%; border:2px solid #78aaff; background:#172b49; box-shadow:0 0 0 3px var(--surface); }
+.activity-marker.message { border-color:#72cfc0; background:#173b39; }
+.activity-marker.follow_up { border-color:#e8b66c; background:#40301d; }
+.activity-marker.qualification { border-color:#b49aff; background:#30264a; }
+.activity-item b { color:#dce6f5; font-size:12px; }
+.activity-item p { color:#aebbd0; font-size:12px; margin-top:4px; line-height:1.45; }
+.activity-item small { display:block; color:#7889a2; font-size:10px; margin-top:5px; }
+.compact-empty { padding:12px 0; font-size:12px; }
+@media (max-width:600px) {
+  .lead-profile { padding:16px; }
+  .profile-summary { grid-template-columns:1fr 1fr; }
+  .profile-contact { grid-template-columns:1fr; }
+  .profile-list-row { align-items:flex-start; }
+}
