@@ -200,10 +200,12 @@ export async function updateConversation(id: string, status: string) {
 export async function createFollowUp(conversation: string, due: string, description: string) {
   const parsed=z.object({
     conversation:z.string().trim().min(1).max(128),
-    due:z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/),
+    due:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     description:z.string().trim().max(500),
   }).safeParse({conversation,due,description});
-  if(!parsed.success || Number.isNaN(Date.parse(parsed.data?.due ?? ''))) return {ok:false as const,error:'Enter a valid follow-up date and note.'};
+  if(!parsed.success) return {ok:false as const,error:'Enter a valid follow-up date and note.'};
+  const date=new Date(`${parsed.data.due}T00:00:00.000Z`);
+  if(Number.isNaN(date.getTime()) || date.toISOString().slice(0,10)!==parsed.data.due) return {ok:false as const,error:'Enter a valid follow-up date and note.'};
   try {
     await updateWorkspace(data=>{
       const chat=data.conversations.find(item=>item.id===parsed.data.conversation);
