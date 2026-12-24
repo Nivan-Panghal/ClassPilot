@@ -44,6 +44,8 @@ export async function processWhatsAppEvents(events: ParsedWhatsAppEvent[]): Prom
             created: event.timestamp,
           };
           data.leads.unshift(lead);
+          data.activities??=[];
+          data.activities.unshift({id:randomUUID(),lead:lead.id,kind:'created',title:'WhatsApp enquiry received',detail:'New contact started a WhatsApp conversation.',created:event.timestamp});
         } else if (!lead.name || lead.name === lead.phone) {
           lead.name = event.contactName || lead.name;
         }
@@ -91,6 +93,8 @@ export async function processWhatsAppEvents(events: ParsedWhatsAppEvent[]): Prom
             }
           }
           data.messages.push(message);
+          data.activities??=[];
+          data.activities.unshift({id:randomUUID(),lead:lead.id,kind:'message',title:'WhatsApp message received',detail:'Student sent a new WhatsApp message.',created:event.timestamp});
         }
       } else {
         const existing = data.messages.find((message) => message.providerId === event.providerMessageId);
@@ -107,6 +111,7 @@ export async function processWhatsAppEvents(events: ParsedWhatsAppEvent[]): Prom
       processed += 1;
     }
 
+    data.activities = (data.activities ?? []).slice(0,2000);
     data.whatsappWebhookEvents = history.slice(-1000);
     data.whatsappMessageStatuses = pendingStatuses.slice(-500);
   });

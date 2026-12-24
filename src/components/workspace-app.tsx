@@ -134,11 +134,37 @@ function Overview({data,days,setDays,now}:{data:Workspace;days:number;setDays:(n
     </section>
   </>;
 }
-function LeadTable({leads,onEdit}:{leads:Workspace['leads'];onEdit?:(row:Workspace['leads'][number])=>void}) {
-  return <div className="table-wrap"><table><thead><tr><th>Enquiry</th><th>Program</th><th>Source</th><th>Status</th><th>Added</th>{onEdit&&<th/>}</tr></thead>
-    <tbody>{leads.map((l,i)=><tr key={l.id}><td><div className="person"><Avatar name={l.name} index={i}/><span><b>{l.name}</b><small>{l.email||l.phone||'No contact details'}</small></span></div></td><td>{l.program||'—'}</td><td>{l.source}</td><td><Badge>{l.stage}</Badge></td><td>{prettyDate(l.created)}</td>{onEdit&&<td><button className="icon-btn" onClick={()=>onEdit(l)} aria-label={`Edit ${l.name}`}><ChevronRight size={17}/></button></td>}</tr>)}</tbody></table>
+function LeadTable({leads,onView}:{leads:Workspace['leads'];onView?:(row:Workspace['leads'][number])=>void}) {
+  return <div className="table-wrap"><table><thead><tr><th>Enquiry</th><th>Program</th><th>Source</th><th>Status</th><th>Added</th>{onView&&<th/>}</tr></thead>
+    <tbody>{leads.map((l,i)=><tr key={l.id}><td><div className="person"><Avatar name={l.name} index={i}/><span><b>{l.name}</b><small>{l.email||l.phone||'No contact details'}</small></span></div></td><td>{l.program||'—'}</td><td>{l.source}</td><td><Badge>{l.stage}</Badge></td><td>{prettyDate(l.created)}</td>{onView&&<td><button className="icon-btn" onClick={()=>onView(l)} aria-label={`View ${l.name} profile`}><ChevronRight size={17}/></button></td>}</tr>)}</tbody></table>
     {!leads.length&&<p className="empty">No enquiries found.</p>}</div>;
 }
+
+function LeadProfile({lead,data,onClose,onEdit}:{lead:Workspace['leads'][number];data:Workspace;onClose:()=>void;onEdit:()=>void}) {
+  const events=(data.activities??[]).filter(event=>event.lead===lead.id).sort((a,b)=>b.created.localeCompare(a.created));
+  const tasks=data.tasks.filter(task=>task.lead===lead.id).sort((a,b)=>a.due.localeCompare(b.due));
+  const chats=data.conversations.filter(chat=>chat.lead===lead.id);
+  const messages=data.messages.filter(message=>chats.some(chat=>chat.id===message.conversation));
+  const qualifications=[['Current class / level',lead.currentClass],['Target exam',lead.targetExam],['Preferred batch',lead.preferredBatch],['Admission timeline',lead.admissionTimeline]].filter(item=>Boolean(item[1]));
+  return <div className="overlay" onMouseDown={onClose}><section className="dialog lead-profile" role="dialog" aria-modal="true" aria-label={lead.name+' lead profile'} onMouseDown={e=>e.stopPropagation()}>
+    <div className="dialog-head"><div><div className="eyebrow">ADMISSIONS PROFILE</div><h2>{lead.name}</h2><p className="profile-subtitle">{lead.program||'General enquiry'} · Added {prettyDate(lead.created)}</p></div><button className="icon-btn" onClick={onClose} aria-label="Close profile"><X size={19}/></button></div>
+    <div className="profile-summary"><div><span className="profile-label">Stage</span><Badge>{lead.stage}</Badge></div><div><span className="profile-label">Source</span><b>{lead.source}</b></div><div><span className="profile-label">Assigned to</span><b>{lead.assigned||'Unassigned'}</b></div></div>
+    <div className="profile-contact"><div><span className="profile-label">Email</span><b>{lead.email||'Not provided'}</b></div><div><span className="profile-label">Phone</span><b>{lead.phone||'Not provided'}</b></div></div>
+    {qualifications.length>0&&<section className="profile-section"><h3>Admissions details</h3><div className="profile-grid">{qualifications.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</div></section>}
+    {lead.notes&&<section className="profile-section"><h3>Staff notes</h3><p>{lead.notes}</p></section>}
+    <section className="profile-section"><div className="card-head"><h3>Conversations</h3><span className="profile-count">{chats.length} conversations · {messages.length} messages</span></div>
+      {chats.length?chats.map(chat=><div className="profile-list-row" key={chat.id}><span><b>{chat.channel}</b><small>{chat.status} · {messages.filter(message=>message.conversation===chat.id).length} messages</small></span><span>{prettyDate(chat.updated)}</span></div>):<p className="empty compact-empty">No conversations yet.</p>}
+    </section>
+    <section className="profile-section"><div className="card-head"><h3>Tasks & follow-ups</h3><span className="profile-count">{tasks.length} total</span></div>
+      {tasks.length?tasks.map(task=><div className="profile-list-row" key={task.id}><span><b>{task.title}</b><small>{task.done?'Completed':'Pending'} · {task.priority} priority</small></span><span>{prettyDate(task.due)}</span></div>):<p className="empty compact-empty">No follow-ups scheduled.</p>}
+    </section>
+    <section className="profile-section activity-section"><div className="card-head"><h3>Activity timeline</h3><span className="profile-count">{events.length} events</span></div>
+      {events.length?<div className="activity-timeline">{events.map(event=><article className="activity-item" key={event.id}><span className={'activity-marker '+event.kind}/><div><b>{event.title}</b>{event.detail&&<p>{event.detail}</p>}<small>{new Date(event.created).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:INDIA_TIME_ZONE})}</small></div></article>)}</div>:<p className="empty compact-empty">New activity will appear here as your team works on this enquiry.</p>}
+    </section>
+    <div className="dialog-actions"><button className="btn secondary" onClick={onClose}>Close</button><button className="btn primary" onClick={onEdit}>Edit lead</button></div>
+  </section></div>;
+}
+
 function exportLeads(leads:Workspace['leads']) {
   const keys=['name','email','phone','program','source','stage','assigned','notes'] as const;
   const csv=formatCsv([[...keys],...leads.map(l=>keys.map(k=>l[k]))]);
@@ -249,6 +275,7 @@ export function WorkspaceApp({initial,section,asOf,mode}:{initial:Workspace;sect
   const [data,setData]=useState(initial);
   const [days,setDays]=useState(30);
   const [editor,setEditor]=useState<Editor|null>(null);
+  const [selectedLead,setSelectedLead]=useState('');
   const [remove,setRemove]=useState<{collection:Exclude<Collection,'org'>;id:string;name:string}|null>(null);
   const [search,setSearch]=useState('');
   const [globalSearch,setGlobalSearch]=useState(false);
@@ -319,8 +346,8 @@ export function WorkspaceApp({initial,section,asOf,mode}:{initial:Workspace;sect
             e.target.value='';
           }}/></label>
           <button className="btn secondary" onClick={()=>exportLeads(matches.leads)}>Export CSV</button></div>
-          {view==='list'?<LeadTable leads={matches.leads.filter(l=>stageFilter==='All stages'||l.stage===stageFilter)} onEdit={l=>setEditor(editorFor('leads',l))}/>:
-          <div className="pipeline">{stages.filter(s=>stageFilter==='All stages'||s===stageFilter).map(s=><div className="pipeline-column" key={s}><h3>{s}</h3>{matches.leads.filter(l=>l.stage===s).map(l=><button key={l.id} onClick={()=>setEditor(editorFor('leads',l))}><b>{l.name}</b><small>{l.program||'General enquiry'}</small></button>)}</div>)}</div>}
+          {view==='list'?<LeadTable leads={matches.leads.filter(l=>stageFilter==='All stages'||l.stage===stageFilter)} onView={l=>setSelectedLead(l.id)}/>:
+          <div className="pipeline">{stages.filter(s=>stageFilter==='All stages'||s===stageFilter).map(s=><div className="pipeline-column" key={s}><h3>{s}</h3>{matches.leads.filter(l=>l.stage===s).map(l=><button key={l.id} onClick={()=>setSelectedLead(l.id)}><b>{l.name}</b><small>{l.program||'General enquiry'}</small></button>)}</div>)}</div>}
         </section>}
         {collection&&collection!=='org'&&collection!=='leads'&&<section className="card record-list">
           {section==='tasks'&&<div className="list-toolbar"><label className="plan-mode">Show tasks<select value={taskFilter} onChange={e=>setTaskFilter(e.target.value)}>{['All','Due today','Overdue','Completed'].map(f=><option key={f}>{f}</option>)}</select></label></div>}
@@ -337,6 +364,7 @@ export function WorkspaceApp({initial,section,asOf,mode}:{initial:Workspace;sect
         </section>}
       </>}
     </main></div>
+    {selectedLead&&data.leads.find(lead=>lead.id===selectedLead)&&<LeadProfile lead={data.leads.find(lead=>lead.id===selectedLead)!} data={data} onClose={()=>setSelectedLead('')} onEdit={()=>{const lead=data.leads.find(item=>item.id===selectedLead);if(lead)setEditor(editorFor('leads',lead));setSelectedLead('');}}/>}
     {editor&&<EditorDialog editor={editor} data={data} onClose={()=>setEditor(null)} onSaved={saved}/>}
     {remove&&<div className="overlay"><div className="dialog" role="dialog" aria-modal="true"><div className="dialog-head"><h2>Remove record?</h2></div><p className="dialog-copy">Remove {remove.name} from this workspace? This cannot be undone.</p><div className="dialog-actions"><button className="btn secondary" onClick={()=>setRemove(null)}>Cancel</button><button className="btn primary" disabled={pending} onClick={()=>start(async()=>{const r=await removeRecord(remove.collection,remove.id);if(r.ok){saved(r.data);setRemove(null);}else notify(r.error);})}>Remove</button></div></div></div>}
     {globalSearch&&<div className="overlay" onMouseDown={()=>setGlobalSearch(false)}><div className="dialog search-dialog" role="dialog" aria-modal="true" onMouseDown={e=>e.stopPropagation()}><div className="dialog-head"><h2>Search workspace</h2><button className="icon-btn" onClick={()=>setGlobalSearch(false)} aria-label="Close"><X size={18}/></button></div>

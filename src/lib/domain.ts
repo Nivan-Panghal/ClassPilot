@@ -7,6 +7,7 @@ export type Task = { id: string; title: string; due: string; priority: string; l
 export type Knowledge = { id: string; question: string; answer: string; enabled: number };
 export type Member = { id: string; name: string; email: string; role: string };
 export type Conversation = { id: string; name: string; channel: string; status: string; lead: string; updated: string };
+export type LeadActivity = { id:string; lead:string; kind:'created'|'updated'|'stage'|'message'|'conversation'|'follow_up'|'qualification'; title:string; detail:string; created:string };
 export type Message = {
   id: string;
   conversation: string;
@@ -30,6 +31,7 @@ export type Workspace = {
   team: Member[];
   conversations: Conversation[];
   messages: Message[];
+  activities?: LeadActivity[];
   rules: Rule[];
   whatsappPlan?: WhatsAppPlan;
   whatsappWebhookEvents?: WhatsAppWebhookEventRecord[];
