@@ -9,7 +9,7 @@ import {
   SlidersHorizontal, type LucideIcon
 } from 'lucide-react';
 import { stages, setupSteps, answerFromKnowledge, type Workspace, type Section } from '@/lib/domain';
-import { saveRecord, removeRecord, addMessage, sendWhatsAppMessage, updateConversation, importLeads } from '@/app/actions';
+import { saveRecord, removeRecord, addMessage, sendWhatsAppMessage, generateAiReply, updateConversation, importLeads } from '@/app/actions';
 import { parseCsv, formatCsv } from '@/lib/csv';
 import { INDIA_TIME_ZONE, formatIndiaDate, indiaDateKey, isDueTodayOrOverdue } from '@/lib/dates';
 import { WhatsAppSetup } from './whatsapp-setup';
@@ -178,7 +178,8 @@ function InboxPanel({data,onSaved,notify}:{data:Workspace;onSaved:(d:Workspace)=
       <select value={chat.status} onChange={e=>start(async()=>{const r=await updateConversation(chat.id,e.target.value);if(r.ok){onSaved(r.data);notify('Conversation updated.');}else notify(r.error);})}><option>Open</option><option>Pending</option><option>Resolved</option></select></div>
       <div className="messages">{data.messages.filter(m=>m.conversation===chat.id).map(m=><div key={m.id} className={`message ${m.sender==='Agent'?'outgoing':''}`}><small>{m.sender}</small>{m.body}</div>)}</div>
       <div className="reply-assist">
-        <button className="btn secondary" type="button" onClick={()=>setSuggestionFor(suggestionFor===selected?'':selected)}><Sparkles size={15}/> Suggest from FAQs</button>
+        <button className="btn secondary" type="button" disabled={pending} onClick={()=>start(async()=>{const result=await generateAiReply(selected);if(result.ok){setBody(result.draft);notify('AI draft ready. Review it before sending.');}else notify(result.error);})}><Sparkles size={15}/> Draft with AI</button>
+        <button className="btn secondary" type="button" onClick={()=>setSuggestionFor(suggestionFor===selected?'':selected)}><BookOpen size={15}/> Suggest from FAQs</button>
         {suggestionFor===selected&&<div className="suggestion-card">
           <b>Local FAQ suggestion</b>
           {suggestion?<><small>Source · {suggestion.source}</small><p>{suggestion.draft}</p>
@@ -295,7 +296,7 @@ export function WorkspaceApp({initial,section,asOf,mode}:{initial:Workspace;sect
         </section>}
         {section==='assistant'&&<AssistantPanel data={data}/>}
         {section==='settings'&&<section className="card settings-card"><div className="card-head"><div><h2>Institute profile</h2><p>Details used throughout your workspace</p></div><button className="btn secondary" onClick={()=>setEditor(editorFor('org',data.org))}>Edit profile</button></div><dl className="profile-grid">{Object.entries(data.org).map(([k,v])=><div key={k}><dt>{k.replace(/([A-Z])/g,' $1')}</dt><dd>{k==='timezone'?'India Standard Time (IST)':v||'Not set'}</dd></div>)}</dl></section>}
-        {section==='integrations'&&<div className="integration-grid">{[{name:'Website enquiry form',detail:'Preview the local enquiry capture form.',link:'/enquire',action:'Open form'},{name:'WhatsApp Business',detail:'Prepare a separate business connection for your institute.',link:'/workspace/whatsapp',action:'Open setup'},{name:'OpenAI',detail:'The assistant currently uses a development mock.'}].map(i=><section className="card integration" key={i.name}><span className="metric-icon blue"><Plug size={20}/></span><h2>{i.name}</h2><p>{i.detail}</p>{i.link?<Link className="btn secondary" href={i.link}>{i.action} <ArrowUpRight size={15}/></Link>:<span className="badge neutral"><i/> Not connected</span>}</section>)}</div>}
+        {section==='integrations'&&<div className="integration-grid">{[{name:'Website enquiry form',detail:'Preview the local enquiry capture form.',link:'/enquire',action:'Open form'},{name:'WhatsApp Business',detail:'Prepare a separate business connection for your institute.',link:'/workspace/whatsapp',action:'Open setup'},{name:'Cloudflare Workers AI',detail:'Server-side AI reply drafts using the configured Cloudflare model.'}].map(i=><section className="card integration" key={i.name}><span className="metric-icon blue"><Plug size={20}/></span><h2>{i.name}</h2><p>{i.detail}</p>{i.link?<Link className="btn secondary" href={i.link}>{i.action} <ArrowUpRight size={15}/></Link>:<span className="badge neutral"><i/> Not connected</span>}</section>)}</div>}
         {section==='whatsapp'&&<WhatsAppSetup data={data} onSaved={setData} notify={notify}/>}
         {section==='integrations'&&<WidgetSetup notify={notify}/>}
         {section==='analytics'&&<Overview data={data} days={days} setDays={setDays} now={asOf}/>}
