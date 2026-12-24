@@ -5,6 +5,7 @@ import { readWorkspace, updateWorkspace } from '@/lib/store';
 import { stages, type Workspace } from '@/lib/domain';
 import { INDIA_TIME_ZONE } from '@/lib/dates';
 import { generateTextWithProvider } from '@/lib/ai/provider';
+import { getTenantContext } from '@/lib/supabase-auth';
 
 const text = z.string().trim().max(2000);
 const required = text.min(1);
@@ -153,6 +154,11 @@ The reply must be concise, polite, natural, and in the student's language when p
 export async function sendWhatsAppMessage(conversation: string, body: string) {
   const parsed = z.string().trim().min(1).max(2000).safeParse(body);
   if (!parsed.success) return {ok:false as const,error:'Enter a message of up to 2,000 characters.'};
+  const tenant = await getTenantContext();
+  const configuredOrganization = process.env.WHATSAPP_TEST_ORGANIZATION_ID || '';
+  if (!tenant || !configuredOrganization || tenant.organizationId !== configuredOrganization) {
+    return {ok:false as const,error:'WhatsApp test sending is not enabled for this institute.'};
+  }
   const token = process.env.WHATSAPP_TEST_ACCESS_TOKEN || '';
   const phoneNumberId = process.env.WHATSAPP_TEST_PHONE_NUMBER_ID || '';
   const allowedRecipient = (process.env.WHATSAPP_TEST_RECIPIENT_PHONE || '').replace(/\D/g,'');

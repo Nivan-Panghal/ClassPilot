@@ -64,8 +64,10 @@ export async function POST(request: NextRequest) {
   const appSecret = process.env.META_APP_SECRET || '';
   const expectedWabaId = process.env.WHATSAPP_TEST_WABA_ID || process.env.WHATSAPP_DEV_WABA_ID || '';
   const expectedPhoneNumberId = process.env.WHATSAPP_TEST_PHONE_NUMBER_ID || process.env.WHATSAPP_DEV_PHONE_NUMBER_ID || '';
+  const organizationId = process.env.WHATSAPP_TEST_ORGANIZATION_ID || '';
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || '';
 
-  if (!appSecret || !expectedWabaId || !expectedPhoneNumberId) {
+  if (!appSecret || !expectedWabaId || !expectedPhoneNumberId || !organizationId || !serviceRoleKey) {
     return Response.json({ error: 'WhatsApp webhook is not fully configured.' }, { status: 503 });
   }
 
@@ -108,7 +110,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const result = await processWhatsAppEvents(events);
+    const result = await processWhatsAppEvents(events, organizationId);
     // Log counts only: never include message text, phone numbers, contact names, or tokens.
     console.info('[whatsapp-webhook] Events accepted.', {
       received: events.length,

@@ -1,9 +1,9 @@
 import { redirect } from 'next/navigation';
-import { readWorkspace, storageMode } from '@/lib/store';
 import { StartInstitute } from '@/components/start-institute';
-export const dynamic='force-dynamic';
+import { getAuthenticatedUser, getTenantContext } from '@/lib/supabase-auth';
+export const dynamic = 'force-dynamic';
 export default async function Start() {
-  const data=await readWorkspace();
-  if(data.org.name) redirect('/');
-  return <StartInstitute mode={storageMode()}/>;
+  if (!(await getAuthenticatedUser())) redirect('/login');
+  if (await getTenantContext()) redirect('/');
+  return <StartInstitute mode="supabase-tenant" />;
 }
