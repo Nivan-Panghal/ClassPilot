@@ -104,11 +104,6 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: 'This webhook is not for the configured development test account.' }, { status: 403 });
   }
 
-  // Render's filesystem is ephemeral. Require PostgreSQL before acknowledging events in production.
-  if (process.env.NODE_ENV === 'production' && !process.env.DATABASE_URL) {
-    return Response.json({ error: 'A persistent DATABASE_URL is required for webhook processing.' }, { status: 503 });
-  }
-
   try {
     const result = await processWhatsAppEvents(events, organizationId);
     // Log counts only: never include message text, phone numbers, contact names, or tokens.
