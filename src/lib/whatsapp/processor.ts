@@ -111,6 +111,7 @@ export async function processWhatsAppEvents(events: ParsedWhatsAppEvent[]): Prom
       processed += 1;
     }
 
+    data.activities = (data.activities ?? []).slice(0,2000);
     data.whatsappWebhookEvents = history.slice(-1000);
     data.whatsappMessageStatuses = pendingStatuses.slice(-500);
   });
