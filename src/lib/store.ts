@@ -9,7 +9,7 @@ import { INDIA_TIME_ZONE } from './dates';
 export function emptyWorkspace():Workspace {
   return {
     org:{name:'',type:'Training institute',description:'',location:'',email:'',website:'',timezone:INDIA_TIME_ZONE,language:'English',assistantName:'ClassPilot Assistant'},
-    leads:[],programs:[],tasks:[],knowledge:[],team:[],conversations:[],messages:[],rules:[]
+    leads:[],programs:[],tasks:[],knowledge:[],team:[],conversations:[],messages:[],activities:[],rules:[]
   };
 }
 
