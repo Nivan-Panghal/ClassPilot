@@ -1,7 +1,7 @@
 export const stages = ['New', 'Contacted', 'Interested', 'Follow-up required', 'Visit scheduled', 'Admission in progress', 'Converted', 'Lost'] as const;
 export const sections = ['overview', 'inbox', 'leads', 'programs', 'tasks', 'assistant', 'knowledge', 'automations', 'analytics', 'team', 'integrations', 'settings', 'setup', 'whatsapp'] as const;
 export type Section = typeof sections[number];
-export type Lead = { id: string; name: string; email: string; phone: string; program: string; source: string; stage: string; assigned: string; notes: string; created: string };
+export type Lead = { id: string; name: string; email: string; phone: string; program: string; source: string; stage: string; assigned: string; notes: string; created: string; currentClass?: string; targetExam?: string; preferredBatch?: string; admissionTimeline?: string };
 export type Program = { id: string; name: string; description: string; duration: string; fee: string; mode: string };
 export type Task = { id: string; title: string; due: string; priority: string; lead: string; done: number; description: string };
 export type Knowledge = { id: string; question: string; answer: string; enabled: number };
