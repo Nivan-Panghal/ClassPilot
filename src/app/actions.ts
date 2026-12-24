@@ -196,6 +196,34 @@ export async function updateConversation(id: string, status: string) {
     return {ok:true as const,data:await readWorkspace()};
   } catch { return {ok:false as const,error:'Could not update conversation.'}; }
 }
+
+export async function createFollowUp(conversation: string, due: string, description: string) {
+  const parsed=z.object({
+    conversation:z.string().trim().min(1).max(128),
+    due:z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/),
+    description:z.string().trim().max(500),
+  }).safeParse({conversation,due,description});
+  if(!parsed.success || Number.isNaN(Date.parse(parsed.data?.due ?? ''))) return {ok:false as const,error:'Enter a valid follow-up date and note.'};
+  try {
+    await updateWorkspace(data=>{
+      const chat=data.conversations.find(item=>item.id===parsed.data.conversation);
+      const lead=chat?data.leads.find(item=>item.id===chat.lead):undefined;
+      if(!chat||!lead) throw new Error('Conversation or lead not found.');
+      data.tasks.unshift({
+        id:randomUUID(),
+        title:'Follow up with '+lead.name,
+        due:parsed.data.due,
+        priority:'Medium',
+        lead:lead.id,
+        done:0,
+        description:parsed.data.description || 'Follow up on the '+(lead.program||'admissions')+' enquiry.',
+      });
+      chat.status='Pending';
+      chat.updated=new Date().toISOString();
+    });
+    return {ok:true as const,data:await readWorkspace()};
+  } catch {return {ok:false as const,error:'Could not schedule this follow-up. Try again.'};}
+}
 export async function submitEnquiry(input: {name:string;email:string;program:string;message:string}) {
   const parsed=z.object({name:required,email:z.email(),program:text,message:text}).safeParse(input);
   if (!parsed.success) return {ok:false as const,error:'Enter a name and valid email address.'};
