@@ -92,10 +92,27 @@ create policy memberships_org_select
   using (user_id=(select auth.uid()) or classpilot.is_organization_member(organization_id));
 
 drop policy if exists organization_workspaces_member_access on classpilot.organization_workspaces;
-create policy organization_workspaces_member_access
-  on classpilot.organization_workspaces for all to authenticated
+drop policy if exists organization_workspaces_member_select on classpilot.organization_workspaces;
+drop policy if exists organization_workspaces_member_insert on classpilot.organization_workspaces;
+drop policy if exists organization_workspaces_member_update on classpilot.organization_workspaces;
+drop policy if exists organization_workspaces_admin_delete on classpilot.organization_workspaces;
+
+create policy organization_workspaces_member_select
+  on classpilot.organization_workspaces for select to authenticated
+  using (classpilot.is_organization_member(organization_id));
+
+create policy organization_workspaces_member_insert
+  on classpilot.organization_workspaces for insert to authenticated
+  with check (classpilot.is_organization_member(organization_id));
+
+create policy organization_workspaces_member_update
+  on classpilot.organization_workspaces for update to authenticated
   using (classpilot.is_organization_member(organization_id))
   with check (classpilot.is_organization_member(organization_id));
+
+create policy organization_workspaces_admin_delete
+  on classpilot.organization_workspaces for delete to authenticated
+  using (classpilot.has_organization_role(organization_id,array['owner','admin']));
 
 -- Organization creation and initial owner membership happen atomically.
 -- Clients cannot directly insert memberships or create owner roles.
