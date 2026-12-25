@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useTransition, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, useTransition, type FormEvent } from 'react';
 import { CheckCircle2, Eye, EyeOff, MessageCircle, Plus, RefreshCw, ShieldCheck, Trash2 } from 'lucide-react';
 import { connectWhatsAppBusiness, disconnectWhatsAppBusiness, listWhatsAppConnections } from '@/app/whatsapp-actions';
 
@@ -16,12 +16,12 @@ export function WhatsAppConnections() {
   const [notice,setNotice]=useState('');
   const [pending,start]=useTransition();
 
-  async function refresh() {
+  const refresh=useCallback(async()=>{
     const result=await listWhatsAppConnections();
     if(result.ok) setConnections(result.connections as Connection[]);
     else setError(result.error);
-  }
-  useEffect(()=>{void refresh();},[]);
+  },[]);
+  useEffect(()=>{void refresh();},[refresh]);
 
   function submit(event:FormEvent<HTMLFormElement>) {
     event.preventDefault();setError('');setNotice('');
