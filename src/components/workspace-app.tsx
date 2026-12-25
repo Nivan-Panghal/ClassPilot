@@ -272,7 +272,7 @@ function rowDetail(row:object) {
   if ('trigger' in r) return `${r.trigger} · ${r.enabled?'Draft enabled':'Draft disabled'}`;
   return '';
 }
-export function WorkspaceApp({initial,section,asOf,mode}:{initial:Workspace;section:Section;asOf:number;mode:string}) {
+export function WorkspaceApp({initial,section,asOf,mode,organizationId}:{initial:Workspace;section:Section;asOf:number;mode:string;organizationId:string}) {
   const [data,setData]=useState(initial);
   const [days,setDays]=useState(30);
   const [editor,setEditor]=useState<Editor|null>(null);
@@ -288,6 +288,7 @@ export function WorkspaceApp({initial,section,asOf,mode}:{initial:Workspace;sect
   const [stageFilter,setStageFilter]=useState('All stages');
   const [taskFilter,setTaskFilter]=useState('All');
   const collection=collectionFor[section];
+  const publicFormPath=`/enquire/${organizationId}`;
   const notify=(s:string)=>{setNotice(s);window.setTimeout(()=>setNotice(''),4000);};
   const saved=(d:Workspace)=>{setData(d);notify('Changes saved.');};
   const matches=useMemo(()=>{
@@ -329,7 +330,7 @@ export function WorkspaceApp({initial,section,asOf,mode}:{initial:Workspace;sect
         </section>}
         {section==='assistant'&&<AssistantPanel data={data}/>}
         {section==='settings'&&<section className="card settings-card"><div className="card-head"><div><h2>Institute profile</h2><p>Details used throughout your workspace</p></div><button className="btn secondary" onClick={()=>setEditor(editorFor('org',data.org))}>Edit profile</button></div><dl className="profile-grid">{Object.entries(data.org).map(([k,v])=><div key={k}><dt>{k.replace(/([A-Z])/g,' $1')}</dt><dd>{k==='timezone'?'India Standard Time (IST)':v||'Not set'}</dd></div>)}</dl></section>}
-        {section==='integrations'&&<div className="integration-grid">{[{name:'Website enquiry form',detail:'Preview the local enquiry capture form.',link:'/enquire',action:'Open form'},{name:'WhatsApp Business',detail:'Prepare a separate business connection for your institute.',link:'/workspace/whatsapp',action:'Open setup'},{name:'Cloudflare Workers AI',detail:'Server-side AI reply drafts using the configured Cloudflare model.'}].map(i=><section className="card integration" key={i.name}><span className="metric-icon blue"><Plug size={20}/></span><h2>{i.name}</h2><p>{i.detail}</p>{i.link?<Link className="btn secondary" href={i.link}>{i.action} <ArrowUpRight size={15}/></Link>:<span className="badge neutral"><i/> Not connected</span>}</section>)}</div>}
+        {section==='integrations'&&<div className="integration-grid">{[{name:'Website enquiry form',detail:'Share this institute-specific public form. Submissions route only to this workspace.',link:publicFormPath,action:'Preview form'},{name:'WhatsApp Business',detail:'Prepare a separate business connection for your institute.',link:'/workspace/whatsapp',action:'Open setup'},{name:'Cloudflare Workers AI',detail:'Server-side AI reply drafts using the configured Cloudflare model.'}].map(i=><section className="card integration" key={i.name}><span className="metric-icon blue"><Plug size={20}/></span><h2>{i.name}</h2><p>{i.detail}</p>{i.link&&<Link className="btn secondary" href={i.link}>{i.action} <ArrowUpRight size={15}/></Link>}{i.name==='Website enquiry form'&&<button className="btn secondary" onClick={()=>{void navigator.clipboard.writeText(`${window.location.origin}${publicFormPath}`).then(()=>notify('Public form link copied.')).catch(()=>notify('Could not copy the public form link.'));}}>Copy public link</button>}{!i.link&&<span className="badge neutral"><i/> Not connected</span>}</section>)}</div>}
         {section==='whatsapp'&&<WhatsAppSetup data={data} onSaved={setData} notify={notify}/>}
         {section==='integrations'&&<WidgetSetup notify={notify}/>}
         {section==='analytics'&&<Overview data={data} days={days} setDays={setDays} now={asOf}/>}

@@ -268,22 +268,7 @@ export async function createFollowUp(conversation: string, due: string, descript
     return {ok:true as const,data:await readWorkspace()};
   } catch {return {ok:false as const,error:'Could not schedule this follow-up. Try again.'};}
 }
-export async function submitEnquiry(input: {name:string;email:string;program:string;message:string}) {
-  const parsed=z.object({name:required,email:z.email(),program:text,message:text}).safeParse(input);
-  if (!parsed.success) return {ok:false as const,error:'Enter a name and valid email address.'};
-  try {
-    await updateWorkspace(data=>{
-      const {name,email,program,message}=parsed.data;
-      const id=randomUUID(), conversation=randomUUID(), created=new Date().toISOString();
-      data.leads.unshift({id,name,email,program,phone:'',source:'Website',stage:'New',assigned:'',notes:'',created});
-      data.conversations.unshift({id:conversation,name,channel:'Website',status:'Open',lead:id,updated:created});
-      if(message) data.messages.push({id:randomUUID(),conversation,body:message,sender:'Visitor',created});
-      recordActivity(data,id,'created','Website enquiry received',program||'General enquiry');
-      if(message) recordActivity(data,id,'message','Website message received','Student included a message with the enquiry.');
-    });
-    return {ok:true as const};
-  } catch { return {ok:false as const,error:'Could not save your enquiry. Please try again.'}; }
-}
+
 export async function importLeads(rows:Record<string,string>[]) {
   if(rows.length>1000) return {ok:false as const,error:'Import up to 1,000 enquiries at a time.'};
   const parsed=z.array(schemas.leads).safeParse(rows);

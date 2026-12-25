@@ -7,5 +7,5 @@ export default async function Home() {
   if (!(await getAuthenticatedUser())) redirect('/login');
   if (!(await getTenantContext())) redirect('/start');
   const snapshot = await readSnapshot();
-  return <WorkspaceApp initial={snapshot.data} section="overview" asOf={snapshot.asOf} mode={snapshot.mode} />;
+  return <WorkspaceApp initial={snapshot.data} section="overview" asOf={snapshot.asOf} mode={snapshot.mode} organizationId={snapshot.organizationId} />;
 }
