@@ -21,7 +21,7 @@ export function WhatsAppConnections() {
     if(result.ok) setConnections(result.connections as Connection[]);
     else setError(result.error);
   },[]);
-  useEffect(()=>{void refresh();},[refresh]);
+  useEffect(()=>{\n    let active=true;\n    void listWhatsAppConnections().then(result=>{\n      if(!active) return;\n      if(result.ok) setConnections(result.connections as Connection[]);\n      else setError(result.error);\n    });\n    return ()=>{active=false;};\n  },[]);
 
   function submit(event:FormEvent<HTMLFormElement>) {
     event.preventDefault();setError('');setNotice('');
