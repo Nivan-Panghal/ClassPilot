@@ -79,7 +79,7 @@ declare
   clean_email text := btrim(coalesce(lead_email, ''));
   clean_program text := btrim(coalesce(lead_program, ''));
   clean_message text := btrim(coalesce(lead_message, ''));
-  request_count integer;
+  current_request_count integer;
 begin
   if coalesce((select auth.role()), '') <> 'service_role' then
     raise exception 'Service role required' using errcode = '42501';
@@ -120,9 +120,9 @@ begin
           else limits.window_started_at
         end,
         last_seen_at = created_at
-  returning request_count into request_count;
+  returning request_count into current_request_count;
 
-  if request_count > 5 then
+  if current_request_count > 5 then
     return 'rate_limited';
   end if;
 
