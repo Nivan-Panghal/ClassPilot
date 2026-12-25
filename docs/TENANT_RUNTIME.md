@@ -11,8 +11,9 @@ The legacy `classpilot.workspace_documents/default` row is not read or written a
 1. Take a database backup.
 2. Confirm `database/003_tenant_isolation.sql` has already been applied.
 3. Run `database/004_tenant_runtime_rpc.sql` in the Supabase SQL Editor.
-4. Keep the internal `classpilot` schema unexposed to PostgREST; the RPC wrappers are in the default `public` schema.
-5. Keep RLS enabled. Never expose the service-role/secret key in browser code.
+4. Run `database/005_role_enforced_workspace_writes.sql` in the Supabase SQL Editor to enforce role-specific write permissions and revoke direct workspace-table mutations.
+5. Confirm the internal `classpilot` schema remains unexposed to PostgREST; the RPC wrappers are in the default `public` schema.
+6. Keep RLS enabled. Never expose the service-role/secret key in browser code.
 
 ## Render environment
 
@@ -62,3 +63,17 @@ Test with two distinct Supabase Auth users and two organizations:
 - Users cannot add themselves to another organization or promote their role.
 - Server actions and webhook processing cannot access the legacy default workspace.
 - The configured test webhook writes only to its explicit organization.
+
+## Workspace role permissions
+
+Migration `005_role_enforced_workspace_writes.sql` enforces these limits in the database RPC. The browser UI is not the security boundary.
+
+| Membership role | Workspace fields allowed to change |
+|---|---|
+| Agent | Leads, tasks, conversations, messages, activity timeline |
+| Manager | Agent fields plus programmes, approved knowledge, automation rules |
+| Admin / Owner | All workspace fields |
+
+Direct authenticated INSERT/UPDATE/DELETE access to `classpilot.organization_workspaces` is revoked. Workspace writes must go through the role-checking RPC. Organization membership changes remain unavailable through direct client writes; invitations and membership administration need a separately authorized server-side flow.
+
+Apply migration 005 only after 004. Test each role with separate Auth accounts before onboarding staff. The SQL-level checks are authoritative even if someone bypasses the UI and calls the RPC directly.
