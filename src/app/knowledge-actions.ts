@@ -3,6 +3,7 @@ import 'server-only';
 import { randomUUID } from 'node:crypto';
 import { resolve4, resolve6 } from 'node:dns/promises';
 import { isIP } from 'node:net';
+import { request as httpsRequest } from 'node:https';
 import { z } from 'zod';
 import { generateTextWithProvider } from '@/lib/ai/provider';
 import { readWorkspace, updateWorkspace } from '@/lib/store';
@@ -26,13 +27,27 @@ function isPublicAddress(ip:string) {
   return isIP(ip)===6 && /^[23]/.test(ip.toLowerCase());
 }
 async function assertPublicHost(url:URL) {
-  if(!['http:','https:'].includes(url.protocol)||url.username||url.password||
+  if(url.protocol!=='https:'||url.username||url.password||
     (url.port&&url.port!=='80'&&url.port!=='443')||url.hostname==='localhost'||
     url.hostname.endsWith('.localhost')||url.hostname.endsWith('.local')||url.hostname.endsWith('.internal')) throw new Error('Use a public website URL.');
   const addresses=isIP(url.hostname)?[url.hostname]:(await Promise.all([
     resolve4(url.hostname).catch(()=>[]),resolve6(url.hostname).catch(()=>[]),
   ])).flat();
   if(!addresses.length||addresses.some(ip=>!isPublicAddress(ip))) throw new Error('This website address is not publicly accessible.');
+  return {address:addresses[0],family:isIP(addresses[0])};
+}
+async function fetchPinnedWebsite(url:URL) {
+  const resolved=await assertPublicHost(url);
+  return new Promise<{html:string;contentType:string}>((resolve,reject)=>{
+    const request=httpsRequest({hostname:url.hostname,port:443,path:url.pathname+url.search,method:'GET',servername:url.hostname,rejectUnauthorized:true,headers:{'User-Agent':'ClassPilotKnowledgeImporter/1.0','Accept':'text/html'},lookup:(_hostname, _options, callback)=>callback(null,resolved.address,resolved.family)},response=>{
+      const chunks:Buffer[]=[];let size=0;
+      response.on('data',(chunk:Buffer)=>{size+=chunk.length;if(size>1000000){request.destroy(new Error('Website page is too large.'));return;}chunks.push(chunk);});
+      response.on('end',()=>{if(response.statusCode!==200){reject(new Error('Could not read this public website page.'));return;}resolve({html:Buffer.concat(chunks).toString('utf8'),contentType:String(response.headers['content-type']||'')});});
+      response.on('error',reject);
+    });
+    request.setTimeout(10000,()=>request.destroy(new Error('Website request timed out.')));
+    request.on('error',reject);request.end();
+  });
 }
 async function saveSource(name: string, type: 'website'|'document', content: string, url?: string) {
   if (content.trim().length < 80) return { ok:false as const, error:'Not enough readable content was found.' };
@@ -71,10 +86,9 @@ export async function importKnowledgeWebsite(input:string) {
   try {
     const url=new URL(valid.data);
     await assertPublicHost(url);
-    const response=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(10000),cache:'no-store',headers:{'User-Agent':'ClassPilotKnowledgeImporter/1.0','Accept':'text/html'}});
-    if(!response.ok||!(response.headers.get('content-type')||'').includes('text/html'))return {ok:false as const,error:'Could not read this public website page.'};
-    if(Number(response.headers.get('content-length')||0)>1000000)return {ok:false as const,error:'Website page is too large.'};
-    const html=(await response.text()).slice(0,1000000);
+    const response=await fetchPinnedWebsite(url);
+    if(!response.contentType.includes('text/html'))return {ok:false as const,error:'Could not read this public website page.'};
+    const html=response.html;
     const text=html.replace(/<(script|style|noscript)[^>]*>[\s\S]*?<\/\1>/gi,' ').replace(/<[^>]+>/g,' ').replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&').replace(/\s+/g,' ').trim();
     return saveSource(url.hostname,'website',text,url.toString());
   } catch {
