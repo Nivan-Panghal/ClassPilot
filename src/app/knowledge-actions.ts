@@ -1,6 +1,8 @@
 'use server';
 import 'server-only';
 import { randomUUID } from 'node:crypto';
+import { resolve4, resolve6 } from 'node:dns/promises';
+import { isIP } from 'node:net';
 import { z } from 'zod';
 import { generateTextWithProvider } from '@/lib/ai/provider';
 import { readWorkspace, updateWorkspace } from '@/lib/store';
@@ -13,6 +15,25 @@ const resultSchema = z.object({
   })).max(40),
 });
 
+function isPublicAddress(ip:string) {
+  if(isIP(ip)===4) {
+    const p=ip.split('.').map(Number);
+    return !(p[0]===0||p[0]===10||p[0]===127||p[0]>=224||
+      (p[0]===169&&p[1]===254)||(p[0]===172&&p[1]>=16&&p[1]<=31)||
+      (p[0]===192&&p[1]===168)||(p[0]===100&&p[1]>=64&&p[1]<=127)||
+      (p[0]===198&&(p[1]===18||p[1]===19));
+  }
+  return isIP(ip)===6 && /^[23]/.test(ip.toLowerCase());
+}
+async function assertPublicHost(url:URL) {
+  if(!['http:','https:'].includes(url.protocol)||url.username||url.password||
+    (url.port&&url.port!=='80'&&url.port!=='443')||url.hostname==='localhost'||
+    url.hostname.endsWith('.localhost')||url.hostname.endsWith('.local')||url.hostname.endsWith('.internal')) throw new Error('Use a public website URL.');
+  const addresses=isIP(url.hostname)?[url.hostname]:(await Promise.all([
+    resolve4(url.hostname).catch(()=>[]),resolve6(url.hostname).catch(()=>[]),
+  ])).flat();
+  if(!addresses.length||addresses.some(ip=>!isPublicAddress(ip))) throw new Error('This website address is not publicly accessible.');
+}
 async function saveSource(name: string, type: 'website'|'document', content: string, url?: string) {
   if (content.trim().length < 80) return { ok:false as const, error:'Not enough readable content was found.' };
   if (content.length > 100000) return { ok:false as const, error:'Source exceeds 100 KB.' };
@@ -49,7 +70,7 @@ export async function importKnowledgeWebsite(input:string) {
   if(!valid.success)return {ok:false as const,error:'Enter a valid website URL.'};
   try {
     const url=new URL(valid.data);
-    if(!['http:','https:'].includes(url.protocol)||url.username||url.password||url.hostname==='localhost'||url.hostname.endsWith('.local')||url.hostname.endsWith('.internal')) return {ok:false as const,error:'Use a public website URL.'};
+    await assertPublicHost(url);
     const response=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(10000),cache:'no-store',headers:{'User-Agent':'ClassPilotKnowledgeImporter/1.0','Accept':'text/html'}});
     if(!response.ok||!(response.headers.get('content-type')||'').includes('text/html'))return {ok:false as const,error:'Could not read this public website page.'};
     if(Number(response.headers.get('content-length')||0)>1000000)return {ok:false as const,error:'Website page is too large.'};
