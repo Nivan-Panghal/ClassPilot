@@ -258,3 +258,12 @@ h3 { font-size:15px; font-weight:650 }.record-row p { color:var(--muted); margin
 .password-visibility:hover { color:var(--text); background:rgba(148,163,184,.12) }
 .password-visibility:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
 .password-visibility svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+
+.whatsapp-connections { display:grid; gap:14px; margin-top:18px }
+.whatsapp-connections .info-note { display:flex; align-items:flex-start; gap:8px }
+.whatsapp-connect-form { display:grid; gap:12px; max-width:620px; padding-top:16px; border-top:1px solid var(--border) }
+.whatsapp-connect-form h3 { display:flex; align-items:center; gap:8px }
+.whatsapp-connect-form label { display:grid; gap:7px; color:#b8c6db; font-size:12px; font-weight:600 }
+.whatsapp-token-field { display:flex; align-items:center; gap:5px; border:1px solid #303c50; border-radius:8px; background:#0e1521; padding-right:5px }
+.whatsapp-token-field input { flex:1; min-width:0; border:0; background:transparent; outline:0 }
+.whatsapp-token-field button { flex-shrink:0 }
