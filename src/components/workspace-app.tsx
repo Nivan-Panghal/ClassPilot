@@ -16,6 +16,7 @@ import { WhatsAppSetup } from './whatsapp-setup';
 import { WhatsAppConnections } from './whatsapp-connections';
 import { suggestReply } from '@/lib/reply-suggestions';
 import { SignOutButton } from './sign-out-button';
+import { KnowledgeHub } from './knowledge-hub';
 
 const nav: {title:string; items:{id:Section;label:string;icon:LucideIcon}[]}[] = [
   {title:'Workspace',items:[
@@ -329,7 +330,7 @@ export function WorkspaceApp({initial,section,asOf,mode,organizationId}:{initial
           <div className="setup-guide">{[...setupSteps(data),{label:'Configure and preview assistant',detail:'Test answers against your knowledge',section:'assistant' as Section,done:false}].map((s,i)=><Link href={href(s.section)} key={s.label}>
             <span className={s.done?'step-done':'step-pending'}>{s.done?<Check size={14}/>:i+1}</span><span><b>{s.label}</b><small>{s.detail}</small></span><ChevronRight size={17}/></Link>)}</div>
         </section>}
-        {section==='assistant'&&<AssistantPanel data={data}/>}
+        {section==='assistant'&&<AssistantPanel data={data}/>}{section==='knowledge'&&<KnowledgeHub data={data} onSaved={saved} notify={notify}/ >}
         {section==='settings'&&<section className="card settings-card"><div className="card-head"><div><h2>Institute profile</h2><p>Details used throughout your workspace</p></div><button className="btn secondary" onClick={()=>setEditor(editorFor('org',data.org))}>Edit profile</button></div><dl className="profile-grid">{Object.entries(data.org).map(([k,v])=><div key={k}><dt>{k.replace(/([A-Z])/g,' $1')}</dt><dd>{k==='timezone'?'India Standard Time (IST)':v||'Not set'}</dd></div>)}</dl></section>}
         {section==='integrations'&&<div className="integration-grid">{[{name:'Website enquiry form',detail:'Share this institute-specific public form. Submissions route only to this workspace.',link:publicFormPath,action:'Preview form'},{name:'WhatsApp Business',detail:'Prepare a separate business connection for your institute.',link:'/workspace/whatsapp',action:'Open setup'},{name:'Cloudflare Workers AI',detail:'Server-side AI reply drafts using the configured Cloudflare model.'}].map(i=><section className="card integration" key={i.name}><span className="metric-icon blue"><Plug size={20}/></span><h2>{i.name}</h2><p>{i.detail}</p>{i.link&&<Link className="btn secondary" href={i.link}>{i.action} <ArrowUpRight size={15}/></Link>}{i.name==='Website enquiry form'&&<button className="btn secondary" onClick={()=>{void navigator.clipboard.writeText(`${window.location.origin}${publicFormPath}`).then(()=>notify('Public form link copied.')).catch(()=>notify('Could not copy the public form link.'));}}>Copy public link</button>}{!i.link&&<span className="badge neutral"><i/> Not connected</span>}</section>)}</div>}
         {section==='whatsapp'&&<WhatsAppSetup data={data} onSaved={setData} notify={notify}/>}
@@ -352,7 +353,7 @@ export function WorkspaceApp({initial,section,asOf,mode,organizationId}:{initial
           {view==='list'?<LeadTable leads={matches.leads.filter(l=>stageFilter==='All stages'||l.stage===stageFilter)} onView={l=>setSelectedLead(l.id)}/>:
           <div className="pipeline">{stages.filter(s=>stageFilter==='All stages'||s===stageFilter).map(s=><div className="pipeline-column" key={s}><h3>{s}</h3>{matches.leads.filter(l=>l.stage===s).map(l=><button key={l.id} onClick={()=>setSelectedLead(l.id)}><b>{l.name}</b><small>{l.program||'General enquiry'}</small></button>)}</div>)}</div>}
         </section>}
-        {collection&&collection!=='org'&&collection!=='leads'&&<section className="card record-list">
+        {collection&&collection!=='org'&&collection!=='leads'&&section!=='knowledge'&&<section className="card record-list">
           {section==='tasks'&&<div className="list-toolbar"><label className="plan-mode">Show tasks<select value={taskFilter} onChange={e=>setTaskFilter(e.target.value)}>{['All','Due today','Overdue','Completed'].map(f=><option key={f}>{f}</option>)}</select></label></div>}
           {section==='automations'&&<p className="info-note">Rules are saved as drafts. A background worker is required to run them.</p>}
           {section==='team'&&<p className="info-note">This local directory does not send invitations or grant account access.</p>}

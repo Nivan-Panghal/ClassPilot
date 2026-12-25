@@ -4,7 +4,8 @@ export type Section = typeof sections[number];
 export type Lead = { id: string; name: string; email: string; phone: string; program: string; source: string; stage: string; assigned: string; notes: string; created: string; currentClass?: string; targetExam?: string; preferredBatch?: string; admissionTimeline?: string };
 export type Program = { id: string; name: string; description: string; duration: string; fee: string; mode: string };
 export type Task = { id: string; title: string; due: string; priority: string; lead: string; done: number; description: string };
-export type Knowledge = { id: string; question: string; answer: string; enabled: number };
+export type Knowledge = { id: string; question: string; answer: string; enabled: number; category?: string; status?: 'pending'|'approved'|'rejected'; sourceId?: string; sourceName?: string };
+export type KnowledgeSource = { id:string; name:string; type:'website'|'document'; url?:string; importedAt:string; status:'processed'|'needs_review'; itemCount:number };
 export type Member = { id: string; name: string; email: string; role: string };
 export type Conversation = { id: string; name: string; channel: string; status: string; lead: string; updated: string };
 export type LeadActivity = { id:string; lead:string; kind:'created'|'updated'|'stage'|'message'|'conversation'|'follow_up'|'qualification'; title:string; detail:string; created:string };
@@ -28,6 +29,7 @@ export type Workspace = {
   programs: Program[];
   tasks: Task[];
   knowledge: Knowledge[];
+  knowledgeSources?: KnowledgeSource[];
   team: Member[];
   conversations: Conversation[];
   messages: Message[];
