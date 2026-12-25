@@ -16,11 +16,11 @@ export function WhatsAppConnections() {
   const [notice,setNotice]=useState('');
   const [pending,start]=useTransition();
 
-  const refresh=useCallback(async()=>{
+  async function refresh() {
     const result=await listWhatsAppConnections();
     if(result.ok) setConnections(result.connections as Connection[]);
     else setError(result.error);
-  },[]);
+  }
   useEffect(()=>{\n    let active=true;\n    void listWhatsAppConnections().then(result=>{\n      if(!active) return;\n      if(result.ok) setConnections(result.connections as Connection[]);\n      else setError(result.error);\n    });\n    return ()=>{active=false;};\n  },[]);
 
   function submit(event:FormEvent<HTMLFormElement>) {

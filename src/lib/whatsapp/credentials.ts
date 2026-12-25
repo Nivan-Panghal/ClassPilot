@@ -1,4 +1,3 @@
-import 'server-only';
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 
 export const WHATSAPP_TOKEN_ENCRYPTION_VERSION = 1;
