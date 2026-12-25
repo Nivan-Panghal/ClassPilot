@@ -31,10 +31,13 @@ jobs:
       - name: TypeScript
         run: npm run typecheck
       - name: ESLint
+        if: always()
         run: npm run lint
       - name: Unit and integration tests
+        if: always()
         run: npm test
       - name: Production build
+        if: always()
         run: npm run build
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
