@@ -65,7 +65,7 @@ export async function POST(request: NextRequest) {
   const expectedWabaId = process.env.WHATSAPP_TEST_WABA_ID || process.env.WHATSAPP_DEV_WABA_ID || '';
   const expectedPhoneNumberId = process.env.WHATSAPP_TEST_PHONE_NUMBER_ID || process.env.WHATSAPP_DEV_PHONE_NUMBER_ID || '';
   const organizationId = process.env.WHATSAPP_TEST_ORGANIZATION_ID || '';
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || '';
+  const serviceRoleKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 
   if (!appSecret || !expectedWabaId || !expectedPhoneNumberId || !organizationId || !serviceRoleKey) {
     return Response.json({ error: 'WhatsApp webhook is not fully configured.' }, { status: 503 });

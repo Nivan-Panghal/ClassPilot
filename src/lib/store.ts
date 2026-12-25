@@ -1,15 +1,16 @@
 import 'server-only';
 import type { Workspace } from './domain';
 import { requireTenantContext } from './supabase-auth';
+import { buildSupabaseHeaders } from './supabase-headers';
 export function emptyWorkspace():Workspace {
  return {org:{name:'',type:'Training institute',description:'',location:'',email:'',website:'',timezone:'Asia/Kolkata',language:'English',assistantName:'Admissions Assistant'},leads:[],programs:[],tasks:[],knowledge:[],team:[],conversations:[],messages:[],activities:[],rules:[]};
 }
 export function storageMode(){return 'supabase-tenant';}
 async function rpc<T>(name:string,accessToken:string,args:Record<string,unknown>={},serviceRole=false):Promise<T>{
  const url=(process.env.NEXT_PUBLIC_SUPABASE_URL||process.env.SUPABASE_URL||'').replace(/\/$/,'');
- const key=serviceRole?(process.env.SUPABASE_SERVICE_ROLE_KEY||process.env.SUPABASE_SECRET_KEY||''):(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY||process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||process.env.SUPABASE_PUBLISHABLE_KEY||process.env.SUPABASE_ANON_KEY||'');
+ const key=serviceRole?(process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY||''):(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY||process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||process.env.SUPABASE_PUBLISHABLE_KEY||process.env.SUPABASE_ANON_KEY||'');
  if(!url||!key)throw new Error('Supabase is not configured.');
- const response=await fetch(`${url}/rest/v1/rpc/${name}`,{method:'POST',headers:{apikey:key,Authorization:`Bearer ${accessToken||key}`,'Content-Type':'application/json'},body:JSON.stringify(args),cache:'no-store'});
+ const response=await fetch(`${url}/rest/v1/rpc/${name}`,{method:'POST',headers:{...buildSupabaseHeaders(key,serviceRole?undefined:(accessToken||undefined)),'Content-Type':'application/json'},body:JSON.stringify(args),cache:'no-store'});
  if(!response.ok)throw new Error(`Tenant database request failed (${response.status}).`);
  return response.json() as Promise<T>;
 }
