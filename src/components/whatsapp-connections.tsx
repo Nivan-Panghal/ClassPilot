@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState, useTransition, type FormEvent } from 'react';
+import { useEffect, useState, useTransition, type FormEvent } from 'react';
 import { CheckCircle2, Eye, EyeOff, MessageCircle, Plus, RefreshCw, ShieldCheck, Trash2 } from 'lucide-react';
 import { connectWhatsAppBusiness, disconnectWhatsAppBusiness, listWhatsAppConnections } from '@/app/whatsapp-actions';
 
