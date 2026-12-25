@@ -76,4 +76,11 @@ Migration `005_role_enforced_workspace_writes.sql` enforces these limits in the 
 
 Direct authenticated INSERT/UPDATE/DELETE access to `classpilot.organization_workspaces` is revoked. Workspace writes must go through the role-checking RPC. Organization membership changes remain unavailable through direct client writes; invitations and membership administration need a separately authorized server-side flow.
 
-Apply migration 005 only after 004. Test each role with separate Auth accounts before onboarding staff. The SQL-level checks are authoritative even if someone bypasses the UI and calls the RPC directly.
+Apply migration 005 only after 004. Test each role with separate Auth accounts before onboarding staff:
+
+- Agent: a lead/task update succeeds; an institute profile, programme, FAQ, team, or automation-rule change is rejected.
+- Manager: operational, programme, FAQ, and automation-rule changes succeed; institute profile, team, and WhatsApp-plan changes are rejected.
+- Admin and owner: authorized workspace changes succeed.
+- Every role: direct REST INSERT/UPDATE/DELETE against the workspace table is denied; another organization's workspace remains inaccessible.
+
+Run these checks using each user's real Supabase session JWT, not the SQL Editor's elevated database session. The SQL-level checks are authoritative even if someone bypasses the UI and calls the RPC directly.
