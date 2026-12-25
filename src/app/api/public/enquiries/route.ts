@@ -54,7 +54,13 @@ function rateLimitKey(request: NextRequest, organizationId: string): string {
 }
 
 export async function POST(request: NextRequest) {
-  if (request.headers.get('origin') !== request.nextUrl.origin) {
+  const configuredAppUrl = process.env.NEXT_PUBLIC_APP_URL || '';
+  let expectedOrigin = '';
+  try { expectedOrigin = new URL(configuredAppUrl).origin; } catch { /* Fail closed below. */ }
+  if (!expectedOrigin || (process.env.NODE_ENV === 'production' && !expectedOrigin.startsWith('https://'))) {
+    return Response.json({ error: 'Public enquiry origin is not configured.' }, { status: 503 });
+  }
+  if (request.headers.get('origin') !== expectedOrigin) {
     return Response.json({ error: 'Request origin is not allowed.' }, { status: 403 });
   }
   const fetchSite = request.headers.get('sec-fetch-site');

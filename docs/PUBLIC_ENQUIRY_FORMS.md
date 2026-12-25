@@ -18,9 +18,10 @@ Each institute has a public form at `/enquire/{organization-id}`. The organizati
 1. Back up Supabase.
 2. Confirm migrations 003 and 004 have been applied.
 3. Apply `database/006_tenant_public_enquiry_forms.sql`.
-4. Set `PUBLIC_ENQUIRY_RATE_LIMIT_SECRET` in Render to a randomly generated secret of at least 32 characters. Keep it server-only and do not commit or share it.
-5. Deploy and copy the public form link from Workspace → Integrations.
-6. Test one submission and confirm it appears only in that institute's Leads and Inbox.
+4. Set `NEXT_PUBLIC_APP_URL` to the exact deployed HTTPS origin (for example, your Render service URL or verified custom domain). The API rejects requests from any other origin.
+5. Set `PUBLIC_ENQUIRY_RATE_LIMIT_SECRET` in Render to a randomly generated secret of at least 32 characters. Keep it server-only and do not commit or share it.
+6. Deploy and copy the public form link from Workspace → Integrations.
+7. Test one submission and confirm it appears only in that institute's Leads and Inbox.
 7. Test invalid organization IDs, oversized requests, cross-origin requests, and more than five submissions from the same test IP within one minute.
 
 The generic `/enquire` path only explains that an institute-specific link is required. Do not use it for customer traffic.
