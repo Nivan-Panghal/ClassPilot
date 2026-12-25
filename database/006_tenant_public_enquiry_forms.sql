@@ -94,13 +94,11 @@ begin
     raise exception 'Invalid public enquiry' using errcode = '22023';
   end if;
 
-  select workspace.payload
-    into current_payload
+  perform 1
   from classpilot.organizations as organization
   join classpilot.organization_workspaces as workspace
     on workspace.organization_id = organization.id
-  where organization.id = target_organization
-  for update of workspace;
+  where organization.id = target_organization;
 
   if not found then
     return 'not_found';
@@ -128,6 +126,18 @@ begin
 
   delete from classpilot.public_enquiry_rate_limits
   where last_seen_at < created_at - interval '30 days';
+
+  -- Lock the workspace only after rate limiting, so rejected spam cannot
+  -- hold up legitimate staff updates to the same organization.
+  select workspace.payload
+    into current_payload
+  from classpilot.organization_workspaces as workspace
+  where workspace.organization_id = target_organization
+  for update;
+
+  if not found then
+    return 'not_found';
+  end if;
 
   new_leads := jsonb_build_array(jsonb_build_object(
     'id', lead_id::text, 'name', clean_name, 'email', clean_email, 'phone', '',
