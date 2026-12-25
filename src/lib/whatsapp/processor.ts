@@ -1,6 +1,6 @@
 import 'server-only';
 import { randomUUID } from 'node:crypto';
-import { updateWorkspace } from '@/lib/store';
+import { updateOrganizationWorkspaceAdmin } from '@/lib/store';
 import type { Message } from '@/lib/domain';
 import type { ParsedWhatsAppEvent } from './payload';
 
@@ -8,11 +8,11 @@ function normalizedPhone(value: string): string {
   return value.replace(/\D/g, '');
 }
 
-export async function processWhatsAppEvents(events: ParsedWhatsAppEvent[]): Promise<{ processed: number; duplicates: number }> {
+export async function processWhatsAppEvents(events: ParsedWhatsAppEvent[], organizationId: string): Promise<{ processed: number; duplicates: number }> {
   let processed = 0;
   let duplicates = 0;
 
-  await updateWorkspace((data) => {
+  await updateOrganizationWorkspaceAdmin(organizationId, (data) => {
     const history = data.whatsappWebhookEvents ?? [];
     const seen = new Set(history.map((event) => event.eventKey));
     const pendingStatuses = data.whatsappMessageStatuses ?? [];

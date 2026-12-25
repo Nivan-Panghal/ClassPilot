@@ -14,6 +14,7 @@ import { parseCsv, formatCsv } from '@/lib/csv';
 import { INDIA_TIME_ZONE, formatIndiaDate, indiaDateKey, isDueTodayOrOverdue } from '@/lib/dates';
 import { WhatsAppSetup } from './whatsapp-setup';
 import { suggestReply } from '@/lib/reply-suggestions';
+import { SignOutButton } from './sign-out-button';
 
 const nav: {title:string; items:{id:Section;label:string;icon:LucideIcon}[]}[] = [
   {title:'Workspace',items:[
@@ -308,11 +309,11 @@ export function WorkspaceApp({initial,section,asOf,mode}:{initial:Workspace;sect
       <Link href="/" className="brand" onClick={()=>setMobile(false)}><span className="brand-mark"><svg viewBox="0 0 32 32" fill="none"><path d="M5 12 16 6l11 6-11 6L5 12Z" fill="white"/><path d="m5 17 11 6 11-6v4l-11 6-11-6v-4Z" fill="white" opacity=".75"/></svg></span><span>ClassPilot</span></Link>
       <div className="workspace-switch"><span className="org-mark"><Building2 size={19}/></span><span><b>{data.org.name}</b><small>Institute workspace</small></span><Link href="/workspace/settings" aria-label="Institute settings"><ChevronDown size={16}/></Link></div>
       <nav>{nav.map(group=><div className="nav-group" key={group.title}><div className="nav-title">{group.title}</div>{group.items.map(item=><Link onClick={()=>setMobile(false)} key={item.id} href={href(item.id)} className={`nav-item ${section===item.id?'active':''}`}><item.icon size={19} strokeWidth={1.8}/><span>{item.label}</span>{item.id==='inbox'&&<em>{data.conversations.filter(c=>c.status==='Open').length}</em>}</Link>)}</div>)}</nav>
-      <div className="sidebar-bottom"><div className="person"><Avatar name={data.team[0]?.name??'Workspace Owner'} index={1}/><span><b>{data.team[0]?.name??'Workspace Owner'}</b><small>Workspace owner</small></span></div><Link href="/workspace/settings" className="icon-btn" aria-label="Open settings"><Settings2 size={17}/></Link></div>
+      <div className="sidebar-bottom"><div className="person"><Avatar name={data.team[0]?.name??'Workspace Owner'} index={1}/><span><b>{data.team[0]?.name??'Workspace Owner'}</b><small>Workspace owner</small></span></div><Link href="/workspace/settings" className="icon-btn" aria-label="Open settings"><Settings2 size={17}/></Link><SignOutButton/></div>
     </aside>
     <div className="main-shell"><header className="topbar"><button className="icon-btn mobile-menu" onClick={()=>setMobile(true)} aria-label="Open navigation"><Menu size={20}/></button>
       <div className="crumb"><span>Workspace</span><ChevronRight size={15}/><b>{labelFor(section)}</b></div>
-      <div className="top-actions"><span className="sample-label"><i/> {mode==='postgres'?'PostgreSQL workspace':'Local workspace'}</span><button className="search-trigger" onClick={()=>{setSearch('');setGlobalSearch(true);}}><Search size={17}/><span>Search</span></button>
+      <div className="top-actions"><span className="sample-label"><i/> {mode==='supabase-tenant'?'Secure institute workspace':mode==='postgres'?'PostgreSQL workspace':'Local workspace'}</span><button className="search-trigger" onClick={()=>{setSearch('');setGlobalSearch(true);}}><Search size={17}/><span>Search</span></button>
       <button className="icon-btn notification-btn" onClick={()=>setNotifications(!notifications)} aria-label="Show notifications"><Bell size={19}/><i/></button>
       {notifications&&<div className="notification-pop"><b>Follow-up reminders</b>{data.tasks.filter(t=>!t.done).slice(0,4).map(t=><Link href="/workspace/tasks" key={t.id}>{t.title}</Link>)}{!data.tasks.some(t=>!t.done)&&<p>No pending tasks.</p>}</div>}</div>
     </header>
