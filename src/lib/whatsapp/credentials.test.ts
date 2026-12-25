@@ -21,7 +21,7 @@ describe('WhatsApp credential encryption', () => {
   it('rejects tampered ciphertext', () => {
     vi.stubEnv('WHATSAPP_CREDENTIALS_ENCRYPTION_KEY', Buffer.alloc(32, 3).toString('base64'));
     const encrypted = encryptWhatsAppToken('test-token');
-    expect(() => decryptWhatsAppToken({ ...encrypted, ciphertext: encrypted.ciphertext.slice(0, -2) + 'AA' })).toThrow();
+    expect(() => decryptWhatsAppToken({ ...encrypted, ciphertext: (encrypted.ciphertext[0] === 'A' ? 'B' : 'A') + encrypted.ciphertext.slice(1) })).toThrow();
   });
 
   it('fails closed when the encryption key is missing or malformed', () => {
