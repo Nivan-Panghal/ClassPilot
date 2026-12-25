@@ -6,7 +6,7 @@ begin;
 
 -- Authenticated users must use the checked RPC for workspace mutations.
 -- Reads remain available through the RLS-protected current-workspace RPC.
-revoke insert, update, delete on classpilot.organization_workspaces from authenticated;
+revoke insert, update, delete on classpilot.organization_workspaces from public, anon, authenticated;
 grant select on classpilot.organization_workspaces to authenticated;
 
 create or replace function public.classpilot_update_workspace(
@@ -45,7 +45,8 @@ begin
     into caller_role
   from classpilot.organization_memberships as membership
   where membership.organization_id = target_organization
-    and membership.user_id = (select auth.uid());
+    and membership.user_id = (select auth.uid())
+  for share;
 
   if caller_role is null then
     raise exception 'Institute membership required' using errcode = '42501';
