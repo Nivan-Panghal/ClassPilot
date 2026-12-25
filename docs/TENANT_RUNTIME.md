@@ -20,7 +20,8 @@ Set:
 
 - `NEXT_PUBLIC_SUPABASE_URL`: project URL.
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: project publishable/anon key.
-- `SUPABASE_SERVICE_ROLE_KEY`: server-only service-role JWT for the signed WhatsApp webhook worker. The server also accepts `SUPABASE_SECRET_KEY` if your Supabase project uses the newer secret key format.
+- `SUPABASE_SECRET_KEY`: preferred server-only Supabase secret API key (`sb_secret_...`) for the signed WhatsApp webhook worker. Send it only as the `apikey` header; it is not a JWT and must never be sent as `Authorization: Bearer`.
+- `SUPABASE_SERVICE_ROLE_KEY`: temporary legacy JWT fallback only. Remove it after confirming all server-side components use the new secret key.
 - `WHATSAPP_TEST_ORGANIZATION_ID`: UUID of the one organization allowed to use the current development WhatsApp test number.
 
 Keep `DATABASE_URL` temporarily for rollback/legacy data recovery. The tenant-aware application store no longer uses it.
