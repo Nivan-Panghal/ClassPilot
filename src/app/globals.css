@@ -250,3 +250,11 @@ h3 { font-size:15px; font-weight:650 }.record-row p { color:var(--muted); margin
   .profile-contact { grid-template-columns:1fr; }
   .profile-list-row { align-items:flex-start; }
 }
+
+/* Password visibility control on the authentication form */
+.password-input-wrap { position:relative; display:flex; align-items:center }
+.password-input-wrap input { width:100%; padding-right:48px }
+.password-visibility { position:absolute; right:8px; top:50%; transform:translateY(-50%); display:grid; place-items:center; width:36px; height:36px; border:0; border-radius:8px; color:var(--muted); background:transparent; cursor:pointer }
+.password-visibility:hover { color:var(--text); background:rgba(148,163,184,.12) }
+.password-visibility:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+.password-visibility svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
