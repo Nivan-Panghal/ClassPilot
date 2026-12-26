@@ -507,3 +507,5 @@ input::placeholder,textarea::placeholder{color:var(--color-muted)}
 .page-heading{margin-bottom:28px}.metric{border-radius:16px}.card-head{gap:16px}
 .nav-item{min-height:39px}.sidebar nav{padding-bottom:12px}
 @media(max-width:850px){.sidebar{box-shadow:var(--shadow-pop)}.mobile-scrim{background:var(--overlay)}}
+
+.notification-pop{box-shadow:var(--shadow-pop)}
