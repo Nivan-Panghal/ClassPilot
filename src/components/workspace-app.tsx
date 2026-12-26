@@ -18,6 +18,7 @@ import { suggestReply } from '@/lib/reply-suggestions';
 import { SignOutButton } from './sign-out-button';
 import { KnowledgeHub } from './knowledge-hub';
 import { TeamHub } from './team-hub';
+import { AnalyticsDashboard } from './analytics-dashboard';
 import { OrganizationSwitcher } from './organization-switcher';
 import type { TeamDirectoryRow } from '@/lib/team';
 
@@ -339,7 +340,7 @@ export function WorkspaceApp({initial,section,asOf,mode,organizationId,teamRows,
         {section==='integrations'&&<div className="integration-grid">{[{name:'Website enquiry form',detail:'Share this institute-specific public form. Submissions route only to this workspace.',link:publicFormPath,action:'Preview form'},{name:'WhatsApp Business',detail:'Prepare a separate business connection for your institute.',link:'/workspace/whatsapp',action:'Open setup'},{name:'Cloudflare Workers AI',detail:'Server-side AI reply drafts using the configured Cloudflare model.'}].map(i=><section className="card integration" key={i.name}><span className="metric-icon blue"><Plug size={20}/></span><h2>{i.name}</h2><p>{i.detail}</p>{i.link&&<Link className="btn secondary" href={i.link}>{i.action} <ArrowUpRight size={15}/></Link>}{i.name==='Website enquiry form'&&<button className="btn secondary" onClick={()=>{void navigator.clipboard.writeText(`${window.location.origin}${publicFormPath}`).then(()=>notify('Public form link copied.')).catch(()=>notify('Could not copy the public form link.'));}}>Copy public link</button>}{!i.link&&<span className="badge neutral"><i/> Not connected</span>}</section>)}</div>}
         {section==='whatsapp'&&<WhatsAppSetup data={data} onSaved={setData} notify={notify}/>}
         {section==='integrations'&&<><WhatsAppConnections/><WidgetSetup notify={notify} organizationId={organizationId}/></>}
-        {section==='analytics'&&<Overview data={data} days={days} setDays={setDays} now={asOf}/>}
+        {section==='analytics'&&<AnalyticsDashboard data={data} days={days} setDays={setDays}/>}
         {section==='leads'&&<section className="card"><div className="list-toolbar"><label className="search-field"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search enquiries"/></label>
           <select value={stageFilter} onChange={e=>setStageFilter(e.target.value)}><option>All stages</option>{stages.map(s=><option key={s}>{s}</option>)}</select>
           <div className="view-toggle"><button className={view==='list'?'chosen':''} onClick={()=>setView('list')}>List</button><button className={view==='board'?'chosen':''} onClick={()=>setView('board')}>Pipeline</button></div>
