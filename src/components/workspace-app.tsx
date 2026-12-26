@@ -17,6 +17,9 @@ import { WhatsAppConnections } from './whatsapp-connections';
 import { suggestReply } from '@/lib/reply-suggestions';
 import { SignOutButton } from './sign-out-button';
 import { KnowledgeHub } from './knowledge-hub';
+import { TeamHub } from './team-hub';
+import { OrganizationSwitcher } from './organization-switcher';
+import type { TeamDirectoryRow } from '@/lib/team';
 
 const nav: {title:string; items:{id:Section;label:string;icon:LucideIcon}[]}[] = [
   {title:'Workspace',items:[
@@ -274,7 +277,7 @@ function rowDetail(row:object) {
   if ('trigger' in r) return `${r.trigger} · ${r.enabled?'Draft enabled':'Draft disabled'}`;
   return '';
 }
-export function WorkspaceApp({initial,section,asOf,mode,organizationId}:{initial:Workspace;section:Section;asOf:number;mode:string;organizationId:string}) {
+export function WorkspaceApp({initial,section,asOf,mode,organizationId,teamRows,memberRole,organizationOptions,selectedOrganizationId}:{initial:Workspace;section:Section;asOf:number;mode:string;organizationId:string;teamRows:TeamDirectoryRow[];memberRole:string;organizationOptions:Array<{organization_id:string;organization_name:string;role:string}>;selectedOrganizationId:string}) {
   const [data,setData]=useState(initial);
   const [days,setDays]=useState(30);
   const [editor,setEditor]=useState<Editor|null>(null);
@@ -310,7 +313,7 @@ export function WorkspaceApp({initial,section,asOf,mode,organizationId}:{initial
     {mobile&&<div className="mobile-scrim" onClick={()=>setMobile(false)}/>}
     <aside className={`sidebar ${mobile?'shown':''}`}>
       <Link href="/" className="brand" onClick={()=>setMobile(false)}><span className="brand-mark"><svg viewBox="0 0 32 32" fill="none"><path d="M5 12 16 6l11 6-11 6L5 12Z" fill="white"/><path d="m5 17 11 6 11-6v4l-11 6-11-6v-4Z" fill="white" opacity=".75"/></svg></span><span>ClassPilot</span></Link>
-      <div className="workspace-switch"><span className="org-mark"><Building2 size={19}/></span><span><b>{data.org.name}</b><small>Institute workspace</small></span><Link href="/workspace/settings" aria-label="Institute settings"><ChevronDown size={16}/></Link></div>
+      <OrganizationSwitcher currentName={data.org.name} organizations={organizationOptions} selectedId={selectedOrganizationId}/>
       <nav>{nav.map(group=><div className="nav-group" key={group.title}><div className="nav-title">{group.title}</div>{group.items.map(item=><Link onClick={()=>setMobile(false)} key={item.id} href={href(item.id)} className={`nav-item ${section===item.id?'active':''}`}><item.icon size={19} strokeWidth={1.8}/><span>{item.label}</span>{item.id==='inbox'&&<em>{data.conversations.filter(c=>c.status==='Open').length}</em>}</Link>)}</div>)}</nav>
       <div className="sidebar-bottom"><div className="person"><Avatar name={data.team[0]?.name??'Workspace Owner'} index={1}/><span><b>{data.team[0]?.name??'Workspace Owner'}</b><small>Workspace owner</small></span></div><Link href="/workspace/settings" className="icon-btn" aria-label="Open settings"><Settings2 size={17}/></Link><SignOutButton/></div>
     </aside>
@@ -330,7 +333,7 @@ export function WorkspaceApp({initial,section,asOf,mode,organizationId}:{initial
           <div className="setup-guide">{[...setupSteps(data),{label:'Configure and preview assistant',detail:'Test answers against your knowledge',section:'assistant' as Section,done:false}].map((s,i)=><Link href={href(s.section)} key={s.label}>
             <span className={s.done?'step-done':'step-pending'}>{s.done?<Check size={14}/>:i+1}</span><span><b>{s.label}</b><small>{s.detail}</small></span><ChevronRight size={17}/></Link>)}</div>
         </section>}
-        {section==='assistant'&&<AssistantPanel data={data}/>}{section==='knowledge'&&<KnowledgeHub data={data} onSaved={saved} notify={notify}/ >}
+        {section==='assistant'&&<AssistantPanel data={data}/>}{section==='knowledge'&&<KnowledgeHub data={data} onSaved={saved} notify={notify}/ >}{section==='team'&&<TeamHub rows={teamRows} canManage={memberRole==='owner'||memberRole==='admin'} role={memberRole}/ >}
         {section==='settings'&&<section className="card settings-card"><div className="card-head"><div><h2>Institute profile</h2><p>Details used throughout your workspace</p></div><button className="btn secondary" onClick={()=>setEditor(editorFor('org',data.org))}>Edit profile</button></div><dl className="profile-grid">{Object.entries(data.org).map(([k,v])=><div key={k}><dt>{k.replace(/([A-Z])/g,' $1')}</dt><dd>{k==='timezone'?'India Standard Time (IST)':v||'Not set'}</dd></div>)}</dl></section>}
         {section==='integrations'&&<div className="integration-grid">{[{name:'Website enquiry form',detail:'Share this institute-specific public form. Submissions route only to this workspace.',link:publicFormPath,action:'Preview form'},{name:'WhatsApp Business',detail:'Prepare a separate business connection for your institute.',link:'/workspace/whatsapp',action:'Open setup'},{name:'Cloudflare Workers AI',detail:'Server-side AI reply drafts using the configured Cloudflare model.'}].map(i=><section className="card integration" key={i.name}><span className="metric-icon blue"><Plug size={20}/></span><h2>{i.name}</h2><p>{i.detail}</p>{i.link&&<Link className="btn secondary" href={i.link}>{i.action} <ArrowUpRight size={15}/></Link>}{i.name==='Website enquiry form'&&<button className="btn secondary" onClick={()=>{void navigator.clipboard.writeText(`${window.location.origin}${publicFormPath}`).then(()=>notify('Public form link copied.')).catch(()=>notify('Could not copy the public form link.'));}}>Copy public link</button>}{!i.link&&<span className="badge neutral"><i/> Not connected</span>}</section>)}</div>}
         {section==='whatsapp'&&<WhatsAppSetup data={data} onSaved={setData} notify={notify}/>}
@@ -353,10 +356,10 @@ export function WorkspaceApp({initial,section,asOf,mode,organizationId}:{initial
           {view==='list'?<LeadTable leads={matches.leads.filter(l=>stageFilter==='All stages'||l.stage===stageFilter)} onView={l=>setSelectedLead(l.id)}/>:
           <div className="pipeline">{stages.filter(s=>stageFilter==='All stages'||s===stageFilter).map(s=><div className="pipeline-column" key={s}><h3>{s}</h3>{matches.leads.filter(l=>l.stage===s).map(l=><button key={l.id} onClick={()=>setSelectedLead(l.id)}><b>{l.name}</b><small>{l.program||'General enquiry'}</small></button>)}</div>)}</div>}
         </section>}
-        {collection&&collection!=='org'&&collection!=='leads'&&section!=='knowledge'&&<section className="card record-list">
+        {collection&&collection!=='org'&&collection!=='leads'&&section!=='knowledge'&&section!=='team'&&<section className="card record-list">
           {section==='tasks'&&<div className="list-toolbar"><label className="plan-mode">Show tasks<select value={taskFilter} onChange={e=>setTaskFilter(e.target.value)}>{['All','Due today','Overdue','Completed'].map(f=><option key={f}>{f}</option>)}</select></label></div>}
           {section==='automations'&&<p className="info-note">Rules are saved as drafts. A background worker is required to run them.</p>}
-          {section==='team'&&<p className="info-note">This local directory does not send invitations or grant account access.</p>}
+          
           {visibleRows.map(row=><div className="record-row" key={row.id}><div><h3>{rowTitle(row)}</h3><p>{rowDetail(row)}</p></div><div className="row-actions">
             {section==='tasks'&&'done' in row&&<button className="btn secondary" disabled={pending} onClick={()=>start(async()=>{
               const values=editorFor('tasks',row).values;
