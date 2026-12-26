@@ -57,7 +57,7 @@ const fields:Record<Collection,Field[]> = {
   tasks:[{key:'title',label:'Task title',required:true},{key:'due',label:'Due date',type:'date',required:true},{key:'priority',label:'Priority',type:'select',options:['Low','Medium','High']},{key:'lead',label:'Lead ID'},{key:'description',label:'Description',type:'textarea'},{key:'done',label:'Status',type:'select',options:['0','1']}],
   knowledge:[{key:'question',label:'Question',required:true},{key:'answer',label:'Approved answer',type:'textarea',required:true},{key:'enabled',label:'Enabled',type:'select',options:['1','0']}],
   team:[{key:'name',label:'Name',required:true},{key:'email',label:'Email',type:'email',required:true},{key:'role',label:'Role',type:'select',options:['Agent','Manager','Admin','Owner']}],
-  rules:[{key:'name',label:'Rule name',required:true},{key:'trigger',label:'Trigger',type:'select',options:['Lead created','Task due','New message']},{key:'enabled',label:'Enabled',type:'select',options:['0','1']}],
+  rules:[{key:'name',label:'Rule name',required:true},{key:'trigger',label:'Trigger',type:'select',options:['Lead created']},{key:'action',label:'Action',type:'select',options:['create_task']},{key:'delayHours',label:'Follow-up delay (hours)'},{key:'taskTitle',label:'Generated task title'},{key:'enabled',label:'Enabled',type:'select',options:['0','1']}],
   org:[{key:'name',label:'Institute name',required:true},{key:'type',label:'Institute type',required:true},{key:'description',label:'Description',type:'textarea'},{key:'location',label:'Location'},{key:'email',label:'Contact email',type:'email'},{key:'website',label:'Website'},{key:'language',label:'Language',required:true},{key:'assistantName',label:'Assistant name',required:true}]
 };
 function editorFor(collection:Collection, row?:object):Editor {
@@ -66,6 +66,7 @@ function editorFor(collection:Collection, row?:object):Editor {
   if (row) for (const [k,v] of Object.entries(row)) values[k]=String(v);
   if (values.due) values.due=indiaDateKey(values.due);
   if (collection==='org') values.timezone=INDIA_TIME_ZONE;
+  if (collection==='rules') { values.action='create_task'; values.delayHours='24'; values.taskTitle=''; }
   return {collection,id:row && 'id' in row?String(row.id):'',values};
 }
 function EditorDialog({editor,data,onClose,onSaved}:{editor:Editor;data:Workspace;onClose:()=>void;onSaved:(d:Workspace)=>void}) {
@@ -274,7 +275,7 @@ function rowDetail(row:object) {
   if ('due' in r) return `${r.done?'Completed':`Due ${prettyDate(String(r.due))}`} · ${r.priority} priority`;
   if ('answer' in r) return String(r.answer);
   if ('role' in r) return `${r.email} · ${r.role}`;
-  if ('trigger' in r) return `${r.trigger} · ${r.enabled?'Draft enabled':'Draft disabled'}`;
+  if ('trigger' in r) return `${r.trigger} · ${r.action==='create_task'?'Create follow-up task':'No action'} · ${r.enabled?'Active':'Paused'}`;
   return '';
 }
 export function WorkspaceApp({initial,section,asOf,mode,organizationId,teamRows,memberRole,organizationOptions,selectedOrganizationId}:{initial:Workspace;section:Section;asOf:number;mode:string;organizationId:string;teamRows:TeamDirectoryRow[];memberRole:string;organizationOptions:Array<{organization_id:string;organization_name:string;role:string}>;selectedOrganizationId:string}) {
@@ -321,7 +322,7 @@ export function WorkspaceApp({initial,section,asOf,mode,organizationId,teamRows,
       <div className="crumb"><span>Workspace</span><ChevronRight size={15}/><b>{labelFor(section)}</b></div>
       <div className="top-actions"><span className="sample-label"><i/> {mode==='supabase-tenant'?'Secure institute workspace':mode==='postgres'?'PostgreSQL workspace':'Local workspace'}</span><button className="search-trigger" onClick={()=>{setSearch('');setGlobalSearch(true);}}><Search size={17}/><span>Search</span></button>
       <button className="icon-btn notification-btn" onClick={()=>setNotifications(!notifications)} aria-label="Show notifications"><Bell size={19}/><i/></button>
-      {notifications&&<div className="notification-pop"><b>Follow-up reminders</b>{data.tasks.filter(t=>!t.done).slice(0,4).map(t=><Link href="/workspace/tasks" key={t.id}>{t.title}</Link>)}{!data.tasks.some(t=>!t.done)&&<p>No pending tasks.</p>}</div>}</div>
+      {notifications&&<div className="notification-pop"><b>Follow-up reminders</b>{(data.notifications??[]).slice(0,6).map(n=><Link href="/workspace/tasks" key={n.id}><strong>{n.title}</strong><small>{n.body}</small></Link>)}{!(data.notifications??[]).length&&<p>No reminders yet. Due follow-ups appear here.</p>}</div>}</div>
     </header>
     <main className="content">
       {section==='overview'?<Overview data={data} days={days} setDays={setDays} now={asOf}/>:<>

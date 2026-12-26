@@ -4,6 +4,7 @@ export type Section = typeof sections[number];
 export type Lead = { id: string; name: string; email: string; phone: string; program: string; source: string; stage: string; assigned: string; notes: string; created: string; currentClass?: string; targetExam?: string; preferredBatch?: string; admissionTimeline?: string };
 export type Program = { id: string; name: string; description: string; duration: string; fee: string; mode: string };
 export type Task = { id: string; title: string; due: string; priority: string; lead: string; done: number; description: string };
+export type WorkspaceNotification = { id:string; taskId:string; title:string; body:string; created:string; read?:boolean };
 export type Knowledge = { id: string; question: string; answer: string; enabled: number; category?: string; status?: 'pending'|'approved'|'rejected'; sourceId?: string; sourceName?: string };
 export type KnowledgeSource = { id:string; name:string; type:'website'|'document'; url?:string; importedAt:string; status:'processed'|'needs_review'; itemCount:number; contentHash?:string; pageCount?:number };
 export type Member = { id: string; name: string; email: string; role: string };
@@ -20,7 +21,7 @@ export type Message = {
 };
 export type WhatsAppWebhookEventRecord = { eventKey: string; kind: 'message'|'status'; receivedAt: string };
 export type WhatsAppPendingMessageStatus = { providerMessageId: string; status: string; timestamp: string };
-export type Rule = { id: string; name: string; trigger: string; enabled: number };
+export type Rule = { id: string; name: string; trigger: string; enabled: number; action?:'create_task'; delayHours?:number; taskTitle?:string };
 export type Org = { name: string; type: string; description: string; location: string; email: string; website: string; timezone: string; language: string; assistantName: string };
 export type WhatsAppPlan = { mode: 'development'|'production'; businessReady: boolean; numberReady: boolean; existingApp: boolean; testMessageReported?: boolean };
 export type Workspace = {
@@ -34,6 +35,7 @@ export type Workspace = {
   conversations: Conversation[];
   messages: Message[];
   activities?: LeadActivity[];
+  notifications?: WorkspaceNotification[];
   rules: Rule[];
   whatsappPlan?: WhatsAppPlan;
   whatsappWebhookEvents?: WhatsAppWebhookEventRecord[];
