@@ -2,6 +2,7 @@ import { NextRequest,NextResponse } from 'next/server';
 import { timingSafeEqual } from 'node:crypto';
 import { claimFollowUpJobs,finishFollowUpJob } from '@/lib/follow-up-jobs';
 import { updateOrganizationWorkspaceAdmin } from '@/lib/store';
+import { pruneAllOrganizationAuditHistory } from '@/lib/audit-retention';
 export const dynamic='force-dynamic';
 export const runtime='nodejs';
 function authorized(request:NextRequest){
@@ -33,5 +34,8 @@ export async function GET(request:NextRequest){
    results.push({id:job.id,status:job.attempts>=5?'failed':'retry'});
   }
  }
- return NextResponse.json({processed:results.length,results});
+ let retention:{organizations_processed:number;events_removed:number}|{error:string};
+ try{retention=await pruneAllOrganizationAuditHistory();}
+ catch{retention={error:'Audit retention cleanup failed; the next scheduled run will retry.'};}
+ return NextResponse.json({processed:results.length,results,retention});
 }
