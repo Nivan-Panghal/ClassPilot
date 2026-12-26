@@ -70,7 +70,7 @@ export async function listWhatsAppConnections() {
 
 
 export async function refreshWhatsAppConnectionHealth(phoneNumberId:string) {
-  const parsed=z.string().regex(/^\\d{5,32}$/).safeParse(phoneNumberId);
+  const parsed=z.string().regex(/^\d{5,32}$/).safeParse(phoneNumberId);
   if(!parsed.success) return {ok:false as const,error:'Invalid WhatsApp phone-number ID.'};
   try {
     const tenant=await authorizedTenant();
