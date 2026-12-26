@@ -53,14 +53,15 @@ begin
 end;
 $$;
 
--- Supabase Auth creates the invited auth.users row. This trigger consumes only
--- a matching, unexpired pending invitation; user-editable metadata is ignored.
+-- Supabase Auth creates the invited user before the email link is redeemed.
+-- Grant membership only after Auth confirms the invited email address.
 create or replace function classpilot.accept_pending_organization_invitation()
 returns trigger
 language plpgsql security definer set search_path = ''
 as $$
 declare invitation record;
 begin
+  if new.email_confirmed_at is null or old.email_confirmed_at is not null then return new; end if;
   for invitation in
     select * from classpilot.organization_invitations
      where lower(email)=lower(new.email) and accepted_at is null and revoked_at is null
@@ -77,7 +78,7 @@ begin
 end;
 $$;
 drop trigger if exists classpilot_accept_org_invite on auth.users;
-create trigger classpilot_accept_org_invite after insert on auth.users
+create trigger classpilot_accept_org_invite after update of email_confirmed_at on auth.users
 for each row execute function classpilot.accept_pending_organization_invitation();
 
 create or replace function public.classpilot_team_directory(target_organization uuid)

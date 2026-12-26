@@ -10,11 +10,9 @@ export async function getTeamDirectory(){
 }
 
 export async function getOrganizationOptions(){
- const {cookies}=await import('next/headers');
- const {ORGANIZATION_COOKIE}=await import('@/lib/supabase-auth');
  const tenant=await getTenantContext();
- if(!tenant) return {organizations:[],selectedId:''};
+ if(!tenant) return {organizations:[] as Array<{organization_id:string;organization_name:string;role:string}>,selectedId:''};
  const response=await supabaseAuthFetch('/rpc/classpilot_my_organizations',tenant.accessToken,{});
  if(!response.ok) return {organizations:[],selectedId:tenant.organizationId};
- return {organizations:await response.json() as Array<{organization_id:string;organization_name:string;role:string}>,selectedId:(await cookies()).get(ORGANIZATION_COOKIE)?.value||tenant.organizationId};
+ return {organizations:await response.json() as Array<{organization_id:string;organization_name:string;role:string}>,selectedId:tenant.organizationId};
 }
