@@ -6,6 +6,7 @@ import { stages, type Workspace } from '@/lib/domain';
 import { INDIA_TIME_ZONE } from '@/lib/dates';
 import { generateTextWithProvider } from '@/lib/ai/provider';
 import { getTenantContext } from '@/lib/supabase-auth';
+import { cancelFollowUpJob, scheduleFollowUpJob, followUpRunAt } from '@/lib/follow-up-jobs';
 
 const text = z.string().trim().max(2000);
 const required = text.min(1);
@@ -37,6 +38,7 @@ export async function saveRecord(collection: Collection, id: string, fields: Rec
     if (!(collection in schemas)) return {ok:false as const,error:'Unknown collection.'};
     const result = schemas[collection].safeParse(fields);
     if (!result.success) return {ok:false as const,error:result.error.issues[0]?.message ?? 'Check the form.'};
+    const taskId = collection === 'tasks' && !id ? randomUUID() : id;
     await updateWorkspace(data => {
       if (collection === 'org') { data.org = {...result.data,timezone:INDIA_TIME_ZONE} as Workspace['org']; return; }
       const rows = data[collection] as unknown as Array<Record<string,unknown>>;
@@ -63,7 +65,7 @@ export async function saveRecord(collection: Collection, id: string, fields: Rec
           const task=existing as Record<string,unknown>;
           if(task.lead && previousDone!==Number(task.done??0)) recordActivity(data,String(task.lead),'follow_up',Number(task.done??0)?'Follow-up completed':'Follow-up reopened',String(task.title??'Admissions follow-up'));
         } else {
-          const task={...result.data,id:randomUUID()} as Record<string,unknown>;
+          const task={...result.data,id:taskId} as Record<string,unknown>;
           rows.unshift(task);
           if(task.lead) recordActivity(data,String(task.lead),'follow_up','Follow-up task created',String(task.title??'Admissions follow-up'));
         }
@@ -72,7 +74,16 @@ export async function saveRecord(collection: Collection, id: string, fields: Rec
       if (existing) Object.assign(existing,result.data);
       else rows.unshift({...result.data,id:randomUUID()});
     });
-    return {ok:true as const,data:await readWorkspace()};
+    const data=await readWorkspace();
+    if(collection==='tasks') {
+      const tenant=await getTenantContext();
+      const task=data.tasks.find(item=>item.id===taskId);
+      if(tenant&&task) {
+        if(task.done) await cancelFollowUpJob(tenant.accessToken,tenant.organizationId,task.id);
+        else await scheduleFollowUpJob(tenant.accessToken,tenant.organizationId,task.id,followUpRunAt(task.due));
+      }
+    }
+    return {ok:true as const,data};
   } catch { return {ok:false as const,error:'Could not save this record. Please try again.'}; }
 }
 export async function removeRecord(collection: Exclude<Collection,'org'>, id: string) {
@@ -84,6 +95,10 @@ export async function removeRecord(collection: Exclude<Collection,'org'>, id: st
       if (index < 0) throw new Error();
       rows.splice(index,1);
     });
+    if(collection==='tasks') {
+      const tenant=await getTenantContext();
+      if(tenant) await cancelFollowUpJob(tenant.accessToken,tenant.organizationId,id);
+    }
     return {ok:true as const,data:await readWorkspace()};
   } catch { return {ok:false as const,error:'Could not remove this record.'}; }
 }
@@ -247,13 +262,14 @@ export async function createFollowUp(conversation: string, due: string, descript
   if(!parsed.success) return {ok:false as const,error:'Enter a valid follow-up date and note.'};
   const date=new Date(`${parsed.data.due}T00:00:00.000Z`);
   if(Number.isNaN(date.getTime()) || date.toISOString().slice(0,10)!==parsed.data.due) return {ok:false as const,error:'Enter a valid follow-up date and note.'};
+  const taskId=randomUUID();
   try {
     await updateWorkspace(data=>{
       const chat=data.conversations.find(item=>item.id===parsed.data.conversation);
       const lead=chat?data.leads.find(item=>item.id===chat.lead):undefined;
       if(!chat||!lead) throw new Error('Conversation or lead not found.');
       data.tasks.unshift({
-        id:randomUUID(),
+        id:taskId,
         title:'Follow up with '+lead.name,
         due:parsed.data.due,
         priority:'Medium',
@@ -265,6 +281,8 @@ export async function createFollowUp(conversation: string, due: string, descript
       chat.updated=new Date().toISOString();
       recordActivity(data,lead.id,'follow_up','Follow-up scheduled','Due '+parsed.data.due+(parsed.data.description?' · '+parsed.data.description:''));
     });
+    const tenant=await getTenantContext();
+    if(tenant) await scheduleFollowUpJob(tenant.accessToken,tenant.organizationId,taskId,followUpRunAt(parsed.data.due));
     return {ok:true as const,data:await readWorkspace()};
   } catch {return {ok:false as const,error:'Could not schedule this follow-up. Try again.'};}
 }

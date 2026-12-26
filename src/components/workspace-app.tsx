@@ -321,7 +321,7 @@ export function WorkspaceApp({initial,section,asOf,mode,organizationId,teamRows,
       <div className="crumb"><span>Workspace</span><ChevronRight size={15}/><b>{labelFor(section)}</b></div>
       <div className="top-actions"><span className="sample-label"><i/> {mode==='supabase-tenant'?'Secure institute workspace':mode==='postgres'?'PostgreSQL workspace':'Local workspace'}</span><button className="search-trigger" onClick={()=>{setSearch('');setGlobalSearch(true);}}><Search size={17}/><span>Search</span></button>
       <button className="icon-btn notification-btn" onClick={()=>setNotifications(!notifications)} aria-label="Show notifications"><Bell size={19}/><i/></button>
-      {notifications&&<div className="notification-pop"><b>Follow-up reminders</b>{data.tasks.filter(t=>!t.done).slice(0,4).map(t=><Link href="/workspace/tasks" key={t.id}>{t.title}</Link>)}{!data.tasks.some(t=>!t.done)&&<p>No pending tasks.</p>}</div>}</div>
+      {notifications&&<div className="notification-pop"><b>Follow-up reminders</b>{(data.notifications??[]).slice(0,6).map(n=><Link href="/workspace/tasks" key={n.id}><strong>{n.title}</strong><small>{n.body}</small></Link>)}{!(data.notifications??[]).length&&<p>No reminders yet. Due follow-ups appear here.</p>}</div>}</div>
     </header>
     <main className="content">
       {section==='overview'?<Overview data={data} days={days} setDays={setDays} now={asOf}/>:<>

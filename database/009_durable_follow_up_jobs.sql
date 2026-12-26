@@ -36,7 +36,7 @@ begin
  insert into classpilot.follow_up_jobs(organization_id,task_id,due_at,run_at,status,attempts,locked_at,last_error)
  values(target_organization,target_task_id,target_due_at,target_due_at,'pending',0,null,null)
  on conflict(organization_id,task_id) do update set due_at=excluded.due_at,run_at=excluded.run_at,status='pending',attempts=0,locked_at=null,last_error=null,updated_at=now()
- where classpilot.follow_up_jobs.status <> 'completed';
+ where classpilot.follow_up_jobs.status <> 'completed' or classpilot.follow_up_jobs.due_at <> excluded.due_at;
  return true;
 end; $$;
 
