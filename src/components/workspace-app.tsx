@@ -107,10 +107,10 @@ function Chart({leads,days,now}:{leads:Workspace['leads'];days:number;now:number
   return <div className="chart">
     <div className="y-labels">{[1,.75,.5,.25,0].map(n=><span key={n}>{Math.round(max*n)}</span>)}</div>
     <div className="plot"><svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" role="img" aria-label="Enquiry volume over the selected period">
-      <defs><linearGradient id="area" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#3984ff" stopOpacity=".33"/><stop offset="100%" stopColor="#3984ff" stopOpacity=".015"/></linearGradient></defs>
-      {[0,.25,.5,.75,1].map(n=><line key={n} x1="0" x2={width} y1={height*n} y2={height*n} stroke="#273143" strokeDasharray="4 5" vectorEffect="non-scaling-stroke"/>)}
+      <defs><linearGradient id="area" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="var(--color-primary-text)" stopOpacity=".33"/><stop offset="100%" stopColor="#3984ff" stopOpacity=".015"/></linearGradient></defs>
+      {[0,.25,.5,.75,1].map(n=><line key={n} x1="0" x2={width} y1={height*n} y2={height*n} stroke="var(--color-border)" strokeDasharray="4 5" vectorEffect="non-scaling-stroke"/>)}
       <path d={`${line} L ${width} ${height} L 0 ${height} Z`} fill="url(#area)"/>
-      <path d={line} fill="none" stroke="#4b91ff" strokeWidth="3" vectorEffect="non-scaling-stroke" strokeLinecap="round"/>
+      <path d={line} fill="none" stroke="var(--color-primary-text)" strokeWidth="3" vectorEffect="non-scaling-stroke" strokeLinecap="round"/>
     </svg><div className="x-labels">{values.map((_,i)=><span key={i}>{prettyDate(new Date(now-(count-1-i)*days/count*86400000).toISOString())}</span>)}</div></div>
   </div>;
 }
@@ -138,7 +138,7 @@ function Overview({data,days,setDays,now}:{data:Workspace;days:number;setDays:(n
         <Link className="text-link" href="/workspace/setup">Continue setup <ArrowRight size={15}/></Link>
       </section>
     </div>
-    <section className="card recent"><div className="card-head"><div><h2>Recent enquiries</h2><p>Latest leads across your channels</p></div><Link className="btn secondary" href="/workspace/leads">View all leads <ArrowUpRight size={15}/></Link></div>
+    <section className="card recent"><div className="card-head"><div><h2>Recent enquiries</h2><p>The latest enquiries from all your channels</p></div><Link className="btn secondary" href="/workspace/leads">View all enquiries <ArrowUpRight size={15}/></Link></div>
       <LeadTable leads={[...data.leads].sort((a,b)=>b.created.localeCompare(a.created)).slice(0,5)}/>
     </section>
   </>;
@@ -155,8 +155,8 @@ function LeadProfile({lead,data,onClose,onEdit}:{lead:Workspace['leads'][number]
   const chats=data.conversations.filter(chat=>chat.lead===lead.id);
   const messages=data.messages.filter(message=>chats.some(chat=>chat.id===message.conversation));
   const qualifications=[['Current class / level',lead.currentClass],['Target exam',lead.targetExam],['Preferred batch',lead.preferredBatch],['Admission timeline',lead.admissionTimeline]].filter(item=>Boolean(item[1]));
-  return <div className="overlay" onMouseDown={onClose}><section className="dialog lead-profile" role="dialog" aria-modal="true" aria-label={lead.name+' lead profile'} onMouseDown={e=>e.stopPropagation()}>
-    <div className="dialog-head"><div><div className="eyebrow">ADMISSIONS PROFILE</div><h2>{lead.name}</h2><p className="profile-subtitle">{lead.program||'General enquiry'} · Added {prettyDate(lead.created)}</p></div><button className="icon-btn" onClick={onClose} aria-label="Close profile"><X size={19}/></button></div>
+  return <div className="overlay" onMouseDown={onClose}><section className="dialog lead-profile" role="dialog" aria-modal="true" aria-label={lead.name+' enquiry profile'} onMouseDown={e=>e.stopPropagation()}>
+    <div className="dialog-head"><div><div className="eyebrow">ENQUIRY DETAILS</div><h2>{lead.name}</h2><p className="profile-subtitle">{lead.program||'General enquiry'} · Added {prettyDate(lead.created)}</p></div><button className="icon-btn" onClick={onClose} aria-label="Close profile"><X size={19}/></button></div>
     <div className="profile-summary"><div><span className="profile-label">Stage</span><Badge>{lead.stage}</Badge></div><div><span className="profile-label">Source</span><b>{lead.source}</b></div><div><span className="profile-label">Assigned to</span><b>{lead.assigned||'Unassigned'}</b></div></div>
     <div className="profile-contact"><div><span className="profile-label">Email</span><b>{lead.email||'Not provided'}</b></div><div><span className="profile-label">Phone</span><b>{lead.phone||'Not provided'}</b></div></div>
     {qualifications.length>0&&<section className="profile-section"><h3>Admissions details</h3><div className="profile-grid">{qualifications.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</div></section>}
@@ -315,7 +315,7 @@ export function WorkspaceApp({initial,section,asOf,mode,organizationId,teamRows,
   return <div className="app-shell">
     {mobile&&<div className="mobile-scrim" onClick={()=>setMobile(false)}/>}
     <aside className={`sidebar ${mobile?'shown':''}`}>
-      <Link href="/" className="brand" onClick={()=>setMobile(false)}><span className="brand-mark"><svg viewBox="0 0 32 32" fill="none"><path d="M5 12 16 6l11 6-11 6L5 12Z" fill="white"/><path d="m5 17 11 6 11-6v4l-11 6-11-6v-4Z" fill="white" opacity=".75"/></svg></span><span>{BRAND.name}</span></Link>
+      <Link href="/" className="brand" onClick={()=>setMobile(false)}><span className="brand-mark"><svg viewBox="0 0 32 32" fill="none"><path d="M8 7v18M24 7 9 18m6-5 10 12" stroke="white" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"/><path d="M21 7h4v4" stroke="#BCE8D5" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/></svg></span><span>{BRAND.name}</span></Link>
       <OrganizationSwitcher currentName={data.org.name} organizations={organizationOptions} selectedId={selectedOrganizationId}/>
       <nav>{nav.map(group=><div className="nav-group" key={group.title}><div className="nav-title">{group.title}</div>{group.items.map(item=><Link onClick={()=>setMobile(false)} key={item.id} href={href(item.id)} className={`nav-item ${section===item.id?'active':''}`}><item.icon size={19} strokeWidth={1.8}/><span>{item.label}</span>{item.id==='inbox'&&<em>{data.conversations.filter(c=>c.status==='Open').length}</em>}</Link>)}</div>)}</nav>
       <div className="sidebar-bottom"><div className="person"><Avatar name={data.team[0]?.name??'Workspace Owner'} index={1}/><span><b>{data.team[0]?.name??'Workspace Owner'}</b><small>Workspace owner</small></span></div><Link href="/workspace/settings" className="icon-btn" aria-label="Open settings"><Settings2 size={17}/></Link><SignOutButton/></div>
