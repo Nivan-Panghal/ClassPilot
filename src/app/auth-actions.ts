@@ -1,6 +1,7 @@
 'use server';
 
 import { z } from 'zod';
+import { BRAND } from '@/lib/brand';
 import { authEndpoint, clearAuthCookies, getAuthSession, setActiveOrganizationCookie, setAuthCookies, supabaseAuthFetch } from '@/lib/supabase-auth';
 
 const credentials=z.object({email:z.string().trim().email().max(254),password:z.string().min(10).max(128)});
@@ -35,7 +36,7 @@ export async function signUp(email:string,password:string) {
   const parsed=credentials.safeParse({email,password});
   if(!parsed.success) return {ok:false as const,error:'Enter a valid email and a password with at least 10 characters.'};
   try {
-    const response=await authEndpoint('/signup',parsed.data);
+    const response=await authEndpoint('/signup',{...parsed.data,data:{product_name:BRAND.name}});
     const result=await response.json().catch(()=>({}));
     if(!response.ok) {
       const code=String(result?.code??result?.error_code??'unknown').slice(0,80);

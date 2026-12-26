@@ -1,5 +1,6 @@
 'use server';
 import { z } from 'zod';
+import { BRAND } from '@/lib/brand';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { getTenantContext, setActiveOrganizationCookie, supabaseAuthFetch } from '@/lib/supabase-auth';
@@ -22,7 +23,7 @@ export async function inviteTeamMember(formData:FormData) {
   try {
     const invitationId=String(await rpc('classpilot_create_invitation',tenant,{target_organization:tenant.organizationId,invite_email:parsed.data.email,invite_role:parsed.data.role}));
     const appUrl=process.env.NEXT_PUBLIC_APP_URL||'';
-    const inviteBody={email:parsed.data.email,...(appUrl?{redirect_to:appUrl+'/login'}:{})};
+    const inviteBody={email:parsed.data.email,data:{product_name:BRAND.name},...(appUrl?{redirect_to:appUrl+'/login'}:{})};
     const response=await fetch(url+'/auth/v1/invite',{method:'POST',headers:{apikey:serviceKey,Authorization:'Bearer '+serviceKey,'Content-Type':'application/json'},body:JSON.stringify(inviteBody),cache:'no-store'});
     if(!response.ok) {
       const error=await response.json().catch(()=>({}));

@@ -2,6 +2,7 @@
 import { useState, useTransition, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { signIn, signUp } from '@/app/auth-actions';
+import { BRAND } from '@/lib/brand';
 
 export function AuthForm({confirmationNotice=false}:{confirmationNotice?:boolean}) {
   const router=useRouter();
@@ -25,7 +26,7 @@ export function AuthForm({confirmationNotice=false}:{confirmationNotice?:boolean
     });
   }
   return <main className="enquiry-page"><section className="card enquiry-form">
-    <span className="metric-icon blue">CP</span><div className="eyebrow">CLASSPILOT ACCOUNT</div>
+    <span className="brand-mark auth-brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M8 7v18M24 7 9 18m6-5 10 12" stroke="white" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"/><path d="M21 7h4v4" stroke="#BCE8D5" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/></svg></span><div className="eyebrow">{BRAND.name.toUpperCase()} ACCOUNT</div>
     <h1>{mode==='signin'?'Welcome back':'Create your account'}</h1>
     <p>{mode==='signin'?'Sign in to access your institute workspace.':'Create an account to set up your institute workspace.'}</p>
     <form onSubmit={submit}>
@@ -34,7 +35,7 @@ export function AuthForm({confirmationNotice=false}:{confirmationNotice?:boolean
       {error&&<p className="error">{error}</p>}{notice&&<p className="form-note">{notice}</p>}
       <button className="btn primary" disabled={pending}>{pending?'Please wait…':mode==='signin'?'Sign in':'Create account'}</button>
     </form>
-    <p className="form-note">{mode==='signin'?'New to ClassPilot?':'Already have an account?'} <button type="button" className="text-link" onClick={()=>{setMode(mode==='signin'?'signup':'signin');setError('');setNotice('');}}>{mode==='signin'?'Create an account':'Sign in instead'}</button></p>
-    <p className="form-note">Google sign-in and staff invitations will follow after this core account flow is verified.</p>
+    <p className="form-note">{mode==='signin'?'New here?':'Already have an account?'} <button type="button" className="text-link" onClick={()=>{setMode(mode==='signin'?'signup':'signin');setError('');setNotice('');}}>{mode==='signin'?'Create an account':'Sign in instead'}</button></p>
+    <p className="form-note">Your institute workspace keeps enquiries, messages and follow-ups together.</p>
   </section></main>;
 }

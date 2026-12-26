@@ -56,3 +56,8 @@ npm run build
 ```
 
 CI runs these checks for pull requests. A passing CI run does not replace the final live end-to-end verification against a configured institute and Meta account.
+
+
+### Product name in authentication emails
+
+Sign-up and team-invitation requests include the shared product name as user metadata (product_name). If customizing Supabase Auth email templates, use that metadata value for the product label rather than hard-coding a second name. The sender address, sender domain and email template design are still configured in the Supabase email provider; they are not changed by the app code.

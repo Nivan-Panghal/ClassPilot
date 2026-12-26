@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { CalendarDays, Target, UsersRound, MessageSquare, CheckCircle2, TrendingUp, Download, ArrowUpRight } from 'lucide-react';
 import type { Workspace } from '@/lib/domain';
+import { BRAND } from '@/lib/brand';
 import { formatIndiaDate } from '@/lib/dates';
 
 type Props = { data: Workspace; days: number; setDays: (value:number)=>void };
@@ -65,9 +66,9 @@ export function AnalyticsDashboard({data,days,setDays}:Props) {
   ];
   if (now === null) return <div className="analytics-dashboard"><p className="empty">Preparing analytics…</p></div>;
   return <div className="analytics-dashboard">
-    <div className="page-heading"><div><div className="eyebrow"><span className="live-dot"/> ADMISSIONS INTELLIGENCE</div><h1>Analytics</h1><p>Track enquiry quality, admissions progress and team activity for {data.org.name}.</p></div>
+    <div className="page-heading"><div><div className="eyebrow"><span className="live-dot"/> ADMISSIONS OVERVIEW</div><h1>Reports</h1><p>Understand incoming enquiries, admission progress and team activity for {data.org.name}.</p></div>
       <div className="analytics-controls"><label className="range"><CalendarDays size={16}/><select value={days} onChange={event=>setDays(Number(event.target.value))}><option value={7}>Last 7 days</option><option value={30}>Last 30 days</option><option value={90}>Last 90 days</option></select></label>
-      <button className="btn secondary" onClick={()=>exportRows('classpilot-analytics.csv',[['Metric','Value'],['Period (days)',String(days)],['New enquiries',String(leads.length)],['Converted',String(converted)],['Conversion rate',String(percent(converted,leads.length))+'%'],['Conversations',String(conversations.length)],['Messages',String(messages.length)],['Open follow-ups',String(tasks.length)],['Overdue follow-ups',String(overdue)],...sourceRows.map(([name,count])=>['Source: '+name,String(count)]),...programRows.map(([name,row])=>['Program: '+name,`${row.total} enquiries`]),...staffRows.map(([name,row])=>['Staff: '+name,`${row.total} enquiries; ${row.converted} converted`])])}><Download size={15}/> Export report</button></div>
+      <button className="btn secondary" onClick={()=>exportRows(`${BRAND.shortName.toLowerCase()}-reports.csv`,[['Metric','Value'],['Period (days)',String(days)],['New enquiries',String(leads.length)],['Converted',String(converted)],['Conversion rate',String(percent(converted,leads.length))+'%'],['Conversations',String(conversations.length)],['Messages',String(messages.length)],['Open follow-ups',String(tasks.length)],['Overdue follow-ups',String(overdue)],...sourceRows.map(([name,count])=>['Source: '+name,String(count)]),...programRows.map(([name,row])=>['Program: '+name,`${row.total} enquiries`]),...staffRows.map(([name,row])=>['Staff: '+name,`${row.total} enquiries; ${row.converted} converted`])])}><Download size={15}/> Export report</button></div>
     </div>
     <div className="metrics analytics-metrics">{metrics.map(metric=><article className="metric card" key={metric.label}><div className="metric-top"><span>{metric.label}</span><span className={`metric-icon ${metric.tone}`}><metric.icon size={19}/></span></div><strong>{metric.value}</strong><small>{metric.detail}</small></article>)}</div>
     <div className="analytics-grid">
