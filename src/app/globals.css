@@ -335,3 +335,5 @@ h3 { font-size:15px; font-weight:650 }.record-row p { color:var(--muted); margin
  .whatsapp-connection-row { flex-direction:column; }
  .whatsapp-connection-actions { width:100%; justify-content:flex-start; }
 }
+
+.operations-stack{display:grid;gap:18px}.retention-controls{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:18px 0}.retention-controls label{display:grid;gap:7px;color:var(--muted,#9aa7ba);font-size:13px}.retention-controls select{min-width:150px;padding:10px 12px;border:1px solid var(--border,#29364a);border-radius:9px;background:var(--surface,#101a2b);color:inherit}.audit-list{display:grid}.audit-row{display:flex;justify-content:space-between;gap:18px;padding:14px 0;border-bottom:1px solid var(--border,#29364a)}.audit-row:last-child{border-bottom:0}.audit-row p,.audit-row small{display:block;color:var(--muted,#9aa7ba);font-size:12px;margin:5px 0 0}.audit-row>span{text-align:right;min-width:180px;font-size:12px}.muted-note{color:var(--muted,#9aa7ba);font-size:12px;margin-top:12px}@media(max-width:640px){.audit-row{display:grid}.audit-row>span{text-align:left}}
