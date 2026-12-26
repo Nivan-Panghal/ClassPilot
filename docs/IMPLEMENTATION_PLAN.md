@@ -38,10 +38,15 @@ This roadmap reflects the current repository, not the original single-workspace 
 - Remove stale prototype-era documentation and verify environment/migration instructions.
 - Close any remaining gaps found by regression tests before the final product-wide test.
 
-## Stage 8 — Brand and responsive redesign
+## Stage 8 — Brand and responsive redesign — in progress
 
-- Finalize ClassPilot naming/brand assets and premium visual system.
-- Redesign landing, onboarding and workspace screens with responsive/accessibility polish.
+- Keep the provisional product name in one shared brand configuration; do not assume a public domain or DNS change.
+- Establish centralized warm-light, deep-teal and fresh-mint design tokens for colour, typography, spacing, radii, borders and shadows.
+- Refresh the public landing page, sign-in experience and institute setup journey.
+- Simplify workspace navigation and visible language for enquiries, messages, courses, follow-ups, institute information, reports and team access.
+- Apply consistent visual patterns across the workspace, reports, information review, team and account activity screens.
+- Improve responsive layouts, keyboard focus, readable contrast, empty states and small-screen navigation.
+- Confirm the final product name and public domain before launch; the shared brand setting makes a later rename straightforward.
 
 ## Stage 9 — Production readiness
 
