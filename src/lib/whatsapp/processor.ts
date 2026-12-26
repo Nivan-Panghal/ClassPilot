@@ -61,11 +61,13 @@ export async function processWhatsAppEvents(events: ParsedWhatsAppEvent[], organ
             status: 'Open',
             lead: lead.id,
             updated: event.timestamp,
+            phoneNumberId: event.phoneNumberId,
           };
           data.conversations.unshift(conversation);
         } else {
           conversation.status = 'Open';
           conversation.updated = event.timestamp;
+          conversation.phoneNumberId = event.phoneNumberId;
         }
 
         const duplicateMessage = data.messages.some((message) => message.providerId === event.providerMessageId);
