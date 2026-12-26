@@ -112,11 +112,13 @@ export async function saveRecord(collection: Collection, id: string, fields: Rec
 export async function removeRecord(collection: Exclude<Collection,'org'>, id: string) {
   try {
     if (!(collection in schemas) || !id) throw new Error();
+    const auditTenant=await getTenantContext();
     await updateWorkspace(data => {
       const rows = data[collection] as unknown as Array<{id:string}>;
       const index = rows.findIndex(r=>r.id===id);
       if (index < 0) throw new Error();
       rows.splice(index,1);
+      if(auditTenant){const events=data.auditEvents??(data.auditEvents=[]);events.unshift({id:randomUUID(),actor:auditTenant.user.email??'Workspace member',role:auditTenant.role,action:'record.delete',entity:collection,recordId:id,summary:collection+' record deleted.',created:new Date().toISOString()});if(events.length>5000)events.length=5000;}
     });
     if(collection==='tasks') {
       const tenant=await getTenantContext();
