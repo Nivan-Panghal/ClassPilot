@@ -261,7 +261,7 @@ const descriptions:Partial<Record<Section,string>> = {
   assistant:'Test answers against your approved institute knowledge.',knowledge:'Maintain the information your assistant can use.',
   automations:'Organize the rules you want to automate.',analytics:'Understand activity in your workspace.',
   team:'Manage your local staff directory.',integrations:'Review communication and provider setup.',
-  settings:'Update your institute profile and assistant preferences.'
+  settings:'Update your institute profile and assistant preferences.',operations:'Export workspace data, manage audit retention and review administrative history.'
 };
 descriptions.setup='Set up your institute at your own pace. Your changes are saved as you go.';
 descriptions.whatsapp='Connect your institute’s number, check its Meta connection health and monitor message delivery.';
