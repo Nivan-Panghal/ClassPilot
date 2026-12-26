@@ -21,23 +21,24 @@ import { AnalyticsDashboard } from './analytics-dashboard';
 import { OrganizationSwitcher } from './organization-switcher';
 import type { TeamDirectoryRow } from '@/lib/team';
 import { OperationsHub } from './operations-hub';
+import { BRAND } from '@/lib/brand';
 
 const nav: {title:string; items:{id:Section;label:string;icon:LucideIcon}[]}[] = [
   {title:'Workspace',items:[
-    {id:'overview',label:'Overview',icon:LayoutDashboard},{id:'inbox',label:'Inbox',icon:Inbox},
-    {id:'leads',label:'Leads',icon:UsersRound},{id:'programs',label:'Programs',icon:BookOpen},
-    {id:'tasks',label:'Tasks & follow-ups',icon:ListTodo}
+    {id:'overview',label:'Overview',icon:LayoutDashboard},{id:'inbox',label:'Messages',icon:Inbox},
+    {id:'leads',label:'Enquiries',icon:UsersRound},{id:'programs',label:'Courses & programs',icon:BookOpen},
+    {id:'tasks',label:'Follow-ups',icon:ListTodo}
   ]},
-  {title:'Intelligence',items:[
-    {id:'assistant',label:'AI assistant',icon:Sparkles},{id:'knowledge',label:'Knowledge base',icon:LibraryBig},
-    {id:'automations',label:'Automations',icon:Workflow},{id:'analytics',label:'Analytics',icon:ChartNoAxesCombined}
+  {title:'Tools',items:[
+    {id:'assistant',label:'Reply assistant',icon:Sparkles},{id:'knowledge',label:'Institute information',icon:LibraryBig},
+    {id:'automations',label:'Automations',icon:Workflow},{id:'analytics',label:'Reports',icon:ChartNoAxesCombined}
   ]},
-  {title:'Management',items:[
-    {id:'team',label:'Team',icon:UserRound},{id:'integrations',label:'Integrations',icon:Plug},
-    {id:'settings',label:'Settings',icon:Settings2},{id:'operations',label:'Operations',icon:SlidersHorizontal}
+  {title:'Manage',items:[
+    {id:'team',label:'Your team',icon:UserRound},{id:'integrations',label:'Connections',icon:Plug},
+    {id:'settings',label:'Institute settings',icon:Settings2},{id:'operations',label:'Data & activity',icon:SlidersHorizontal}
   ]}
 ];
-const labelFor = (id:Section) => id==='setup'?'Workspace setup':id==='whatsapp'?'WhatsApp setup':nav.flatMap(g=>g.items).find(i=>i.id===id)?.label ?? 'Overview';
+const labelFor = (id:Section) => id==='setup'?'Getting started':id==='whatsapp'?'WhatsApp connection':nav.flatMap(g=>g.items).find(i=>i.id===id)?.label ?? 'Overview';
 const href = (id:Section) => id==='overview'?'/':`/workspace/${id}`;
 const initials = (name:string) => name.split(' ').filter(Boolean).slice(0,2).map(s=>s[0]).join('').toUpperCase();
 const prettyDate = formatIndiaDate;
@@ -53,12 +54,12 @@ type Collection = 'leads'|'programs'|'tasks'|'knowledge'|'team'|'rules'|'org';
 type Editor = { collection:Collection; id:string; values:Record<string,string> };
 type Field = {key:string;label:string;type?:'textarea'|'select'|'date'|'email';options?:string[];required?:boolean};
 const fields:Record<Collection,Field[]> = {
-  leads:[{key:'name',label:'Full name',required:true},{key:'email',label:'Email',type:'email'},{key:'phone',label:'Phone'},{key:'program',label:'Program'},{key:'currentClass',label:'Current class / level'},{key:'targetExam',label:'Target exam'},{key:'preferredBatch',label:'Preferred batch / timing'},{key:'admissionTimeline',label:'Admission timeline'},{key:'source',label:'Source',type:'select',options:['Website','WhatsApp','Referral','Other']},{key:'stage',label:'Stage',type:'select',options:[...stages]},{key:'assigned',label:'Assigned to'},{key:'notes',label:'Notes',type:'textarea'}],
+  leads:[{key:'name',label:'Full name',required:true},{key:'email',label:'Email',type:'email'},{key:'phone',label:'Phone'},{key:'program',label:'Program'},{key:'currentClass',label:'Current class / level'},{key:'targetExam',label:'Target exam'},{key:'preferredBatch',label:'Preferred batch / timing'},{key:'admissionTimeline',label:'Admission timeline'},{key:'source',label:'Source',type:'select',options:['Website','WhatsApp','Referral','Other']},{key:'stage',label:'Enquiry status',type:'select',options:[...stages]},{key:'assigned',label:'Team member'},{key:'notes',label:'Notes',type:'textarea'}],
   programs:[{key:'name',label:'Program name',required:true},{key:'description',label:'Description',type:'textarea'},{key:'duration',label:'Duration'},{key:'fee',label:'Fee'},{key:'mode',label:'Delivery mode',type:'select',options:['Online','In person','Hybrid']}],
-  tasks:[{key:'title',label:'Task title',required:true},{key:'due',label:'Due date',type:'date',required:true},{key:'priority',label:'Priority',type:'select',options:['Low','Medium','High']},{key:'lead',label:'Lead ID'},{key:'description',label:'Description',type:'textarea'},{key:'done',label:'Status',type:'select',options:['0','1']}],
+  tasks:[{key:'title',label:'Task title',required:true},{key:'due',label:'Due date',type:'date',required:true},{key:'priority',label:'Priority',type:'select',options:['Low','Medium','High']},{key:'lead',label:'Linked enquiry'},{key:'description',label:'Description',type:'textarea'},{key:'done',label:'Status',type:'select',options:['0','1']}],
   knowledge:[{key:'question',label:'Question',required:true},{key:'answer',label:'Approved answer',type:'textarea',required:true},{key:'enabled',label:'Enabled',type:'select',options:['1','0']}],
   team:[{key:'name',label:'Name',required:true},{key:'email',label:'Email',type:'email',required:true},{key:'role',label:'Role',type:'select',options:['Agent','Manager','Admin','Owner']}],
-  rules:[{key:'name',label:'Rule name',required:true},{key:'trigger',label:'Trigger',type:'select',options:['Lead created']},{key:'action',label:'Action',type:'select',options:['create_task']},{key:'delayHours',label:'Follow-up delay (hours)'},{key:'taskTitle',label:'Generated task title'},{key:'enabled',label:'Enabled',type:'select',options:['0','1']}],
+  rules:[{key:'name',label:'Rule name',required:true},{key:'trigger',label:'When this happens',type:'select',options:['Lead created']},{key:'action',label:'What should happen',type:'select',options:['create_task']},{key:'delayHours',label:'Wait before follow-up (hours)'},{key:'taskTitle',label:'Follow-up name'},{key:'enabled',label:'Enabled',type:'select',options:['0','1']}],
   org:[{key:'name',label:'Institute name',required:true},{key:'type',label:'Institute type',required:true},{key:'description',label:'Description',type:'textarea'},{key:'location',label:'Location'},{key:'email',label:'Contact email',type:'email'},{key:'website',label:'Website'},{key:'language',label:'Language',required:true},{key:'assistantName',label:'Assistant name',required:true}]
 };
 function editorFor(collection:Collection, row?:object):Editor {
@@ -177,7 +178,7 @@ function exportLeads(leads:Workspace['leads']) {
   const keys=['name','email','phone','program','source','stage','assigned','notes'] as const;
   const csv=formatCsv([[...keys],...leads.map(l=>keys.map(k=>l[k]))]);
   const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-  const a=document.createElement('a');a.href=url;a.download='classpilot-enquiries.csv';a.click();URL.revokeObjectURL(url);
+  const a=document.createElement('a');a.href=url;a.download='kurso-enquiries.csv';a.click();URL.revokeObjectURL(url);
 }
 
 function InboxPanel({data,onSaved,notify}:{data:Workspace;onSaved:(d:Workspace)=>void;notify:(s:string)=>void}) {
@@ -256,12 +257,12 @@ function WidgetSetup({notify,organizationId}:{notify:(s:string)=>void;organizati
 }
 
 const descriptions:Partial<Record<Section,string>> = {
-  inbox:'Manage conversations across your communication channels.',leads:'Track enquiries from first contact to admission.',
-  programs:'Manage the programs offered by your institute.',tasks:'Keep track of follow-ups and upcoming work.',
-  assistant:'Test answers against your approved institute knowledge.',knowledge:'Maintain the information your assistant can use.',
-  automations:'Organize the rules you want to automate.',analytics:'Understand activity in your workspace.',
-  team:'Manage your local staff directory.',integrations:'Review communication and provider setup.',
-  settings:'Update your institute profile and assistant preferences.',operations:'Export workspace data, manage audit retention and review administrative history.'
+  inbox:'Read and reply to messages from prospective students in one place.',leads:'Keep every prospective student enquiry moving towards the next step.',
+  programs:'Keep your courses, batches and program details in one place.',tasks:'See who needs a reply, what is due and what your team has completed.',
+  assistant:'Preview helpful replies using information your institute has approved.',knowledge:'Add and review course, fee, admission and policy information.',
+  automations:'Organize the rules you want to automate.',analytics:'See where enquiries come from and how admissions are progressing.',
+  team:'Invite colleagues and choose what they can manage.',integrations:'Connect your institute website, WhatsApp and other tools.',
+  settings:'Keep your institute details and preferences up to date.',operations:'Download your institute data and review important account activity.'
 };
 descriptions.setup='Set up your institute at your own pace. Your changes are saved as you go.';
 descriptions.whatsapp='Connect your institute’s number, check its Meta connection health and monitor message delivery.';
@@ -314,21 +315,21 @@ export function WorkspaceApp({initial,section,asOf,mode,organizationId,teamRows,
   return <div className="app-shell">
     {mobile&&<div className="mobile-scrim" onClick={()=>setMobile(false)}/>}
     <aside className={`sidebar ${mobile?'shown':''}`}>
-      <Link href="/" className="brand" onClick={()=>setMobile(false)}><span className="brand-mark"><svg viewBox="0 0 32 32" fill="none"><path d="M5 12 16 6l11 6-11 6L5 12Z" fill="white"/><path d="m5 17 11 6 11-6v4l-11 6-11-6v-4Z" fill="white" opacity=".75"/></svg></span><span>ClassPilot</span></Link>
+      <Link href="/" className="brand" onClick={()=>setMobile(false)}><span className="brand-mark"><svg viewBox="0 0 32 32" fill="none"><path d="M5 12 16 6l11 6-11 6L5 12Z" fill="white"/><path d="m5 17 11 6 11-6v4l-11 6-11-6v-4Z" fill="white" opacity=".75"/></svg></span><span>{BRAND.name}</span></Link>
       <OrganizationSwitcher currentName={data.org.name} organizations={organizationOptions} selectedId={selectedOrganizationId}/>
       <nav>{nav.map(group=><div className="nav-group" key={group.title}><div className="nav-title">{group.title}</div>{group.items.map(item=><Link onClick={()=>setMobile(false)} key={item.id} href={href(item.id)} className={`nav-item ${section===item.id?'active':''}`}><item.icon size={19} strokeWidth={1.8}/><span>{item.label}</span>{item.id==='inbox'&&<em>{data.conversations.filter(c=>c.status==='Open').length}</em>}</Link>)}</div>)}</nav>
       <div className="sidebar-bottom"><div className="person"><Avatar name={data.team[0]?.name??'Workspace Owner'} index={1}/><span><b>{data.team[0]?.name??'Workspace Owner'}</b><small>Workspace owner</small></span></div><Link href="/workspace/settings" className="icon-btn" aria-label="Open settings"><Settings2 size={17}/></Link><SignOutButton/></div>
     </aside>
     <div className="main-shell"><header className="topbar"><button className="icon-btn mobile-menu" onClick={()=>setMobile(true)} aria-label="Open navigation"><Menu size={20}/></button>
       <div className="crumb"><span>Workspace</span><ChevronRight size={15}/><b>{labelFor(section)}</b></div>
-      <div className="top-actions"><span className="sample-label"><i/> {mode==='supabase-tenant'?'Secure institute workspace':mode==='postgres'?'PostgreSQL workspace':'Local workspace'}</span><button className="search-trigger" onClick={()=>{setSearch('');setGlobalSearch(true);}}><Search size={17}/><span>Search</span></button>
+      <div className="top-actions"><span className="sample-label"><i/> {mode==='supabase-tenant'?'Private institute workspace':mode==='postgres'?'PostgreSQL workspace':'Local workspace'}</span><button className="search-trigger" onClick={()=>{setSearch('');setGlobalSearch(true);}}><Search size={17}/><span>Search</span></button>
       <button className="icon-btn notification-btn" onClick={()=>setNotifications(!notifications)} aria-label="Show notifications"><Bell size={19}/><i/></button>
       {notifications&&<div className="notification-pop"><b>Follow-up reminders</b>{(data.notifications??[]).slice(0,6).map(n=><Link href="/workspace/tasks" key={n.id}><strong>{n.title}</strong><small>{n.body}</small></Link>)}{!(data.notifications??[]).length&&<p>No reminders yet. Due follow-ups appear here.</p>}</div>}</div>
     </header>
     <main className="content">
       {section==='overview'?<Overview data={data} days={days} setDays={setDays} now={asOf}/>:<>
         <div className="page-heading"><div><div className="eyebrow"><span className="live-dot"/> INSTITUTE WORKSPACE</div><h1>{labelFor(section)}</h1><p>{descriptions[section]}</p></div>
-          {collection&&collection!=='org'&&<button className="btn primary" onClick={()=>setEditor(editorFor(collection))}><Plus size={17}/> {collection==='knowledge'?'Add FAQ':collection==='team'?'Add member':collection==='rules'?'Add draft rule':collection==='tasks'?'Add task':collection==='leads'?'Add enquiry':'Add program'}</button>}
+          {collection&&collection!=='org'&&<button className="btn primary" onClick={()=>setEditor(editorFor(collection))}><Plus size={17}/> {collection==='knowledge'?'Add answer':collection==='team'?'Add member':collection==='rules'?'Add automation':collection==='tasks'?'Add follow-up':collection==='leads'?'Add enquiry':'Add program'}</button>}
         </div>
         {section==='inbox'&&<InboxPanel data={data} onSaved={saved} notify={notify}/>}
         {section==='setup'&&<section className="card settings-card"><div className="card-head"><div><h2>Setup guide</h2><p>Open each step to configure your workspace.</p></div></div>
