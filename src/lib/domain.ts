@@ -24,7 +24,10 @@ export type WhatsAppPendingMessageStatus = { providerMessageId: string; status: 
 export type Rule = { id: string; name: string; trigger: string; enabled: number; action?:'create_task'; delayHours?:number; taskTitle?:string };
 export type Org = { name: string; type: string; description: string; location: string; email: string; website: string; timezone: string; language: string; assistantName: string };
 export type WhatsAppPlan = { mode: 'development'|'production'; businessReady: boolean; numberReady: boolean; existingApp: boolean; testMessageReported?: boolean };
+export type AuditEvent = {id:string;actor:string;role:string;action:string;entity:string;recordId:string;summary:string;created:string};
 export type Workspace = {
+  auditEvents?: AuditEvent[];
+  retentionPolicy?: {auditDays:90|180|365};
   org: Org;
   leads: Lead[];
   programs: Program[];
