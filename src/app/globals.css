@@ -315,3 +315,23 @@ h3 { font-size:15px; font-weight:650 }.record-row p { color:var(--muted); margin
  .health-grid { grid-template-columns:1fr 1fr; gap:8px; }
  .health-grid>div { padding:11px; }
 }
+
+
+/* WhatsApp operations: connection health and provider delivery receipts */
+.whatsapp-connection-row { align-items:flex-start; gap:16px; }
+.whatsapp-connection-details { display:grid; gap:7px; min-width:0; flex:1; }
+.whatsapp-health-line,.whatsapp-connection-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.whatsapp-connection-actions { justify-content:flex-end; }
+.whatsapp-status-active,.whatsapp-status-offline,.whatsapp-status-warning { display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:650; }
+.whatsapp-status-active { color:#78d9ae; }
+.whatsapp-status-offline { color:#9aa9be; }
+.whatsapp-status-warning { color:#f2bd70; }
+.whatsapp-status-active i,.whatsapp-status-offline i,.whatsapp-status-warning i { width:7px; height:7px; border-radius:50%; background:currentColor; }
+.whatsapp-connection-details>small { color:var(--muted); font-size:10px; line-height:1.5; }
+.message-delivery-status { display:block; margin-top:6px; color:#93a6c1; font-size:10px; text-align:right; }
+.message-delivery-status.read { color:#70b5ff; }
+.message-delivery-status.failed { color:#ff8b8b; }
+@media(max-width:650px) {
+ .whatsapp-connection-row { flex-direction:column; }
+ .whatsapp-connection-actions { width:100%; justify-content:flex-start; }
+}
