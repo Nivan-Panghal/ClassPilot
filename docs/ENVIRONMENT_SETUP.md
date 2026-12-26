@@ -1,37 +1,58 @@
 # Environment setup
 
-Install Node.js 22.14 or newer, then run \`npm ci\` and \`npm run dev\`. Without a database URL the app uses local SQLite.
+Use Node.js 22.14 or newer.
 
-## Connect a development PostgreSQL database
+## Local development
 
-1. In your Supabase SQL Editor, run \`database/002_workspace_documents.sql\`.
-2. Copy the Supabase Session pooler connection string from the project dashboard.
-3. Set it as \`DATABASE_URL\` in your local \`.env.local\`. Keep it private.
-4. Restart the app.
+```sh
+npm ci
+npm run dev
+```
 
-The current document store holds one workspace and has no account signup or multi-institute access. Use fictional data only.
+The deployed application uses Supabase Auth and tenant-scoped Postgres workspaces. It does not use the old single-workspace SQLite/document-store setup as its production data source.
 
-## WhatsApp development webhook
+## Supabase
 
-The development-only webhook requires these server-side variables:
+Set these values in the local `.env.local` and in the Render Web Service environment:
 
-- \`META_APP_ID\`
-- \`META_APP_SECRET\`
-- \`META_GRAPH_API_VERSION\`
-- \`WHATSAPP_WEBHOOK_VERIFY_TOKEN\`
-- \`WHATSAPP_TEST_WABA_ID\`
-- \`WHATSAPP_TEST_PHONE_NUMBER_ID\`
-- \`WHATSAPP_TEST_ACCESS_TOKEN\`
-- \`WHATSAPP_TEST_RECIPIENT_PHONE\`
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public/publishable API key used with Supabase Auth |
+| `SUPABASE_SECRET_KEY` | Server-only secret API key for privileged database RPCs and scheduled jobs |
 
-Never expose these values in client-side code. Keep the local \`.env.local\` out of Git. The webhook verify token is a random secret you choose and configure identically in the hosting environment and Meta dashboard.
+The secret key must remain server-side. Never prefix it with `NEXT_PUBLIC_`, expose it to browser code, commit it, or paste it into support messages. Supabase's modern `sb_secret_...` key replaces the legacy `service_role` JWT for server-side access. The app retains a legacy environment-variable fallback for migration compatibility, but new deployments should configure `SUPABASE_SECRET_KEY`.
 
-For Render, configure the same required variables in the Web Service's Environment settings. Also configure \`DATABASE_URL\` to a persistent PostgreSQL database and apply \`database/002_workspace_documents.sql\` before receiving events. Follow \`docs/WHATSAPP_INTEGRATION.md\` and \`docs/DEPLOYMENT.md\`.
+## Other server-side services
 
-The test access token is temporary. Regenerate it in Meta API Setup when it expires. Do not put secrets in documentation, commit messages, screenshots or support requests.
+Configure only the integrations enabled for your deployment:
 
-## Other services
+- `AI_PROVIDER=cloudflare`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` and optional `CLOUDFLARE_AI_MODEL` for AI reply drafts.
+- `WHATSAPP_CREDENTIALS_ENCRYPTION_KEY`: base64-encoded random 32-byte key used to encrypt each institute's WhatsApp access token.
+- `META_APP_ID`, `META_APP_SECRET`, `META_GRAPH_API_VERSION` and `WHATSAPP_WEBHOOK_VERIFY_TOKEN` for Meta webhook verification and WhatsApp operations.
+- `CRON_SECRET`: at least 32 random characters. The scheduled request must send `Authorization: Bearer <CRON_SECRET>`.
+- `PUBLIC_ENQUIRY_RATE_LIMIT_SECRET`: server-only secret used to protect public enquiry submissions.
+- `NEXT_PUBLIC_APP_URL`: canonical public app URL.
 
-The OpenAI API is not connected in this development webhook slice. Supabase Auth, multi-tenant RLS and customer Embedded Signup remain planned work.
+Keep every secret in the host's secret/environment settings. Do not share secret values in chat, screenshots, issue trackers or source control.
 
-Use fictional data while development and review are incomplete.
+## WhatsApp setup
+
+Each institute connects its own WhatsApp Business account and phone number from Workspace → WhatsApp setup. The app encrypts the supplied access token before storing it. The older `WHATSAPP_TEST_*` variables are retained only for the pinned development webhook compatibility path; they are not the per-institute connection configuration.
+
+Meta app review, advanced permissions and Embedded Signup are separate Meta onboarding requirements. The current manual connection flow does not remove those requirements for production onboarding.
+
+## Database migrations
+
+Read [the migration inventory](MIGRATIONS.md) before applying SQL. Apply migrations only after checking their prerequisites and whether the objects already exist. The durable follow-up worker requires migration 009. Automatic audit retention requires migration 010 after 009.
+
+## Quality checks
+
+```sh
+npm run typecheck
+npm run lint
+npm test
+npm run build
+```
+
+CI runs these checks for pull requests. A passing CI run does not replace the final live end-to-end verification against a configured institute and Meta account.

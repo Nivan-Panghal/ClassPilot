@@ -1,6 +1,6 @@
 # Database migration inventory
 
-This repository has accumulated SQL scripts from several independently developed features. Two files currently share the `006_` prefix; the prefix is historical and is not a global migration ledger. Do not sort every SQL file by filename and execute it blindly.
+This repository has accumulated SQL scripts from several independently developed features. Two files share the `006_` prefix; the prefix is historical and is not a global migration ledger. Do not sort every SQL file by filename and execute it blindly.
 
 ## Tenant and account foundation
 
@@ -18,6 +18,8 @@ This repository has accumulated SQL scripts from several independently developed
 | `006_tenant_public_enquiry_forms.sql` | Public institute lookup, enquiry submission and rate-limit storage | 003 and 004 |
 | `007_whatsapp_credential_vault.sql` | Encrypted per-institute WhatsApp connection storage and RPCs | 003 |
 | `008_whatsapp_webhook_routing.sql` | Server-only phone-number-to-institute routing RPC | 007 |
+| `009_durable_follow_up_jobs.sql` | Durable scheduled follow-up queue, atomic claiming and bounded retries | 003, 004 and 005 |
+| `010_automated_audit_retention.sql` | Tenant-wide scheduled audit-event retention cleanup | 003 and 004; run after 009 |
 
 The public enquiry and team invitation scripts both have the `006_` prefix but create different objects. They may be applied independently after their prerequisites. The public enquiry SQL is required only if the corresponding table and RPCs are not already installed.
 

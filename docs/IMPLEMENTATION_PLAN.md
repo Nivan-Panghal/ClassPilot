@@ -1,49 +1,51 @@
-# Implementation plan
+# Implementation roadmap
 
-## Phase 0 — Foundation
+This roadmap reflects the current repository, not the original single-workspace prototype.
 
-Completed the initial Next.js foundation, design system, local persistence and product documentation.
+## Foundation and multi-institute access — completed
 
-## Phase 1 — Institute setup
+- Supabase Auth-backed accounts and tenant-scoped workspace reads/writes.
+- Organization memberships, role-aware access and organization switching.
+- Staff invitations and workspace administration.
+- Public enquiry links and institute-specific website embed forms.
 
-First-run institute creation, profile editing and a resumable checklist are available. An optional PostgreSQL development store is implemented using SQL file 002. Live Supabase verification, account signup, invitations and multi-institute membership remain outstanding.
+## Admissions CRM and AI knowledge — completed foundation
 
-New institute setup defaults to India Standard Time without asking for a time zone. Calendar display and due-date counts use India dates.
+- Leads, profiles, pipeline stages, activity timeline, programs and follow-up tasks.
+- Per-institute Knowledge Hub with document uploads, website imports, review and approval.
+- Cloudflare Workers AI reply drafts grounded in institute information; drafts remain staff-reviewed.
 
-## Phase 2 — CRM
+## Follow-up engine and analytics — implemented
 
-Local programs, leads, pipeline views, CSV import/export and tasks are available. Configurable stages, detailed activity history and comprehensive duplicate review remain outstanding.
+- Durable tenant-scoped follow-up jobs, scheduled processing, bounded retries and notifications.
+- Conversion, source and team analytics dashboards.
 
-## Phase 3 — Website communication
+## WhatsApp operations — implemented foundation
 
-The local enquiry form creates a lead and conversation. A test widget opens the form. Live multi-institute widget configuration and messaging remain outstanding.
+- Per-institute WhatsApp credentials, encrypted storage, webhook routing and multi-number support.
+- Outbound messaging, delivery states and connection health checks.
+- Manual Meta credential onboarding remains the current path; Embedded Signup and Meta production app review are outstanding.
 
-## Phase 4 — WhatsApp development webhook
+## Operational controls — implemented
 
-Implemented in the development branch:
-- Signed GET webhook verification.
-- POST HMAC-SHA256 signature verification over the raw body.
-- Strict WABA and phone number ID filtering against configured development values.
-- Incoming message and status parsing.
-- Duplicate-event protection.
-- Persistence into the existing workspace document store.
-- WhatsApp lead/conversation creation for incoming test messages.
-- Health endpoint for deployment monitoring.
+- Workspace JSON export excluding separately stored WhatsApp credentials.
+- Audit history and 90/180/365-day retention settings.
+- Automatic audit cleanup through the existing follow-up cron worker.
 
-Still outstanding: live Meta callback verification, test WABA subscription, real incoming test event confirmation, outbound Graph API sending from ClassPilot, delivery UI, durable queue workers and multi-tenant customer integrations.
+## Stage 7 — Product completion and regression hardening — in progress
 
-## Phase 5 — AI and knowledge
+- Expand automated coverage for authentication boundaries, cron authorization, Supabase admin-key handling, tenant isolation and critical admissions workflows.
+- Remove stale prototype-era documentation and verify environment/migration instructions.
+- Close any remaining gaps found by regression tests before the final product-wide test.
 
-FAQ editing and a deterministic development matcher are available. Provider generation, document ingestion, embeddings and controlled automation remain outstanding. Next planned step is a real server-side AI provider with human-reviewed replies, followed by organization-scoped retrieval after tenant identity is implemented.
+## Stage 8 — Brand and responsive redesign
 
-## Phase 6 — Automation and analytics
+- Finalize ClassPilot naming/brand assets and premium visual system.
+- Redesign landing, onboarding and workspace screens with responsive/accessibility polish.
 
-Overview metrics use persisted local data. Rules are drafts. Durable execution, reporting and operational monitoring remain outstanding.
+## Stage 9 — Production readiness
 
-## Phase 7 — Product completion
-
-Complete account settings, organization management, data export and deletion, and platform operations.
-
-## Phase 8 — Release readiness
-
-Complete end-to-end verification, deployment preparation, external provider testing and independent review before onboarding real institutes.
+- Security and tenant-isolation review, backups and restore drill.
+- Monitoring, alerting, performance and reliability checks.
+- Billing/plan enforcement and legal/privacy review.
+- Meta app review, production WhatsApp onboarding and final live end-to-end verification.
