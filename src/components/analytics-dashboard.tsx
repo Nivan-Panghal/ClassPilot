@@ -26,7 +26,10 @@ function exportRows(filename:string, rows:string[][]) {
 
 export function AnalyticsDashboard({data,days,setDays}:Props) {
   const [now, setNow] = useState<number | null>(null);
-  useEffect(() => { setNow(Date.now()); }, []);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setNow(Date.now()), 0);
+    return () => window.clearTimeout(timer);
+  }, []);
   const currentTime = now ?? 0;
   const since = currentTime - days*86400000;
   const leads = useMemo(()=>data.leads.filter(lead=>dateValue(lead.created)>=since&&dateValue(lead.created)<=currentTime),[data.leads,since,currentTime]);
