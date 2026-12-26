@@ -20,7 +20,7 @@ export default function Welcome() {
   <section className="marketing-hero">
    <div className="marketing-kicker"><span className="marketing-kicker-dot"/> MADE FOR EDUCATION TEAMS</div>
    <h1>Turn every enquiry into a <em>clear next step.</em></h1>
-   <p>{BRAND.description} Bring conversations, follow-ups and admissions progress together—without the clutter of a complicated CRM.</p>
+   <p>{BRAND.description} Bring conversations, follow-ups and admissions progress together—without adding another complicated system to your team’s day.</p>
    <div className="marketing-actions"><Link className="btn primary" href="/login">Get started <ArrowRight size={17}/></Link><Link className="btn secondary" href="#features">Explore features</Link></div>
    <div className="marketing-proof"><span><CheckCircle2 size={15}/> Your institute, your workspace</span><span><CheckCircle2 size={15}/> Your WhatsApp number</span><span><CheckCircle2 size={15}/> Your team stays in control</span></div>
   </section>
