@@ -1,35 +1,41 @@
 # ClassPilot
 
-ClassPilot brings institute enquiries, programs, conversations and follow-ups into one workspace. The current implementation is a **local development workspace** with persistent SQLite sample data. It is not ready for real student data or public deployment.
+ClassPilot is a multi-institute admissions workspace for education and training providers. It brings website enquiries, leads, conversations, follow-ups, institute knowledge, staff access and WhatsApp operations into one tenant-aware product.
 
 ## Run locally
 
 Use Node.js 22.14 or newer and npm.
 
-~~~sh
+```sh
 npm ci
 npm run dev
-~~~
+```
 
-Open http://localhost:3000 for institute setup, http://localhost:3000/welcome for the product page, or http://localhost:3000/enquire for the enquiry form after setup.
-
-New workspaces start empty. By default changes persist in `.data/classpilot.sqlite`. Existing local databases are preserved. To use Supabase PostgreSQL for development, follow [environment setup](docs/ENVIRONMENT_SETUP.md).
+Open `http://localhost:3000`. Authentication and tenant data require the Supabase configuration described in [environment setup](docs/ENVIRONMENT_SETUP.md).
 
 ## Checks
 
-~~~sh
+```sh
 npm run typecheck
 npm run lint
 npm test
 npm run build
-~~~
+```
 
-## Current scope
+## Current capabilities
 
-The workspace includes an overview, searchable leads, list and pipeline views, CSV import/export, program editing, task editing, a local conversation view, FAQ management, a deterministic development answer matcher, a staff directory, a setup guide and institute settings. The enquiry form creates a lead and conversation in the local database. The widget script can open this form on a test site reachable from the same app origin.
+- Institute accounts, tenant-scoped workspaces and membership-based organization switching.
+- Staff invitations and role-aware team administration.
+- Admissions leads, profiles, activity history, pipeline, programs and follow-up tasks.
+- Per-institute WhatsApp connection storage and webhook routing.
+- AI reply drafts and a reviewed Knowledge Hub with website and text/Markdown/CSV ingestion.
+- Institute-specific public enquiry forms and website embed widgets.
+- Workspace overview and analytics foundations.
 
-Replies are saved locally. WhatsApp messages are not sent. Staff directory entries do not create accounts or invitations. Automation rules are drafts and do not execute. The AI playground uses a keyword matcher and does not call an AI model. The local store contains one workspace and has no account system.
+## Database
 
-## Founder setup
+Read [the migration inventory](docs/MIGRATIONS.md) before applying SQL. Do not execute scripts solely by sorting their filenames; two historical feature migrations share the `006_` prefix.
 
-See [environment setup](docs/ENVIRONMENT_SETUP.md) and [implementation status](docs/IMPLEMENTATION_PLAN.md). SQL 001 is a relational design draft. SQL 002 creates the single-workspace development store used by the application. Account signup and multi-institute operation remain unimplemented. Use fictional data only.
+## Project status
+
+The product is still under active development. A green CI run verifies automated code checks, not live Meta delivery, production email, backups, billing, monitoring or end-to-end behavior against a real institute account. Complete the remaining feature work, full redesign and production-readiness review before onboarding real institutes or storing live student data.

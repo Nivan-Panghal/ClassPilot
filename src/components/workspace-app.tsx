@@ -240,16 +240,16 @@ function AssistantPanel({data}:{data:Workspace}) {
     <form className="reply" onSubmit={e=>{e.preventDefault();setHistory([...history,{q:question,a:answerFromKnowledge(question,data.knowledge)}]);setQuestion('');}}><input value={question} onChange={e=>setQuestion(e.target.value)} placeholder="Ask a question…" required/><button className="btn primary">Test answer</button></form>
   </section>;
 }
-function WidgetSetup({notify}:{notify:(s:string)=>void}) {
+function WidgetSetup({notify,organizationId}:{notify:(s:string)=>void;organizationId:string}) {
   const [snippet,setSnippet]=useState('');
   function reveal() {
-    const code=`<script src="${window.location.origin}/widget.js" defer></script>`;
+    const code=`<script src="${window.location.origin}/widget.js" data-organization-id="${organizationId}" defer></script>`;
     setSnippet(code);
   }
-  return <section className="card settings-card widget-setup"><div className="card-head"><div><h2>Website widget</h2><p>Preview the local enquiry widget on a test website.</p></div>
-    <button className="btn secondary" onClick={reveal}>Show embed code</button></div>
-    {snippet&&<><pre>{snippet}</pre><button className="btn secondary" onClick={async()=>{try{await navigator.clipboard.writeText(snippet);notify('Embed code copied.');}catch{notify('Copy the code shown above.');}}}>Copy code</button></>}
-    <p className="info-note">This widget captures enquiries in the local workspace. External deployment and live messaging require additional setup.</p>
+  return <section className="card settings-card widget-setup"><div className="card-head"><div><h2>Website enquiry widget</h2><p>Embed an enquiry button on your institute website. Submissions are routed to this institute.</p></div>
+    <button className="btn secondary" onClick={reveal}>Generate embed code</button></div>
+    {snippet&&<><pre>{snippet}</pre><button className="btn secondary" onClick={async()=>{try{await navigator.clipboard.writeText(snippet);notify('Institute widget code copied.');}catch{notify('Copy the code shown above.');}}}>Copy embed code</button></>}
+    <p className="info-note">Add the snippet once, just before the closing body tag on your website. The widget opens this institute’s public enquiry form; no visitor account is required.</p>
   </section>;
 }
 
@@ -337,7 +337,7 @@ export function WorkspaceApp({initial,section,asOf,mode,organizationId,teamRows,
         {section==='settings'&&<section className="card settings-card"><div className="card-head"><div><h2>Institute profile</h2><p>Details used throughout your workspace</p></div><button className="btn secondary" onClick={()=>setEditor(editorFor('org',data.org))}>Edit profile</button></div><dl className="profile-grid">{Object.entries(data.org).map(([k,v])=><div key={k}><dt>{k.replace(/([A-Z])/g,' $1')}</dt><dd>{k==='timezone'?'India Standard Time (IST)':v||'Not set'}</dd></div>)}</dl></section>}
         {section==='integrations'&&<div className="integration-grid">{[{name:'Website enquiry form',detail:'Share this institute-specific public form. Submissions route only to this workspace.',link:publicFormPath,action:'Preview form'},{name:'WhatsApp Business',detail:'Prepare a separate business connection for your institute.',link:'/workspace/whatsapp',action:'Open setup'},{name:'Cloudflare Workers AI',detail:'Server-side AI reply drafts using the configured Cloudflare model.'}].map(i=><section className="card integration" key={i.name}><span className="metric-icon blue"><Plug size={20}/></span><h2>{i.name}</h2><p>{i.detail}</p>{i.link&&<Link className="btn secondary" href={i.link}>{i.action} <ArrowUpRight size={15}/></Link>}{i.name==='Website enquiry form'&&<button className="btn secondary" onClick={()=>{void navigator.clipboard.writeText(`${window.location.origin}${publicFormPath}`).then(()=>notify('Public form link copied.')).catch(()=>notify('Could not copy the public form link.'));}}>Copy public link</button>}{!i.link&&<span className="badge neutral"><i/> Not connected</span>}</section>)}</div>}
         {section==='whatsapp'&&<WhatsAppSetup data={data} onSaved={setData} notify={notify}/>}
-        {section==='integrations'&&<><WhatsAppConnections/><WidgetSetup notify={notify}/></>}
+        {section==='integrations'&&<><WhatsAppConnections/><WidgetSetup notify={notify} organizationId={organizationId}/></>}
         {section==='analytics'&&<Overview data={data} days={days} setDays={setDays} now={asOf}/>}
         {section==='leads'&&<section className="card"><div className="list-toolbar"><label className="search-field"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search enquiries"/></label>
           <select value={stageFilter} onChange={e=>setStageFilter(e.target.value)}><option>All stages</option>{stages.map(s=><option key={s}>{s}</option>)}</select>
