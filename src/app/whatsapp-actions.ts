@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import { getTenantContext } from '@/lib/supabase-auth';
 import { buildSupabaseHeaders } from '@/lib/supabase-headers';
-import { encryptWhatsAppToken, type EncryptedWhatsAppToken } from '@/lib/whatsapp/credentials';
+import { decryptWhatsAppToken, encryptWhatsAppToken, type EncryptedWhatsAppToken } from '@/lib/whatsapp/credentials';
 
 type ConnectionRow = {
   id:string; organization_id:string; waba_id:string; phone_number_id:string;
@@ -65,6 +65,49 @@ export async function listWhatsAppConnections() {
     }))};
   } catch(error) {
     return {ok:false as const,error:error instanceof Error?error.message:'Could not load WhatsApp connections.'};
+  }
+}
+
+
+export async function refreshWhatsAppConnectionHealth(phoneNumberId:string) {
+  const parsed=z.string().regex(/^\\d{5,32}$/).safeParse(phoneNumberId);
+  if(!parsed.success) return {ok:false as const,error:'Invalid WhatsApp phone-number ID.'};
+  try {
+    const tenant=await authorizedTenant();
+    const rows=await serviceRpc<ConnectionRow[]>('classpilot_whatsapp_connections_for_organization',{target_organization:tenant.organizationId});
+    const connection=(rows||[]).find(row=>row.phone_number_id===parsed.data);
+    if(!connection) return {ok:false as const,error:'This number is not connected to the active institute.'};
+    const checkedAt=new Date().toISOString();
+    if(connection.status!=='active') return {ok:true as const,health:{status:'disconnected' as const,checkedAt,detail:'This number is disconnected in ClassPilot.'}};
+    if(connection.token_expires_at&&new Date(connection.token_expires_at).getTime()<=Date.now()) {
+      return {ok:true as const,health:{status:'needs_attention' as const,checkedAt,detail:'The saved access token has expired. Reconnect this number.'}};
+    }
+    const token=decryptWhatsAppToken({
+      ciphertext:connection.encrypted_access_token,nonce:connection.token_nonce,
+      authTag:connection.token_auth_tag,keyVersion:connection.encryption_key_version,
+    });
+    const {version}=graphConfig();
+    const url=new URL(`https://graph.facebook.com/${version}/${connection.phone_number_id}`);
+    url.searchParams.set('fields','id,display_phone_number,verified_name,quality_rating,code_verification_status,platform_type');
+    const response=await fetch(url.toString(),{
+      headers:{Authorization:`Bearer ${token}`},cache:'no-store',signal:AbortSignal.timeout(12000),
+    });
+    const payload=await response.json().catch(()=>null) as {
+      id?:string;display_phone_number?:string;verified_name?:string;quality_rating?:string;
+      error?:{code?:number};
+    }|null;
+    if(!response.ok||!payload?.id) {
+      return {ok:true as const,health:{status:'needs_attention' as const,checkedAt,detail:'Meta could not verify this connection. The token may be revoked or missing permissions.'}};
+    }
+    return {ok:true as const,health:{
+      status:'connected' as const,checkedAt,
+      detail:'Meta successfully verified this WhatsApp number.',
+      qualityRating:payload.quality_rating||'unknown',
+      displayPhoneNumber:payload.display_phone_number||connection.display_phone_number,
+      verifiedName:payload.verified_name||connection.verified_name,
+    }};
+  } catch(error) {
+    return {ok:false as const,error:error instanceof Error?error.message:'Could not check WhatsApp connection health.'};
   }
 }
 
