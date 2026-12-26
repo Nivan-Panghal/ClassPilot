@@ -178,7 +178,7 @@ function exportLeads(leads:Workspace['leads']) {
   const keys=['name','email','phone','program','source','stage','assigned','notes'] as const;
   const csv=formatCsv([[...keys],...leads.map(l=>keys.map(k=>l[k]))]);
   const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-  const a=document.createElement('a');a.href=url;a.download='kurso-enquiries.csv';a.click();URL.revokeObjectURL(url);
+  const a=document.createElement('a');a.href=url;a.download=`${BRAND.shortName.toLowerCase()}-enquiries.csv`;a.click();URL.revokeObjectURL(url);
 }
 
 function InboxPanel({data,onSaved,notify}:{data:Workspace;onSaved:(d:Workspace)=>void;notify:(s:string)=>void}) {
