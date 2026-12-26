@@ -20,7 +20,7 @@ export async function inviteTeamMember(formData:FormData) {
   const serviceKey=process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY||'';
   if(!url||!serviceKey) return {ok:false as const,error:'Staff invitations need the server-side Supabase secret key configured.'};
   try {
-    const invitationId=await rpc<string>('classpilot_create_invitation',tenant,{target_organization:tenant.organizationId,invite_email:parsed.data.email,invite_role:parsed.data.role});
+    const invitationId=String(await rpc('classpilot_create_invitation',tenant,{target_organization:tenant.organizationId,invite_email:parsed.data.email,invite_role:parsed.data.role}));
     const appUrl=process.env.NEXT_PUBLIC_APP_URL||'';
     const inviteBody={email:parsed.data.email,...(appUrl?{redirect_to:appUrl+'/login'}:{})};
     const response=await fetch(url+'/auth/v1/invite',{method:'POST',headers:{apikey:serviceKey,Authorization:'Bearer '+serviceKey,'Content-Type':'application/json'},body:JSON.stringify(inviteBody),cache:'no-store'});
