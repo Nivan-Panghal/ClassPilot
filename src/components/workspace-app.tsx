@@ -12,7 +12,6 @@ import { stages, setupSteps, answerFromKnowledge, type Workspace, type Section }
 import { saveRecord, removeRecord, addMessage, sendWhatsAppMessage, generateAiReply, updateConversation, createFollowUp, importLeads } from '@/app/actions';
 import { parseCsv, formatCsv } from '@/lib/csv';
 import { INDIA_TIME_ZONE, formatIndiaDate, indiaDateKey, isDueTodayOrOverdue } from '@/lib/dates';
-import { WhatsAppSetup } from './whatsapp-setup';
 import { WhatsAppConnections } from './whatsapp-connections';
 import { suggestReply } from '@/lib/reply-suggestions';
 import { SignOutButton } from './sign-out-button';
@@ -213,7 +212,7 @@ function InboxPanel({data,onSaved,notify}:{data:Workspace;onSaved:(d:Workspace)=
     </div>
     <div className="chat-panel">{chat?<><div className="chat-head"><div className="person"><Avatar name={chat.name}/><span><b>{chat.name}</b><small>{chat.channel}</small></span></div>
       <select value={chat.status} onChange={e=>start(async()=>{const r=await updateConversation(chat.id,e.target.value);if(r.ok){onSaved(r.data);notify('Conversation updated.');}else notify(r.error);})}><option>Open</option><option>Pending</option><option>Resolved</option></select></div>
-      <div className="messages">{data.messages.filter(m=>m.conversation===chat.id).map(m=><div key={m.id} className={`message ${m.sender==='Agent'?'outgoing':''}`}><small>{m.sender}</small>{m.body}</div>)}</div>
+      <div className="messages">{data.messages.filter(m=>m.conversation===chat.id).map(m=><div key={m.id} className={`message ${m.sender==='Agent'?'outgoing':''}`}><small>{m.sender}</small>{m.body}{m.sender==='Agent'&&m.providerId&&<small className={`message-delivery-status ${m.status==='failed'?'failed':m.status==='read'?'read':''}`}>{m.status==='accepted'?'Accepted by WhatsApp':m.status==='sent'?'Sent':m.status==='delivered'?'Delivered':m.status==='read'?'Read':m.status==='failed'?'Failed to deliver':m.status||'Sent'}</small>}</div>)}</div>
       <div className="reply-assist">
         <button className="btn secondary" type="button" onClick={()=>{if(!showFollowUp)setFollowUpDate(indiaDateKey(Date.now()+86400000));setShowFollowUp(value=>!value);}}><CalendarDays size={15}/> {showFollowUp?'Close follow-up':'Schedule follow-up'}</button>
         <button className="btn secondary" type="button" disabled={pending} onClick={()=>start(async()=>{const result=await generateAiReply(selected);if(result.ok){setBody(result.draft);notify(result.qualificationUpdated?'AI draft ready. Lead qualification details were saved for staff review.':'AI draft ready. Review it before sending.');}else notify(result.error);})}><Sparkles size={15}/> Draft with AI</button>
@@ -229,7 +228,7 @@ function InboxPanel({data,onSaved,notify}:{data:Workspace;onSaved:(d:Workspace)=
       </div>
       {showFollowUp&&<form className="reply" onSubmit={e=>{e.preventDefault();start(async()=>{const result=await createFollowUp(selected,followUpDate,followUpNote);if(result.ok){onSaved(result.data);setShowFollowUp(false);setFollowUpNote('');notify('Follow-up scheduled and added to Tasks.');}else notify(result.error);});}}><input aria-label="Follow-up due date" type="date" value={followUpDate} onChange={e=>setFollowUpDate(e.target.value)} required/><input aria-label="Follow-up note" placeholder="What should the team follow up about? (optional)" value={followUpNote} onChange={e=>setFollowUpNote(e.target.value)}/><button className="btn primary" disabled={pending||!followUpDate}>Create task</button></form>}
       <form className="reply" onSubmit={reply}><input placeholder={chat.channel==='WhatsApp'?'Write a WhatsApp message…':'Write a local reply…'} value={body} onChange={e=>setBody(e.target.value)} required/><button className="btn primary" disabled={pending}>{chat.channel==='WhatsApp'?'Send WhatsApp':'Save reply'}</button></form>
-      {chat.channel==='WhatsApp'&&<p className="info-note">Live test sending uses the connected Meta test number. Free-form replies are available within 24 hours of the latest incoming message; outside that window, an approved template is required.</p>}
+      {chat.channel==='WhatsApp'&&<p className="info-note">Replies are sent from this institute’s connected WhatsApp Business number. Delivery updates appear below each message when Meta reports them. Free-form replies are available within 24 hours of the latest incoming message; outside that window, an approved template is required.</p>}
     </>:<p className="empty">Select a conversation.</p>}</div>
   </div>;
 }
@@ -264,7 +263,7 @@ const descriptions:Partial<Record<Section,string>> = {
   settings:'Update your institute profile and assistant preferences.'
 };
 descriptions.setup='Set up your institute at your own pace. Your changes are saved as you go.';
-descriptions.whatsapp='Prepare your institute’s WhatsApp Business connection.';
+descriptions.whatsapp='Connect your institute’s number, check its Meta connection health and monitor message delivery.';
 const collectionFor:Partial<Record<Section,Collection>>={leads:'leads',programs:'programs',tasks:'tasks',knowledge:'knowledge',team:'team',automations:'rules',settings:'org'};
 function rowTitle(row:object) {
   const r=row as Record<string,unknown>;
@@ -337,8 +336,8 @@ export function WorkspaceApp({initial,section,asOf,mode,organizationId,teamRows,
         </section>}
         {section==='assistant'&&<AssistantPanel data={data}/>}{section==='knowledge'&&<KnowledgeHub data={data} onSaved={saved} notify={notify}/ >}{section==='team'&&<TeamHub rows={teamRows} canManage={memberRole==='owner'||memberRole==='admin'} role={memberRole}/ >}
         {section==='settings'&&<section className="card settings-card"><div className="card-head"><div><h2>Institute profile</h2><p>Details used throughout your workspace</p></div><button className="btn secondary" onClick={()=>setEditor(editorFor('org',data.org))}>Edit profile</button></div><dl className="profile-grid">{Object.entries(data.org).map(([k,v])=><div key={k}><dt>{k.replace(/([A-Z])/g,' $1')}</dt><dd>{k==='timezone'?'India Standard Time (IST)':v||'Not set'}</dd></div>)}</dl></section>}
-        {section==='integrations'&&<div className="integration-grid">{[{name:'Website enquiry form',detail:'Share this institute-specific public form. Submissions route only to this workspace.',link:publicFormPath,action:'Preview form'},{name:'WhatsApp Business',detail:'Prepare a separate business connection for your institute.',link:'/workspace/whatsapp',action:'Open setup'},{name:'Cloudflare Workers AI',detail:'Server-side AI reply drafts using the configured Cloudflare model.'}].map(i=><section className="card integration" key={i.name}><span className="metric-icon blue"><Plug size={20}/></span><h2>{i.name}</h2><p>{i.detail}</p>{i.link&&<Link className="btn secondary" href={i.link}>{i.action} <ArrowUpRight size={15}/></Link>}{i.name==='Website enquiry form'&&<button className="btn secondary" onClick={()=>{void navigator.clipboard.writeText(`${window.location.origin}${publicFormPath}`).then(()=>notify('Public form link copied.')).catch(()=>notify('Could not copy the public form link.'));}}>Copy public link</button>}{!i.link&&<span className="badge neutral"><i/> Not connected</span>}</section>)}</div>}
-        {section==='whatsapp'&&<WhatsAppSetup data={data} onSaved={setData} notify={notify}/>}
+        {section==='integrations'&&<div className="integration-grid">{[{name:'Website enquiry form',detail:'Share this institute-specific public form. Submissions route only to this workspace.',link:publicFormPath,action:'Preview form'},{name:'WhatsApp Business',detail:'Connect and monitor the WhatsApp Business number owned by your institute.',link:'/workspace/whatsapp',action:'Open setup'},{name:'Cloudflare Workers AI',detail:'Server-side AI reply drafts using the configured Cloudflare model.'}].map(i=><section className="card integration" key={i.name}><span className="metric-icon blue"><Plug size={20}/></span><h2>{i.name}</h2><p>{i.detail}</p>{i.link&&<Link className="btn secondary" href={i.link}>{i.action} <ArrowUpRight size={15}/></Link>}{i.name==='Website enquiry form'&&<button className="btn secondary" onClick={()=>{void navigator.clipboard.writeText(`${window.location.origin}${publicFormPath}`).then(()=>notify('Public form link copied.')).catch(()=>notify('Could not copy the public form link.'));}}>Copy public link</button>}{!i.link&&<span className="badge neutral"><i/> Not connected</span>}</section>)}</div>}
+        {section==='whatsapp'&&<WhatsAppConnections/>}
         {section==='integrations'&&<><WhatsAppConnections/><WidgetSetup notify={notify} organizationId={organizationId}/></>}
         {section==='analytics'&&<AnalyticsDashboard data={data} days={days} setDays={setDays}/>}
         {section==='leads'&&<section className="card"><div className="list-toolbar"><label className="search-field"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search enquiries"/></label>
