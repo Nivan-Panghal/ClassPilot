@@ -273,3 +273,45 @@ h3 { font-size:15px; font-weight:650 }.record-row p { color:var(--muted); margin
 .workspace-switch-form{display:flex;align-items:center;gap:9px}.workspace-switch-form label{display:grid;min-width:0;flex:1;gap:3px}.workspace-switch-form label small{color:var(--muted);font-size:10px}.workspace-switch-form select{width:100%;min-width:0;border:0;background:transparent;color:var(--text);font-size:12px;font-weight:650;padding:2px 0;outline:0}.workspace-switch-form option{background:#151c29;color:#e5edf8}
 .team-hub{display:grid;gap:15px}.team-intro,.team-invite,.team-list{padding:19px}.team-intro{display:flex;justify-content:space-between;align-items:center;gap:12px}.team-intro p,.team-list .card-head p{color:var(--muted);font-size:12px;margin-top:4px}.team-invite form{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(200px,1fr) auto;gap:12px;align-items:end;margin-top:14px}.team-invite label{display:grid;gap:6px;color:#b8c6db;font-size:12px}.team-invite input,.team-invite select,.team-member select{width:100%;min-width:0;background:#0e1521;color:var(--text);border:1px solid #303c50;border-radius:8px;padding:9px}.team-help{font-size:11px;color:var(--muted);margin-top:10px}.team-member{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--border)}.team-member>div:first-child{min-width:0}.team-member b,.team-member small{display:block;overflow-wrap:anywhere}.team-member small{font-size:11px;color:var(--muted);margin-top:4px}.team-member-actions{display:flex;align-items:center;gap:8px}.team-member-actions select{min-width:110px}.team-list .card-head{margin-bottom:10px}
 @media(max-width:650px){.team-invite form{grid-template-columns:1fr}.team-member{align-items:flex-start;flex-direction:column}.team-member-actions{width:100%;flex-wrap:wrap}.team-intro{align-items:flex-start;flex-direction:column}}
+
+
+/* Admissions analytics dashboard */
+.analytics-controls { display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+.analytics-controls .btn { display:flex; align-items:center; gap:7px; }
+.analytics-metrics { margin-bottom:17px; }
+.analytics-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-bottom:16px; }
+.analytics-card { padding:20px; min-width:0; }
+.analytics-card .card-head { margin-bottom:17px; }
+.analytics-card .card-head p { color:var(--muted); font-size:12px; margin-top:5px; }
+.analytics-tag { color:#a9c8ff; background:#172b49; border:1px solid #2b4569; border-radius:20px; padding:5px 9px; font-size:10px; white-space:nowrap; }
+.analytics-head-icon { color:#83afff; }
+.funnel-list,.analytics-bars { display:grid; gap:13px; }
+.funnel-row { display:grid; grid-template-columns:minmax(130px,1fr) minmax(100px,1.7fr) 38px; align-items:center; gap:11px; }
+.funnel-label { display:flex; justify-content:space-between; gap:8px; color:#c7d4e6; font-size:12px; }
+.funnel-label b,.analytics-bar-row b { color:#e3ecf9; font-variant-numeric:tabular-nums; }
+.analytics-track { height:8px; border-radius:20px; overflow:hidden; background:#202b3b; }
+.analytics-track i { display:block; height:100%; border-radius:20px; background:linear-gradient(90deg,#3478e8,#65a4ff); min-width:0; }
+.funnel-row>small,.analytics-bar-row>small { color:var(--muted); text-align:right; font-size:10px; }
+.analytics-footnote,.analytics-disclaimer { color:#7f8da3; font-size:11px; line-height:1.5; }
+.analytics-footnote { margin-top:16px; }
+.analytics-bar-row { display:grid; gap:7px; }
+.analytics-bar-row>div:first-child { display:flex; justify-content:space-between; gap:10px; color:#c8d5e7; font-size:12px; }
+.analytics-bar-row>small { text-align:left; }
+.analytics-insights { margin-bottom:16px; }
+.health-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:13px; }
+.health-grid>div { display:grid; gap:7px; padding:14px; border:1px solid var(--border); border-radius:10px; background:#0e1521; min-width:0; }
+.health-grid span { color:#9aa9be; font-size:11px; }
+.health-grid strong { font-size:23px; letter-spacing:-.6px; }
+.health-grid small { color:#7f8da3; font-size:10px; line-height:1.4; }
+.analytics-disclaimer { margin:12px 2px 0; }
+@media(max-width:850px) { .health-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:600px) {
+ .analytics-grid { grid-template-columns:1fr; }
+ .analytics-card { padding:15px; }
+ .analytics-controls { width:100%; }
+ .analytics-controls .range,.analytics-controls .btn { flex:1; justify-content:center; }
+ .funnel-row { grid-template-columns:minmax(105px,1fr) minmax(65px,1.2fr) 30px; gap:7px; }
+ .funnel-label { font-size:10px; }
+ .health-grid { grid-template-columns:1fr 1fr; gap:8px; }
+ .health-grid>div { padding:11px; }
+}
