@@ -21,7 +21,7 @@ export function KnowledgeHub({data,onSaved,notify}:{data:Workspace;onSaved:(d:Wo
   return <div className="knowledge-hub">
     <section className="card knowledge-import">
       <div className="card-head"><div><h2>Import institute knowledge</h2><p>AI extracts information, but nothing is enabled until you approve it.</p></div><UploadCloud size={22}/></div>
-      <label>Website URL</label><div className="knowledge-url"><input type="url" value={url} onChange={e=>setUrl(e.target.value)} placeholder="https://example.edu.in"/><button className="btn primary" disabled={pending||!url.trim()} onClick={importSite}><Globe size={15}/>{pending?'Importing…':'Import website'}</button></div>
+      <label>Website URL</label><div className="knowledge-url"><input type="url" value={url} onChange={e=>setUrl(e.target.value)} placeholder="https://example.edu.in"/><button className="btn primary" disabled={pending||!url.trim()} onClick={()=>importSite()}><Globe size={15}/>{pending?'Importing…':'Import website'}</button></div>
       <small>Crawls up to 8 public pages on the same website, with size and security limits.</small>
       <div className="knowledge-upload-row"><label className="btn secondary knowledge-upload"><FileText size={16}/> {uploading?'Reading…':'Upload PDF / DOCX / TXT / MD / CSV'}<input type="file" accept=".pdf,.docx,.txt,.md,.csv,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown,text/csv" onChange={upload} disabled={uploading||pending}/></label><small>Files up to 5 MB; extracted text is capped at 100 KB. Scanned PDFs need OCR and are not supported yet.</small></div>
       {error&&<p className="error" role="alert">{error}</p>}
