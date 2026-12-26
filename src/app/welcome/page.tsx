@@ -36,7 +36,7 @@ export default function Welcome() {
      </div>
     </div>
    </div>
-   <p className="marketing-visual-note">A calmer workspace for the people who guide students from first question to admission.</p>
+   <p className="marketing-visual-note">Illustrative workspace preview — a calmer way to guide students from first question to admission.</p>
   </section>
   <section id="features" className="marketing-section">
    <div className="marketing-section-heading"><div className="eyebrow">ONE CONNECTED WORKSPACE</div><h2>Everything your admissions team needs to stay on top of.</h2><p>Simple tools that work together, so your team can focus on helping students find the right next step.</p></div>
