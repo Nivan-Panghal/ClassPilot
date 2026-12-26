@@ -43,7 +43,7 @@ export async function saveRecord(collection: Collection, id: string, fields: Rec
     const taskId = collection === 'tasks' && !id ? randomUUID() : id;
     const automationTaskIds:string[]=[];
     await updateWorkspace(data => {
-      if (collection === 'org') { data.org = {...result.data,timezone:INDIA_TIME_ZONE} as Workspace['org']; return; }
+      if (collection === 'org') { data.org = {...result.data,timezone:INDIA_TIME_ZONE} as Workspace['org']; audit('settings.update','institute-profile',auditTenant?.organizationId??'', 'Institute profile updated.'); return; }
       const rows = data[collection] as unknown as Array<Record<string,unknown>>;
       const existing = rows.find(r=>r.id===id);
       if (id && !existing) throw new Error('Record no longer exists.');
@@ -52,11 +52,13 @@ export async function saveRecord(collection: Collection, id: string, fields: Rec
         if(previous) {
           const oldStage=previous.stage;
           Object.assign(previous,result.data);
+          audit('record.update','lead',previous.id,'Enquiry details updated.');
           if(oldStage!==previous.stage) recordActivity(data,previous.id,'stage','Lead stage changed',oldStage+' → '+previous.stage);
           else recordActivity(data,previous.id,'updated','Lead profile updated','Contact or admissions details were edited.');
         } else {
           const lead={...result.data,id:randomUUID(),created:new Date().toISOString()} as Workspace['leads'][number];
           data.leads.unshift(lead);
+          audit('record.create','lead',lead.id,'New enquiry created.');
           recordActivity(data,lead.id,'created','Enquiry created','Added manually by the team.');
           for(const rule of data.rules.filter(item=>item.enabled&&item.trigger==='Lead created'&&item.action==='create_task')) {
             const taskId=randomUUID();
@@ -74,17 +76,19 @@ export async function saveRecord(collection: Collection, id: string, fields: Rec
         if(existing) {
           const previousDone=Number(existing.done??0);
           Object.assign(existing,result.data);
+          audit('record.update','task',String(existing.id),'Follow-up task updated.');
           const task=existing as Record<string,unknown>;
           if(task.lead && previousDone!==Number(task.done??0)) recordActivity(data,String(task.lead),'follow_up',Number(task.done??0)?'Follow-up completed':'Follow-up reopened',String(task.title??'Admissions follow-up'));
         } else {
           const task={...result.data,id:taskId} as Record<string,unknown>;
           rows.unshift(task);
+          audit('record.create','task',taskId,'Follow-up task created.');
           if(task.lead) recordActivity(data,String(task.lead),'follow_up','Follow-up task created',String(task.title??'Admissions follow-up'));
         }
         return;
       }
-      if (existing) Object.assign(existing,result.data);
-      else rows.unshift({...result.data,id:randomUUID()});
+      if (existing) { Object.assign(existing,result.data); audit('record.update',collection,String(existing.id),collection+' record updated.'); }
+      else { const newId=randomUUID(); rows.unshift({...result.data,id:newId}); audit('record.create',collection,newId,collection+' record created.'); }
     });
     const data=await readWorkspace();
     if(collection==='tasks') {
