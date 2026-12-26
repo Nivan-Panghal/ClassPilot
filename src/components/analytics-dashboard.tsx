@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { CalendarDays, Target, UsersRound, MessageSquare, CheckCircle2, TrendingUp, Download, ArrowUpRight } from 'lucide-react';
 import type { Workspace } from '@/lib/domain';
-import { INDIA_TIME_ZONE, formatIndiaDate } from '@/lib/dates';
+import { formatIndiaDate } from '@/lib/dates';
 
 type Props = { data: Workspace; days: number; setDays: (value:number)=>void };
 
@@ -65,7 +65,7 @@ export function AnalyticsDashboard({data,days,setDays}:Props) {
     <div className="metrics analytics-metrics">{metrics.map(metric=><article className="metric card" key={metric.label}><div className="metric-top"><span>{metric.label}</span><span className={`metric-icon ${metric.tone}`}><metric.icon size={19}/></span></div><strong>{metric.value}</strong><small>{metric.detail}</small></article>)}</div>
     <div className="analytics-grid">
       <section className="card analytics-card"><div className="card-head"><div><h2>Admissions funnel</h2><p>Current stage of enquiries created in this period</p></div><span className="analytics-tag">Stage snapshot</span></div>
-        <div className="funnel-list">{stageRows.map((row,index)=><div className="funnel-row" key={row.stage}><div className="funnel-label"><span>{row.stage}</span><b>{row.count}</b></div><div className="analytics-track"><i style={{width:`${percent(row.count,maxStage)}%`}}/></div><small>{percent(row.count,leads.length)}%</small></div>)}</div>
+        <div className="funnel-list">{stageRows.map(row=><div className="funnel-row" key={row.stage}><div className="funnel-label"><span>{row.stage}</span><b>{row.count}</b></div><div className="analytics-track"><i style={{width:`${percent(row.count,maxStage)}%`}}/></div><small>{percent(row.count,leads.length)}%</small></div>)}</div>
         <p className="analytics-footnote">This is a snapshot of each enquiry’s current stage, not a historical stage-transition count.</p>
       </section>
       <section className="card analytics-card"><div className="card-head"><div><h2>Enquiry sources</h2><p>Where new enquiries came from</p></div><TrendingUp size={18} className="analytics-head-icon"/></div>
