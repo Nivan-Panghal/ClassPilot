@@ -3,6 +3,7 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { Building2, ArrowRight } from 'lucide-react';
 import { createOrganization } from '@/app/auth-actions';
+import { BRAND } from '@/lib/brand';
 
 export function StartInstitute({mode}:{mode:string}) {
   const router=useRouter();
@@ -10,9 +11,9 @@ export function StartInstitute({mode}:{mode:string}) {
   const [pending,start]=useTransition();
   return <main className="enquiry-page"><section className="card enquiry-form">
     <span className="metric-icon blue"><Building2 size={20}/></span>
-    <div className="eyebrow">CLASSPILOT SETUP</div>
+    <div className="eyebrow">{BRAND.name.toUpperCase()} SETUP</div>
     <h1>Create your institute workspace</h1>
-    <p>Your institute gets its own private workspace. You can invite staff after the team-access flow is ready.</p>
+    <p>Your institute gets its own private workspace. Invite your colleagues and manage enquiries together once your workspace is ready.</p>
     <form onSubmit={e=>{
       e.preventDefault();const form=new FormData(e.currentTarget);
       const name=String(form.get('name')||'');
