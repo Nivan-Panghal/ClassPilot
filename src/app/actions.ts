@@ -191,9 +191,9 @@ export async function sendWhatsAppMessage(conversation: string, body: string) {
   const tenant = await getTenantContext();
   if (!tenant) return {ok:false as const,error:'Sign in to send WhatsApp messages.'};
   const version = (process.env.META_GRAPH_API_VERSION || 'v27.0').replace(/^v?/,'v');
-  if (!/^v\\d+\\.\\d+$/.test(version)) return {ok:false as const,error:'WhatsApp messaging is not configured correctly.'};
+  if (!/^v\d+\.\d+$/.test(version)) return {ok:false as const,error:'WhatsApp messaging is not configured correctly.'};
   try {
-    const supabaseUrl=(process.env.NEXT_PUBLIC_SUPABASE_URL||process.env.SUPABASE_URL||'').replace(/\\/$/,'');
+    const supabaseUrl=(process.env.NEXT_PUBLIC_SUPABASE_URL||process.env.SUPABASE_URL||'').replace(/\/$/,'');
     const serviceKey=process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY||'';
     if(!supabaseUrl||!serviceKey) return {ok:false as const,error:'Secure WhatsApp connection storage is not configured.'};
     const headers=buildSupabaseHeaders(serviceKey,serviceKey.startsWith('sb_secret_')?undefined:serviceKey);
@@ -231,7 +231,7 @@ export async function sendWhatsAppMessage(conversation: string, body: string) {
     const response = await fetch(`https://graph.facebook.com/${version}/${connection.phone_number_id}/messages`, {
       method:'POST',
       headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},
-      body:JSON.stringify({messaging_product:'whatsapp',recipient_type:'individual',to:lead.phone.replace(/\\D/g,''),type:'text',text:{preview_url:false,body:parsed.data}}),
+      body:JSON.stringify({messaging_product:'whatsapp',recipient_type:'individual',to:lead.phone.replace(/\D/g,''),type:'text',text:{preview_url:false,body:parsed.data}}),
       cache:'no-store',signal:AbortSignal.timeout(15000),
     });
     const result:unknown = await response.json().catch(()=>null);
