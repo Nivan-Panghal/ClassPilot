@@ -26,7 +26,7 @@ export function AuthForm({confirmationNotice=false}:{confirmationNotice?:boolean
     });
   }
   return <main className="enquiry-page"><section className="card enquiry-form">
-    <span className="brand-mark auth-brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M6 17.5 13 24l13-15" stroke="white" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/></svg></span><div className="eyebrow">{BRAND.name.toUpperCase()} ACCOUNT</div>
+    <span className="brand-mark auth-brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M8 7v18M24 7 9 18m6-5 10 12" stroke="white" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"/><path d="M21 7h4v4" stroke="#BCE8D5" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/></svg></span><div className="eyebrow">{BRAND.name.toUpperCase()} ACCOUNT</div>
     <h1>{mode==='signin'?'Welcome back':'Create your account'}</h1>
     <p>{mode==='signin'?'Sign in to access your institute workspace.':'Create an account to set up your institute workspace.'}</p>
     <form onSubmit={submit}>
