@@ -33,6 +33,7 @@ begin
       count(*) filter (where (event->>'created')::timestamptz < now()-make_interval(days=>retention_days))
     into kept_events,removed_count
     from jsonb_array_elements(old_events) as items(event);
+    if removed_count > 0 then
     cleanup_event := jsonb_build_object(
       'id',gen_random_uuid()::text,'actor','ClassPilot automated retention','role','system',
       'action','retention.cleanup','entity','audit-history','recordId',workspace_row.organization_id::text,
@@ -43,6 +44,7 @@ begin
       set payload=jsonb_set(workspace_row.payload,'{auditEvents}',kept_events || jsonb_build_array(cleanup_event),true),
       updated_at=now()
     where organization_id=workspace_row.organization_id;
+    end if;
     total_removed:=total_removed+removed_count;
     processed_count:=processed_count+1;
   end loop;
