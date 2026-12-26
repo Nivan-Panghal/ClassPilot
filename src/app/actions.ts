@@ -210,8 +210,13 @@ export async function sendWhatsAppMessage(conversation: string, body: string) {
     const chat = workspace.conversations.find(item => item.id === conversation && item.channel === 'WhatsApp');
     const lead = chat ? workspace.leads.find(item => item.id === chat.lead) : undefined;
     if (!chat || !lead?.phone) return {ok:false as const,error:'This WhatsApp conversation has no valid lead phone number.'};
-    const connection=connections.find(item=>item.status==='active');
-    if(!connection) return {ok:false as const,error:'Connect an active WhatsApp Business number for this institute before sending.'};
+    const activeConnections=connections.filter(item=>item.status==='active');
+    const connection=chat.phoneNumberId
+      ? activeConnections.find(item=>item.phone_number_id===chat.phoneNumberId)
+      : activeConnections.length===1?activeConnections[0]:undefined;
+    if(!connection) return {ok:false as const,error:activeConnections.length>1&&!chat.phoneNumberId
+      ? 'This older conversation is not linked to a specific institute number. Wait for a new inbound message on the correct number or contact support to migrate it.'
+      : 'Connect an active WhatsApp Business number for this institute before sending.'};
     if(connection.token_expires_at&&new Date(connection.token_expires_at).getTime()<=Date.now()) {
       return {ok:false as const,error:'The WhatsApp access token has expired. An institute admin must reconnect the number.'};
     }
