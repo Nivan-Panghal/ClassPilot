@@ -42,7 +42,9 @@ export async function saveRecord(collection: Collection, id: string, fields: Rec
     if (!result.success) return {ok:false as const,error:result.error.issues[0]?.message ?? 'Check the form.'};
     const taskId = collection === 'tasks' && !id ? randomUUID() : id;
     const automationTaskIds:string[]=[];
+    const auditTenant=await getTenantContext();
     await updateWorkspace(data => {
+      const audit=(action:string,entity:string,recordId:string,summary:string)=>{if(!auditTenant)return;const events=data.auditEvents??(data.auditEvents=[]);events.unshift({id:randomUUID(),actor:auditTenant.user.email??'Workspace member',role:auditTenant.role,action,entity,recordId,summary,created:new Date().toISOString()});if(events.length>5000)events.length=5000;};
       if (collection === 'org') { data.org = {...result.data,timezone:INDIA_TIME_ZONE} as Workspace['org']; audit('settings.update','institute-profile',auditTenant?.organizationId??'', 'Institute profile updated.'); return; }
       const rows = data[collection] as unknown as Array<Record<string,unknown>>;
       const existing = rows.find(r=>r.id===id);
