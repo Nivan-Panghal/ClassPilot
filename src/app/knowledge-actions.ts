@@ -5,6 +5,7 @@ import { resolve4, resolve6 } from 'node:dns/promises';
 import { isIP } from 'node:net';
 import { request as httpsRequest } from 'node:https';
 import { z } from 'zod';
+import { extractDocxText, extractPdfText } from '@/lib/knowledge-document';
 import { generateTextWithProvider } from '@/lib/ai/provider';
 import { readWorkspace, updateWorkspace } from '@/lib/store';
 
@@ -159,6 +160,23 @@ export async function importKnowledgeText(name:string,content:string) {
   if(!valid.success)return {ok:false as const,error:'Choose a text document under 100 KB.'};
   return saveSource(valid.data.name,'document',valid.data.content);
 }
+
+export async function importKnowledgeFile(name:string,file:File) {
+ if(!(file instanceof File)||file.size<1||file.size>5*1024*1024)return {ok:false as const,error:'Choose a supported document under 5 MB.'};
+ const extension=name.toLowerCase().split('.').pop()||'';
+ try {
+  if(['txt','md','csv'].includes(extension)){
+   const content=await file.text(),valid=z.string().min(80).max(MAX_SITE_TEXT).safeParse(content);
+   if(!valid.success)return {ok:false as const,error:'Not enough readable text was found, or the document exceeds 100 KB.'};
+   return saveSource(name,'document',valid.data);
+  }
+  const buffer=Buffer.from(await file.arrayBuffer());
+  const content=extension==='pdf'?await extractPdfText(buffer):extension==='docx'?extractDocxText(buffer):null;
+  if(content===null)return {ok:false as const,error:'Supported formats are PDF, DOCX, TXT, Markdown and CSV.'};
+  return saveSource(name,'document',content);
+ }catch(error){return {ok:false as const,error:error instanceof Error?error.message:'Could not read this document.'};}
+}
+
 export async function importKnowledgeWebsite(input:string) {
   const valid=z.string().trim().url().max(2048).safeParse(input);
   if(!valid.success)return {ok:false as const,error:'Enter a valid website URL.'};

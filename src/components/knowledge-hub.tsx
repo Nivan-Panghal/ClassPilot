@@ -2,7 +2,7 @@
 import { useState, useTransition, type ChangeEvent } from 'react';
 import { FileText, Globe, UploadCloud, Trash2, ShieldCheck, X } from 'lucide-react';
 import type { Workspace, Knowledge } from '@/lib/domain';
-import { importKnowledgeText, importKnowledgeWebsite, reviewKnowledgeItem, deleteKnowledgeSource } from '@/app/knowledge-actions';
+import { importKnowledgeFile, importKnowledgeWebsite, reviewKnowledgeItem, deleteKnowledgeSource } from '@/app/knowledge-actions';
 
 const categories=['Course','Fees','Eligibility','Admissions','Schedule','Policy','Facilities','Contact','Other'];
 export function KnowledgeHub({data,onSaved,notify}:{data:Workspace;onSaved:(d:Workspace)=>void;notify:(s:string)=>void}) {
@@ -15,7 +15,7 @@ export function KnowledgeHub({data,onSaved,notify}:{data:Workspace;onSaved:(d:Wo
   const items=data.knowledge??[], sources=data.knowledgeSources??[];
   const value=(item:Knowledge)=>edits[item.id]??{question:item.question,answer:item.answer,category:item.category||'Other'};
   async function importSite(){setError('');start(async()=>{const r=await importKnowledgeWebsite(url);if(r.ok){onSaved(r.data);notify(r.unchanged?'Website content is unchanged.':'Website imported. '+r.count+' entries await your review.');}else setError(r.error);});}
-  async function upload(event:ChangeEvent<HTMLInputElement>){const file=event.target.files?.[0];if(!file)return;if(!/\.(txt|md|csv)$/i.test(file.name)||file.size>100000){setError('Choose a TXT, Markdown or CSV file under 100 KB.');event.target.value='';return;}setUploading(true);try{const r=await importKnowledgeText(file.name,await file.text());if(r.ok){onSaved(r.data);notify('Document imported. '+r.count+' entries await your review.');}else setError(r.error);}catch{setError('Could not read the document.');}finally{setUploading(false);event.target.value='';}}
+  async function upload(event:ChangeEvent<HTMLInputElement>){const file=event.target.files?.[0];if(!file)return;if(!/\.(pdf|docx|txt|md|csv)$/i.test(file.name)||file.size>5*1024*1024){setError('Choose a PDF, DOCX, TXT, Markdown or CSV file under 5 MB.');event.target.value='';return;}setUploading(true);try{const r=await importKnowledgeFile(file.name,file);if(r.ok){onSaved(r.data);notify('Document imported. '+r.count+' entries await your review.');}else setError(r.error);}catch{setError('Could not read the document.');}finally{setUploading(false);event.target.value='';}}
   async function decide(item:Knowledge,choice:'approve'|'reject'|'save'){const r=await reviewKnowledgeItem(item.id,value(item),choice);if(r.ok){onSaved(r.data);setEdits(old=>{const next={...old};delete next[item.id];return next;});notify(choice==='approve'?'Approved for AI replies.':choice==='reject'?'Rejected.':'Edits saved.');}else setError(r.error);}
   const shown=items.filter(item=>filter==='All'||(item.status??(item.enabled?'approved':'pending'))===filter.toLowerCase());
   return <div className="knowledge-hub">
@@ -23,7 +23,7 @@ export function KnowledgeHub({data,onSaved,notify}:{data:Workspace;onSaved:(d:Wo
       <div className="card-head"><div><h2>Import institute knowledge</h2><p>AI extracts information, but nothing is enabled until you approve it.</p></div><UploadCloud size={22}/></div>
       <label>Website URL</label><div className="knowledge-url"><input type="url" value={url} onChange={e=>setUrl(e.target.value)} placeholder="https://example.edu.in"/><button className="btn primary" disabled={pending||!url.trim()} onClick={importSite}><Globe size={15}/>{pending?'Importing…':'Import website'}</button></div>
       <small>Crawls up to 8 public pages on the same website, with size and security limits.</small>
-      <div className="knowledge-upload-row"><label className="btn secondary knowledge-upload"><FileText size={16}/> {uploading?'Reading…':'Upload TXT / MD / CSV'}<input type="file" accept=".txt,.md,.csv,text/plain,text/markdown,text/csv" onChange={upload} disabled={uploading||pending}/></label><small>Uploads are limited to 100 KB. Extracted answers remain pending until approved.</small></div>
+      <div className="knowledge-upload-row"><label className="btn secondary knowledge-upload"><FileText size={16}/> {uploading?'Reading…':'Upload PDF / DOCX / TXT / MD / CSV'}<input type="file" accept=".pdf,.docx,.txt,.md,.csv,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown,text/csv" onChange={upload} disabled={uploading||pending}/></label><small>Files up to 5 MB; extracted text is capped at 100 KB. Scanned PDFs need OCR and are not supported yet.</small></div>
       {error&&<p className="error" role="alert">{error}</p>}
     </section>
     <section className="card"><div className="card-head"><div><h2>Imported sources</h2><p>See where each entry came from.</p></div><span className="badge neutral">{sources.length} sources</span></div>
