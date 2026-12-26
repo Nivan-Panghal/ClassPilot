@@ -20,6 +20,7 @@ import { TeamHub } from './team-hub';
 import { AnalyticsDashboard } from './analytics-dashboard';
 import { OrganizationSwitcher } from './organization-switcher';
 import type { TeamDirectoryRow } from '@/lib/team';
+import { OperationsHub } from './operations-hub';
 
 const nav: {title:string; items:{id:Section;label:string;icon:LucideIcon}[]}[] = [
   {title:'Workspace',items:[
@@ -33,7 +34,7 @@ const nav: {title:string; items:{id:Section;label:string;icon:LucideIcon}[]}[] =
   ]},
   {title:'Management',items:[
     {id:'team',label:'Team',icon:UserRound},{id:'integrations',label:'Integrations',icon:Plug},
-    {id:'settings',label:'Settings',icon:Settings2}
+    {id:'settings',label:'Settings',icon:Settings2},{id:'operations',label:'Operations',icon:SlidersHorizontal}
   ]}
 ];
 const labelFor = (id:Section) => id==='setup'?'Workspace setup':id==='whatsapp'?'WhatsApp setup':nav.flatMap(g=>g.items).find(i=>i.id===id)?.label ?? 'Overview';
@@ -260,7 +261,7 @@ const descriptions:Partial<Record<Section,string>> = {
   assistant:'Test answers against your approved institute knowledge.',knowledge:'Maintain the information your assistant can use.',
   automations:'Organize the rules you want to automate.',analytics:'Understand activity in your workspace.',
   team:'Manage your local staff directory.',integrations:'Review communication and provider setup.',
-  settings:'Update your institute profile and assistant preferences.'
+  settings:'Update your institute profile and assistant preferences.',operations:'Export workspace data, manage audit retention and review administrative history.'
 };
 descriptions.setup='Set up your institute at your own pace. Your changes are saved as you go.';
 descriptions.whatsapp='Connect your institute’s number, check its Meta connection health and monitor message delivery.';
@@ -335,6 +336,7 @@ export function WorkspaceApp({initial,section,asOf,mode,organizationId,teamRows,
             <span className={s.done?'step-done':'step-pending'}>{s.done?<Check size={14}/>:i+1}</span><span><b>{s.label}</b><small>{s.detail}</small></span><ChevronRight size={17}/></Link>)}</div>
         </section>}
         {section==='assistant'&&<AssistantPanel data={data}/>}{section==='knowledge'&&<KnowledgeHub data={data} onSaved={saved} notify={notify}/ >}{section==='team'&&<TeamHub rows={teamRows} canManage={memberRole==='owner'||memberRole==='admin'} role={memberRole}/ >}
+        {section==='operations'&&<OperationsHub data={data} role={memberRole} onSaved={saved}/>}
         {section==='settings'&&<section className="card settings-card"><div className="card-head"><div><h2>Institute profile</h2><p>Details used throughout your workspace</p></div><button className="btn secondary" onClick={()=>setEditor(editorFor('org',data.org))}>Edit profile</button></div><dl className="profile-grid">{Object.entries(data.org).map(([k,v])=><div key={k}><dt>{k.replace(/([A-Z])/g,' $1')}</dt><dd>{k==='timezone'?'India Standard Time (IST)':v||'Not set'}</dd></div>)}</dl></section>}
         {section==='integrations'&&<div className="integration-grid">{[{name:'Website enquiry form',detail:'Share this institute-specific public form. Submissions route only to this workspace.',link:publicFormPath,action:'Preview form'},{name:'WhatsApp Business',detail:'Connect and monitor the WhatsApp Business number owned by your institute.',link:'/workspace/whatsapp',action:'Open setup'},{name:'Cloudflare Workers AI',detail:'Server-side AI reply drafts using the configured Cloudflare model.'}].map(i=><section className="card integration" key={i.name}><span className="metric-icon blue"><Plug size={20}/></span><h2>{i.name}</h2><p>{i.detail}</p>{i.link&&<Link className="btn secondary" href={i.link}>{i.action} <ArrowUpRight size={15}/></Link>}{i.name==='Website enquiry form'&&<button className="btn secondary" onClick={()=>{void navigator.clipboard.writeText(`${window.location.origin}${publicFormPath}`).then(()=>notify('Public form link copied.')).catch(()=>notify('Could not copy the public form link.'));}}>Copy public link</button>}{!i.link&&<span className="badge neutral"><i/> Not connected</span>}</section>)}</div>}
         {section==='whatsapp'&&<WhatsAppConnections/>}

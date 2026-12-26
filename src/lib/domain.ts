@@ -1,5 +1,5 @@
 export const stages = ['New', 'Contacted', 'Interested', 'Follow-up required', 'Visit scheduled', 'Admission in progress', 'Converted', 'Lost'] as const;
-export const sections = ['overview', 'inbox', 'leads', 'programs', 'tasks', 'assistant', 'knowledge', 'automations', 'analytics', 'team', 'integrations', 'settings', 'setup', 'whatsapp'] as const;
+export const sections = ['overview', 'inbox', 'leads', 'programs', 'tasks', 'assistant', 'knowledge', 'automations', 'analytics', 'team', 'integrations', 'settings', 'operations', 'setup', 'whatsapp'] as const;
 export type Section = typeof sections[number];
 export type Lead = { id: string; name: string; email: string; phone: string; program: string; source: string; stage: string; assigned: string; notes: string; created: string; currentClass?: string; targetExam?: string; preferredBatch?: string; admissionTimeline?: string };
 export type Program = { id: string; name: string; description: string; duration: string; fee: string; mode: string };
@@ -24,7 +24,10 @@ export type WhatsAppPendingMessageStatus = { providerMessageId: string; status: 
 export type Rule = { id: string; name: string; trigger: string; enabled: number; action?:'create_task'; delayHours?:number; taskTitle?:string };
 export type Org = { name: string; type: string; description: string; location: string; email: string; website: string; timezone: string; language: string; assistantName: string };
 export type WhatsAppPlan = { mode: 'development'|'production'; businessReady: boolean; numberReady: boolean; existingApp: boolean; testMessageReported?: boolean };
+export type AuditEvent = {id:string;actor:string;role:string;action:string;entity:string;recordId:string;summary:string;created:string};
 export type Workspace = {
+  auditEvents?: AuditEvent[];
+  retentionPolicy?: {auditDays:90|180|365};
   org: Org;
   leads: Lead[];
   programs: Program[];
