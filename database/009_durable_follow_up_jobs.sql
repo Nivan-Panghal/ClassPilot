@@ -58,7 +58,7 @@ begin
  with candidates as (
   select job.id from classpilot.follow_up_jobs job
   where (job.status='pending' and job.run_at<=now()) or (job.status='running' and job.locked_at < now()-interval '10 minutes')
-  order by job.run_at for update skip locked limit greatest(1,least(coalesce(batch_size,25),100))
+  order by job.run_at limit greatest(1,least(coalesce(batch_size,25),100)) for update skip locked
  ), claimed as (
   update classpilot.follow_up_jobs job set status='running',attempts=job.attempts+1,locked_at=now(),updated_at=now()
   from candidates where job.id=candidates.id and job.attempts<5

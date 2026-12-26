@@ -57,7 +57,7 @@ const fields:Record<Collection,Field[]> = {
   tasks:[{key:'title',label:'Task title',required:true},{key:'due',label:'Due date',type:'date',required:true},{key:'priority',label:'Priority',type:'select',options:['Low','Medium','High']},{key:'lead',label:'Lead ID'},{key:'description',label:'Description',type:'textarea'},{key:'done',label:'Status',type:'select',options:['0','1']}],
   knowledge:[{key:'question',label:'Question',required:true},{key:'answer',label:'Approved answer',type:'textarea',required:true},{key:'enabled',label:'Enabled',type:'select',options:['1','0']}],
   team:[{key:'name',label:'Name',required:true},{key:'email',label:'Email',type:'email',required:true},{key:'role',label:'Role',type:'select',options:['Agent','Manager','Admin','Owner']}],
-  rules:[{key:'name',label:'Rule name',required:true},{key:'trigger',label:'Trigger',type:'select',options:['Lead created','Task due','New message']},{key:'enabled',label:'Enabled',type:'select',options:['0','1']}],
+  rules:[{key:'name',label:'Rule name',required:true},{key:'trigger',label:'Trigger',type:'select',options:['Lead created','Task due','New message']},{key:'action',label:'Action',type:'select',options:['create_task']},{key:'delayHours',label:'Follow-up delay (hours)'},{key:'taskTitle',label:'Generated task title'},{key:'enabled',label:'Enabled',type:'select',options:['0','1']}],
   org:[{key:'name',label:'Institute name',required:true},{key:'type',label:'Institute type',required:true},{key:'description',label:'Description',type:'textarea'},{key:'location',label:'Location'},{key:'email',label:'Contact email',type:'email'},{key:'website',label:'Website'},{key:'language',label:'Language',required:true},{key:'assistantName',label:'Assistant name',required:true}]
 };
 function editorFor(collection:Collection, row?:object):Editor {
@@ -274,7 +274,7 @@ function rowDetail(row:object) {
   if ('due' in r) return `${r.done?'Completed':`Due ${prettyDate(String(r.due))}`} · ${r.priority} priority`;
   if ('answer' in r) return String(r.answer);
   if ('role' in r) return `${r.email} · ${r.role}`;
-  if ('trigger' in r) return `${r.trigger} · ${r.enabled?'Draft enabled':'Draft disabled'}`;
+  if ('trigger' in r) return `${r.trigger} · ${r.action==='create_task'?'Create follow-up task':'No action'} · ${r.enabled?'Active':'Paused'}`;
   return '';
 }
 export function WorkspaceApp({initial,section,asOf,mode,organizationId,teamRows,memberRole,organizationOptions,selectedOrganizationId}:{initial:Workspace;section:Section;asOf:number;mode:string;organizationId:string;teamRows:TeamDirectoryRow[];memberRole:string;organizationOptions:Array<{organization_id:string;organization_name:string;role:string}>;selectedOrganizationId:string}) {

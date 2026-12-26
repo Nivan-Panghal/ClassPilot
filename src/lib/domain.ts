@@ -21,7 +21,7 @@ export type Message = {
 };
 export type WhatsAppWebhookEventRecord = { eventKey: string; kind: 'message'|'status'; receivedAt: string };
 export type WhatsAppPendingMessageStatus = { providerMessageId: string; status: string; timestamp: string };
-export type Rule = { id: string; name: string; trigger: string; enabled: number };
+export type Rule = { id: string; name: string; trigger: string; enabled: number; action?:'create_task'; delayHours?:number; taskTitle?:string };
 export type Org = { name: string; type: string; description: string; location: string; email: string; website: string; timezone: string; language: string; assistantName: string };
 export type WhatsAppPlan = { mode: 'development'|'production'; businessReady: boolean; numberReady: boolean; existingApp: boolean; testMessageReported?: boolean };
 export type Workspace = {

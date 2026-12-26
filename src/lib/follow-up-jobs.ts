@@ -15,7 +15,7 @@ async function rpc<T>(name:string,args:Record<string,unknown>,accessToken?:strin
 export function followUpRunAt(date:string){
  const parsed=new Date(date+'T09:00:00+05:30');
  if(Number.isNaN(parsed.getTime()))throw new Error('Invalid follow-up date.');
- return parsed.toISOString();
+ return new Date(Math.max(parsed.getTime(),Date.now())).toISOString();
 }
 export async function scheduleFollowUpJob(accessToken:string,organizationId:string,taskId:string,dueAt:string){
  return rpc<boolean>('classpilot_schedule_follow_up',{target_organization:organizationId,target_task_id:taskId,target_due_at:dueAt},accessToken);
