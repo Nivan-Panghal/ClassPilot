@@ -1,6 +1,6 @@
 'use client';
 import { useState, useTransition, type ChangeEvent } from 'react';
-import { FileText, Globe, UploadCloud, Trash2, ShieldCheck, X } from 'lucide-react';
+import { FileText, Globe, UploadCloud, Trash2, ShieldCheck, X, RefreshCw } from 'lucide-react';
 import type { Workspace, Knowledge } from '@/lib/domain';
 import { importKnowledgeFile, importKnowledgeWebsite, reviewKnowledgeItem, deleteKnowledgeSource } from '@/app/knowledge-actions';
 
@@ -14,7 +14,7 @@ export function KnowledgeHub({data,onSaved,notify}:{data:Workspace;onSaved:(d:Wo
   const [uploading,setUploading]=useState(false);
   const items=data.knowledge??[], sources=data.knowledgeSources??[];
   const value=(item:Knowledge)=>edits[item.id]??{question:item.question,answer:item.answer,category:item.category||'Other'};
-  async function importSite(){setError('');start(async()=>{const r=await importKnowledgeWebsite(url);if(r.ok){onSaved(r.data);notify(r.unchanged?'Website content is unchanged.':'Website imported. '+r.count+' entries await your review.');}else setError(r.error);});}
+  async function importSite(target=url){setError('');start(async()=>{const r=await importKnowledgeWebsite(target);if(r.ok){onSaved(r.data);notify(r.unchanged?'Website content is unchanged.':'Website imported. '+r.count+' entries await your review.');}else setError(r.error);});}
   async function upload(event:ChangeEvent<HTMLInputElement>){const file=event.target.files?.[0];if(!file)return;if(!/\.(pdf|docx|txt|md|csv)$/i.test(file.name)||file.size>5*1024*1024){setError('Choose a PDF, DOCX, TXT, Markdown or CSV file under 5 MB.');event.target.value='';return;}setUploading(true);try{const r=await importKnowledgeFile(file.name,file);if(r.ok){onSaved(r.data);notify('Document imported. '+r.count+' entries await your review.');}else setError(r.error);}catch{setError('Could not read the document.');}finally{setUploading(false);event.target.value='';}}
   async function decide(item:Knowledge,choice:'approve'|'reject'|'save'){const r=await reviewKnowledgeItem(item.id,value(item),choice);if(r.ok){onSaved(r.data);setEdits(old=>{const next={...old};delete next[item.id];return next;});notify(choice==='approve'?'Approved for AI replies.':choice==='reject'?'Rejected.':'Edits saved.');}else setError(r.error);}
   const shown=items.filter(item=>filter==='All'||(item.status??(item.enabled?'approved':'pending'))===filter.toLowerCase());
@@ -27,7 +27,7 @@ export function KnowledgeHub({data,onSaved,notify}:{data:Workspace;onSaved:(d:Wo
       {error&&<p className="error" role="alert">{error}</p>}
     </section>
     <section className="card"><div className="card-head"><div><h2>Imported sources</h2><p>See where each entry came from.</p></div><span className="badge neutral">{sources.length} sources</span></div>
-      {sources.map(source=><div className="knowledge-source-row" key={source.id}><span>{source.type==='website'?<Globe size={17}/>:<FileText size={17}/>}</span><div><b>{source.name}</b><small>{source.url||'Uploaded document'} · {source.itemCount} entries</small></div><span className="badge neutral">{source.status==='needs_review'?'Needs review':'Reviewed'}</span><button className="icon-btn" aria-label="Delete source and entries" onClick={()=>start(async()=>{const r=await deleteKnowledgeSource(source.id);if(r.ok){onSaved(r.data);notify('Source and extracted entries deleted.');}else setError(r.error);})}><Trash2 size={16}/></button></div>)}
+      {sources.map(source=><div className="knowledge-source-row" key={source.id}><span>{source.type==='website'?<Globe size={17}/>:<FileText size={17}/>}</span><div><b>{source.name}</b><small>{source.url||'Uploaded document'} · {source.itemCount} entries{source.pageCount? ' · '+source.pageCount+' pages':''} · Updated {new Date(source.importedAt).toLocaleDateString()}</small></div>{source.url&&<button className="icon-btn" disabled={pending} aria-label="Re-import website source" title="Re-import website source" onClick={()=>importSite(source.url!)}><RefreshCw size={16}/></button>}<span className="badge neutral">{source.status==='needs_review'?'Needs review':'Reviewed'}</span><button className="icon-btn" aria-label="Delete source and entries" onClick={()=>start(async()=>{const r=await deleteKnowledgeSource(source.id);if(r.ok){onSaved(r.data);notify('Source and extracted entries deleted.');}else setError(r.error);})}><Trash2 size={16}/></button></div>)}
       {!sources.length&&<p className="empty">No imported sources yet.</p>}
     </section>
     <section className="card"><div className="card-head"><div><h2>Knowledge review</h2><p>View and edit every extracted answer before AI uses it.</p></div><span className="badge neutral">{items.filter(item=>(item.status??(item.enabled?'approved':'pending'))==='pending').length} pending</span></div>
