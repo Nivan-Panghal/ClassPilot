@@ -14,7 +14,7 @@ const features = [
 export default function Welcome() {
  return <main className="marketing marketing-home">
   <header>
-   <Link className="marketing-brand" href="/welcome"><span className="brand-mark"><svg viewBox="0 0 32 32" fill="none"><path d="M6 17.5 13 24l13-15" stroke="white" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/></svg></span>{BRAND.name}</Link>
+   <Link className="marketing-brand" href="/welcome"><span className="brand-mark"><svg viewBox="0 0 32 32" fill="none"><path d="M8 7v18M24 7 9 18m6-5 10 12" stroke="white" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"/><path d="M21 7h4v4" stroke="#BCE8D5" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/></svg></span>{BRAND.name}</Link>
    <nav className="marketing-nav"><Link href="#features">Features</Link><Link href="#how-it-works">How it works</Link><Link href="/login">Sign in</Link><Link className="btn primary" href="/login">Get started <ArrowRight size={16}/></Link></nav>
   </header>
   <section className="marketing-hero">
