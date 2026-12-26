@@ -8,7 +8,7 @@ export type WorkspaceNotification = { id:string; taskId:string; title:string; bo
 export type Knowledge = { id: string; question: string; answer: string; enabled: number; category?: string; status?: 'pending'|'approved'|'rejected'; sourceId?: string; sourceName?: string };
 export type KnowledgeSource = { id:string; name:string; type:'website'|'document'; url?:string; importedAt:string; status:'processed'|'needs_review'; itemCount:number; contentHash?:string; pageCount?:number };
 export type Member = { id: string; name: string; email: string; role: string };
-export type Conversation = { id: string; name: string; channel: string; status: string; lead: string; updated: string };
+export type Conversation = { id: string; name: string; channel: string; status: string; lead: string; updated: string; phoneNumberId?: string };
 export type LeadActivity = { id:string; lead:string; kind:'created'|'updated'|'stage'|'message'|'conversation'|'follow_up'|'qualification'; title:string; detail:string; created:string };
 export type Message = {
   id: string;
