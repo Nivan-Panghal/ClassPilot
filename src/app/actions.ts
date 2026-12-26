@@ -6,6 +6,8 @@ import { stages, type Workspace } from '@/lib/domain';
 import { INDIA_TIME_ZONE } from '@/lib/dates';
 import { generateTextWithProvider } from '@/lib/ai/provider';
 import { getTenantContext } from '@/lib/supabase-auth';
+import { buildSupabaseHeaders } from '@/lib/supabase-headers';
+import { decryptWhatsAppToken, type EncryptedWhatsAppToken } from '@/lib/whatsapp/credentials';
 import { cancelFollowUpJob, scheduleFollowUpJob, followUpRunAt } from '@/lib/follow-up-jobs';
 
 const text = z.string().trim().max(2000);
@@ -187,30 +189,45 @@ export async function sendWhatsAppMessage(conversation: string, body: string) {
   const parsed = z.string().trim().min(1).max(2000).safeParse(body);
   if (!parsed.success) return {ok:false as const,error:'Enter a message of up to 2,000 characters.'};
   const tenant = await getTenantContext();
-  const configuredOrganization = process.env.WHATSAPP_TEST_ORGANIZATION_ID || '';
-  if (!tenant || !configuredOrganization || tenant.organizationId !== configuredOrganization) {
-    return {ok:false as const,error:'WhatsApp test sending is not enabled for this institute.'};
-  }
-  const token = process.env.WHATSAPP_TEST_ACCESS_TOKEN || '';
-  const phoneNumberId = process.env.WHATSAPP_TEST_PHONE_NUMBER_ID || '';
-  const allowedRecipient = (process.env.WHATSAPP_TEST_RECIPIENT_PHONE || '').replace(/\D/g,'');
+  if (!tenant) return {ok:false as const,error:'Sign in to send WhatsApp messages.'};
   const version = (process.env.META_GRAPH_API_VERSION || 'v27.0').replace(/^v?/,'v');
-  if (!token || !phoneNumberId || !allowedRecipient) return {ok:false as const,error:'WhatsApp test sending is not configured in the server environment.'};
+  if (!/^v\\d+\\.\\d+$/.test(version)) return {ok:false as const,error:'WhatsApp messaging is not configured correctly.'};
   try {
+    const supabaseUrl=(process.env.NEXT_PUBLIC_SUPABASE_URL||process.env.SUPABASE_URL||'').replace(/\\/$/,'');
+    const serviceKey=process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY||'';
+    if(!supabaseUrl||!serviceKey) return {ok:false as const,error:'Secure WhatsApp connection storage is not configured.'};
+    const headers=buildSupabaseHeaders(serviceKey,serviceKey.startsWith('sb_secret_')?undefined:serviceKey);
+    const connectionResponse=await fetch(`${supabaseUrl}/rest/v1/rpc/classpilot_whatsapp_connections_for_organization`,{
+      method:'POST',headers:{...headers,'Content-Type':'application/json'},
+      body:JSON.stringify({target_organization:tenant.organizationId}),cache:'no-store',signal:AbortSignal.timeout(12000),
+    });
+    if(!connectionResponse.ok) return {ok:false as const,error:'Could not load this institute’s WhatsApp connection.'};
+    const connections=await connectionResponse.json() as Array<{
+      phone_number_id:string;encrypted_access_token:string;token_nonce:string;token_auth_tag:string;
+      encryption_key_version:number;token_expires_at:string|null;status:string;
+    }>;
     const workspace = await readWorkspace();
     const chat = workspace.conversations.find(item => item.id === conversation && item.channel === 'WhatsApp');
     const lead = chat ? workspace.leads.find(item => item.id === chat.lead) : undefined;
     if (!chat || !lead?.phone) return {ok:false as const,error:'This WhatsApp conversation has no valid lead phone number.'};
-    if (lead.phone.replace(/\D/g,'') !== allowedRecipient) return {ok:false as const,error:'This development integration can only message the configured test recipient.'};
+    const connection=connections.find(item=>item.status==='active');
+    if(!connection) return {ok:false as const,error:'Connect an active WhatsApp Business number for this institute before sending.'};
+    if(connection.token_expires_at&&new Date(connection.token_expires_at).getTime()<=Date.now()) {
+      return {ok:false as const,error:'The WhatsApp access token has expired. An institute admin must reconnect the number.'};
+    }
+    const token=decryptWhatsAppToken({
+      ciphertext:connection.encrypted_access_token,nonce:connection.token_nonce,
+      authTag:connection.token_auth_tag,keyVersion:connection.encryption_key_version,
+    } satisfies EncryptedWhatsAppToken);
     const lastInbound = workspace.messages.filter(item => item.conversation === conversation && item.sender === 'Visitor').at(-1);
     if (!lastInbound || Date.now() - new Date(lastInbound.created).getTime() > 24 * 60 * 60 * 1000) {
       return {ok:false as const,error:'The 24-hour customer service window has expired. Use an approved WhatsApp template instead.'};
     }
-    const response = await fetch(`https://graph.facebook.com/${version}/${phoneNumberId}/messages`, {
+    const response = await fetch(`https://graph.facebook.com/${version}/${connection.phone_number_id}/messages`, {
       method:'POST',
       headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},
-      body:JSON.stringify({messaging_product:'whatsapp',recipient_type:'individual',to:lead.phone.replace(/\D/g,''),type:'text',text:{preview_url:false,body:parsed.data}}),
-      cache:'no-store',
+      body:JSON.stringify({messaging_product:'whatsapp',recipient_type:'individual',to:lead.phone.replace(/\\D/g,''),type:'text',text:{preview_url:false,body:parsed.data}}),
+      cache:'no-store',signal:AbortSignal.timeout(15000),
     });
     const result:unknown = await response.json().catch(()=>null);
     const payload = result && typeof result === 'object' ? result as {
@@ -221,30 +238,32 @@ export async function sendWhatsAppMessage(conversation: string, body: string) {
     if (!response.ok || !providerId) {
       const metaError = payload.error;
       const code = metaError?.code;
-      // Log diagnostic metadata only. Never log access tokens, recipient numbers, or message text.
       console.error('[whatsapp-send] Meta rejected outbound message.', {
-        httpStatus:response.status,
-        code,
-        subcode:metaError?.error_subcode,
-        type:metaError?.type,
-        fbtraceId:metaError?.fbtrace_id,
+        httpStatus:response.status,code,subcode:metaError?.error_subcode,
+        type:metaError?.type,fbtraceId:metaError?.fbtrace_id,
       });
-      const detail = metaError?.message?.slice(0,240);
       return {ok:false as const,error:code===131047
         ? 'WhatsApp requires an approved template because the 24-hour window has expired.'
-        : `Meta error ${code ?? response.status}: ${detail || 'No error detail was returned.'}`};
+        : `Meta error ${code ?? response.status}: ${metaError?.message?.slice(0,180) || 'No error detail was returned.'}`};
     }
     await updateWorkspace(data=>{
       const current=data.conversations.find(item=>item.id===conversation);
       if(!current) throw new Error('Conversation no longer exists.');
       const created=new Date().toISOString();
-      data.messages.push({id:randomUUID(),conversation,body:parsed.data,sender:'Agent',created,providerId,status:'sent'});
+      const pendingStatuses=data.whatsappMessageStatuses??[];
+      const matched=pendingStatuses.filter(item=>item.providerMessageId===providerId);
+      const latest=matched.at(-1);
+      data.messages.push({id:randomUUID(),conversation,body:parsed.data,sender:'Agent',created,providerId,status:latest?.status||'sent'});
+      data.whatsappMessageStatuses=pendingStatuses.filter(item=>item.providerMessageId!==providerId);
       current.updated=created;
       recordActivity(data,current.lead,'message','WhatsApp reply sent','Staff sent a WhatsApp message.');
     });
     return {ok:true as const,data:await readWorkspace()};
-  } catch {
-    return {ok:false as const,error:'Could not send the WhatsApp message. Check the server logs and try again.'};
+  } catch (error) {
+    if(error instanceof Error&&error.message==='WhatsApp credentials could not be decrypted.') {
+      return {ok:false as const,error:'Stored WhatsApp credentials could not be unlocked. Ask an institute admin to reconnect the number.'};
+    }
+    return {ok:false as const,error:'Could not send the WhatsApp message. Check the connection and try again.'};
   }
 }
 export async function addMessage(conversation: string, body: string) {
