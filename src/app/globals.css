@@ -502,3 +502,8 @@ input::placeholder,textarea::placeholder{color:var(--color-muted)}
 .marketing-home footer span{margin-right:auto}
 @media(max-width:800px){.marketing-home .marketing-hero{padding:62px 0 38px}.marketing-home .marketing-features{grid-template-columns:repeat(2,minmax(0,1fr))}.marketing-how{gap:28px}}
 @media(max-width:600px){.marketing-home{padding:18px 15px}.marketing-nav{gap:12px}.marketing-nav>a:not(.btn){display:none}.marketing-home .marketing-hero h1{font-size:43px}.marketing-home .marketing-hero p{font-size:15px}.marketing-proof{gap:10px}.marketing-window-content{grid-template-columns:1fr}.marketing-window-sidebar{display:none}.marketing-window-main{padding:16px}.marketing-window-title h2{font-size:16px}.marketing-stat-row{gap:7px}.marketing-stat-row article{padding:10px}.marketing-stat-row b{font-size:22px}.marketing-stat-row i{font-size:9px}.marketing-home .marketing-features{grid-template-columns:1fr}.marketing-how{grid-template-columns:1fr;gap:20px}.marketing-how li{grid-template-columns:105px 1fr}.marketing-cta{align-items:flex-start;flex-direction:column;padding:20px}.marketing-home footer{flex-wrap:wrap;gap:14px}.marketing-home footer span{width:100%}}
+
+.brand-mark svg{width:27px;height:27px}.auth-brand-mark svg{width:30px;height:30px}
+.page-heading{margin-bottom:28px}.metric{border-radius:16px}.card-head{gap:16px}
+.nav-item{min-height:39px}.sidebar nav{padding-bottom:12px}
+@media(max-width:850px){.sidebar{box-shadow:var(--shadow-pop)}.mobile-scrim{background:var(--overlay)}}
