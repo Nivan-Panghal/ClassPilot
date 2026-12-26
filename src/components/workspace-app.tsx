@@ -164,13 +164,13 @@ function LeadProfile({lead,data,onClose,onEdit}:{lead:Workspace['leads'][number]
     <section className="profile-section"><div className="card-head"><h3>Conversations</h3><span className="profile-count">{chats.length} conversations · {messages.length} messages</span></div>
       {chats.length?chats.map(chat=><div className="profile-list-row" key={chat.id}><span><b>{chat.channel}</b><small>{chat.status} · {messages.filter(message=>message.conversation===chat.id).length} messages</small></span><span>{prettyDate(chat.updated)}</span></div>):<p className="empty compact-empty">No conversations yet.</p>}
     </section>
-    <section className="profile-section"><div className="card-head"><h3>Tasks & follow-ups</h3><span className="profile-count">{tasks.length} total</span></div>
+    <section className="profile-section"><div className="card-head"><h3>Follow-ups</h3><span className="profile-count">{tasks.length} total</span></div>
       {tasks.length?tasks.map(task=><div className="profile-list-row" key={task.id}><span><b>{task.title}</b><small>{task.done?'Completed':'Pending'} · {task.priority} priority</small></span><span>{prettyDate(task.due)}</span></div>):<p className="empty compact-empty">No follow-ups scheduled.</p>}
     </section>
     <section className="profile-section activity-section"><div className="card-head"><h3>Activity timeline</h3><span className="profile-count">{events.length} events</span></div>
       {events.length?<div className="activity-timeline">{events.map(event=><article className="activity-item" key={event.id}><span className={'activity-marker '+event.kind}/><div><b>{event.title}</b>{event.detail&&<p>{event.detail}</p>}<small>{new Date(event.created).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:INDIA_TIME_ZONE})}</small></div></article>)}</div>:<p className="empty compact-empty">New activity will appear here as your team works on this enquiry.</p>}
     </section>
-    <div className="dialog-actions"><button className="btn secondary" onClick={onClose}>Close</button><button className="btn primary" onClick={onEdit}>Edit lead</button></div>
+    <div className="dialog-actions"><button className="btn secondary" onClick={onClose}>Close</button><button className="btn primary" onClick={onEdit}>Edit enquiry</button></div>
   </section></div>;
 }
 
@@ -228,7 +228,7 @@ function InboxPanel({data,onSaved,notify}:{data:Workspace;onSaved:(d:Workspace)=
           <small>Review before saving. This is a keyword match, not a live AI response.</small>
         </div>}
       </div>
-      {showFollowUp&&<form className="reply" onSubmit={e=>{e.preventDefault();start(async()=>{const result=await createFollowUp(selected,followUpDate,followUpNote);if(result.ok){onSaved(result.data);setShowFollowUp(false);setFollowUpNote('');notify('Follow-up scheduled and added to Tasks.');}else notify(result.error);});}}><input aria-label="Follow-up due date" type="date" value={followUpDate} onChange={e=>setFollowUpDate(e.target.value)} required/><input aria-label="Follow-up note" placeholder="What should the team follow up about? (optional)" value={followUpNote} onChange={e=>setFollowUpNote(e.target.value)}/><button className="btn primary" disabled={pending||!followUpDate}>Create task</button></form>}
+      {showFollowUp&&<form className="reply" onSubmit={e=>{e.preventDefault();start(async()=>{const result=await createFollowUp(selected,followUpDate,followUpNote);if(result.ok){onSaved(result.data);setShowFollowUp(false);setFollowUpNote('');notify('Follow-up scheduled and added to Tasks.');}else notify(result.error);});}}><input aria-label="Follow-up due date" type="date" value={followUpDate} onChange={e=>setFollowUpDate(e.target.value)} required/><input aria-label="Follow-up note" placeholder="What should the team follow up about? (optional)" value={followUpNote} onChange={e=>setFollowUpNote(e.target.value)}/><button className="btn primary" disabled={pending||!followUpDate}>Schedule follow-up</button></form>}
       <form className="reply" onSubmit={reply}><input placeholder={chat.channel==='WhatsApp'?'Write a WhatsApp message…':'Write a local reply…'} value={body} onChange={e=>setBody(e.target.value)} required/><button className="btn primary" disabled={pending}>{chat.channel==='WhatsApp'?'Send WhatsApp':'Save reply'}</button></form>
       {chat.channel==='WhatsApp'&&<p className="info-note">Replies are sent from this institute’s connected WhatsApp Business number. Delivery updates appear below each message when Meta reports them. Free-form replies are available within 24 hours of the latest incoming message; outside that window, an approved template is required.</p>}
     </>:<p className="empty">Select a conversation.</p>}</div>
@@ -238,7 +238,7 @@ function InboxPanel({data,onSaved,notify}:{data:Workspace;onSaved:(d:Workspace)=
 function AssistantPanel({data}:{data:Workspace}) {
   const [question,setQuestion]=useState('');
   const [history,setHistory]=useState<{q:string;a:string}[]>([]);
-  return <section className="card assistant-panel"><div className="card-head"><div><h2>Assistant playground</h2><p>Test the local knowledge matcher before connecting an AI provider.</p></div><span className="badge violet"><i/>Development mock</span></div>
+  return <section className="card assistant-panel"><div className="card-head"><div><h2>Reply preview</h2><p>Try a question using the information your institute has approved.</p></div><span className="badge violet"><i/>Preview only</span></div>
     <div className="play-history">{history.length?history.map((h,i)=><div key={i}><div className="message outgoing">{h.q}</div><div className="message">{h.a}</div></div>):<p className="empty">Ask a question about your approved FAQs.</p>}</div>
     <form className="reply" onSubmit={e=>{e.preventDefault();setHistory([...history,{q:question,a:answerFromKnowledge(question,data.knowledge)}]);setQuestion('');}}><input value={question} onChange={e=>setQuestion(e.target.value)} placeholder="Ask a question…" required/><button className="btn primary">Test answer</button></form>
   </section>;
@@ -318,17 +318,17 @@ export function WorkspaceApp({initial,section,asOf,mode,organizationId,teamRows,
       <Link href="/" className="brand" onClick={()=>setMobile(false)}><span className="brand-mark"><svg viewBox="0 0 32 32" fill="none"><path d="M8 7v18M24 7 9 18m6-5 10 12" stroke="white" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"/><path d="M21 7h4v4" stroke="#BCE8D5" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/></svg></span><span>{BRAND.name}</span></Link>
       <OrganizationSwitcher currentName={data.org.name} organizations={organizationOptions} selectedId={selectedOrganizationId}/>
       <nav>{nav.map(group=><div className="nav-group" key={group.title}><div className="nav-title">{group.title}</div>{group.items.map(item=><Link onClick={()=>setMobile(false)} key={item.id} href={href(item.id)} className={`nav-item ${section===item.id?'active':''}`}><item.icon size={19} strokeWidth={1.8}/><span>{item.label}</span>{item.id==='inbox'&&<em>{data.conversations.filter(c=>c.status==='Open').length}</em>}</Link>)}</div>)}</nav>
-      <div className="sidebar-bottom"><div className="person"><Avatar name={data.team[0]?.name??'Workspace Owner'} index={1}/><span><b>{data.team[0]?.name??'Workspace Owner'}</b><small>Workspace owner</small></span></div><Link href="/workspace/settings" className="icon-btn" aria-label="Open settings"><Settings2 size={17}/></Link><SignOutButton/></div>
+      <div className="sidebar-bottom"><div className="person"><Avatar name={data.team[0]?.name??'Workspace Owner'} index={1}/><span><b>{data.team[0]?.name??'Workspace Owner'}</b><small>Institute owner</small></span></div><Link href="/workspace/settings" className="icon-btn" aria-label="Open settings"><Settings2 size={17}/></Link><SignOutButton/></div>
     </aside>
     <div className="main-shell"><header className="topbar"><button className="icon-btn mobile-menu" onClick={()=>setMobile(true)} aria-label="Open navigation"><Menu size={20}/></button>
       <div className="crumb"><span>Workspace</span><ChevronRight size={15}/><b>{labelFor(section)}</b></div>
-      <div className="top-actions"><span className="sample-label"><i/> {mode==='supabase-tenant'?'Private institute workspace':mode==='postgres'?'PostgreSQL workspace':'Local workspace'}</span><button className="search-trigger" onClick={()=>{setSearch('');setGlobalSearch(true);}}><Search size={17}/><span>Search</span></button>
+      <div className="top-actions"><span className="sample-label"><i/> {mode==='supabase-tenant'?'Private institute workspace':mode==='postgres'?'Connected institute workspace':'Local preview'}</span><button className="search-trigger" onClick={()=>{setSearch('');setGlobalSearch(true);}}><Search size={17}/><span>Search</span></button>
       <button className="icon-btn notification-btn" onClick={()=>setNotifications(!notifications)} aria-label="Show notifications"><Bell size={19}/><i/></button>
       {notifications&&<div className="notification-pop"><b>Follow-up reminders</b>{(data.notifications??[]).slice(0,6).map(n=><Link href="/workspace/tasks" key={n.id}><strong>{n.title}</strong><small>{n.body}</small></Link>)}{!(data.notifications??[]).length&&<p>No reminders yet. Due follow-ups appear here.</p>}</div>}</div>
     </header>
     <main className="content">
       {section==='overview'?<Overview data={data} days={days} setDays={setDays} now={asOf}/>:<>
-        <div className="page-heading"><div><div className="eyebrow"><span className="live-dot"/> INSTITUTE WORKSPACE</div><h1>{labelFor(section)}</h1><p>{descriptions[section]}</p></div>
+        <div className="page-heading"><div><div className="eyebrow"><span className="live-dot"/> YOUR INSTITUTE</div><h1>{labelFor(section)}</h1><p>{descriptions[section]}</p></div>
           {collection&&collection!=='org'&&<button className="btn primary" onClick={()=>setEditor(editorFor(collection))}><Plus size={17}/> {collection==='knowledge'?'Add answer':collection==='team'?'Add member':collection==='rules'?'Add automation':collection==='tasks'?'Add follow-up':collection==='leads'?'Add enquiry':'Add program'}</button>}
         </div>
         {section==='inbox'&&<InboxPanel data={data} onSaved={saved} notify={notify}/>}
@@ -345,7 +345,7 @@ export function WorkspaceApp({initial,section,asOf,mode,organizationId,teamRows,
         {section==='analytics'&&<AnalyticsDashboard data={data} days={days} setDays={setDays}/>}
         {section==='leads'&&<section className="card"><div className="list-toolbar"><label className="search-field"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search enquiries"/></label>
           <select value={stageFilter} onChange={e=>setStageFilter(e.target.value)}><option>All stages</option>{stages.map(s=><option key={s}>{s}</option>)}</select>
-          <div className="view-toggle"><button className={view==='list'?'chosen':''} onClick={()=>setView('list')}>List</button><button className={view==='board'?'chosen':''} onClick={()=>setView('board')}>Pipeline</button></div>
+          <div className="view-toggle"><button className={view==='list'?'chosen':''} onClick={()=>setView('list')}>List</button><button className={view==='board'?'chosen':''} onClick={()=>setView('board')}>Board</button></div>
           <label className="btn secondary file-label">Import CSV<input type="file" accept=".csv,text/csv" onChange={async e=>{
             const file=e.target.files?.[0]; if(!file) return;
             try {
@@ -361,7 +361,7 @@ export function WorkspaceApp({initial,section,asOf,mode,organizationId,teamRows,
           <div className="pipeline">{stages.filter(s=>stageFilter==='All stages'||s===stageFilter).map(s=><div className="pipeline-column" key={s}><h3>{s}</h3>{matches.leads.filter(l=>l.stage===s).map(l=><button key={l.id} onClick={()=>setSelectedLead(l.id)}><b>{l.name}</b><small>{l.program||'General enquiry'}</small></button>)}</div>)}</div>}
         </section>}
         {collection&&collection!=='org'&&collection!=='leads'&&section!=='knowledge'&&section!=='team'&&<section className="card record-list">
-          {section==='tasks'&&<div className="list-toolbar"><label className="plan-mode">Show tasks<select value={taskFilter} onChange={e=>setTaskFilter(e.target.value)}>{['All','Due today','Overdue','Completed'].map(f=><option key={f}>{f}</option>)}</select></label></div>}
+          {section==='tasks'&&<div className="list-toolbar"><label className="plan-mode">Show follow-ups<select value={taskFilter} onChange={e=>setTaskFilter(e.target.value)}>{['All','Due today','Overdue','Completed'].map(f=><option key={f}>{f}</option>)}</select></label></div>}
           {section==='automations'&&<p className="info-note">Rules are saved as drafts. A background worker is required to run them.</p>}
           
           {visibleRows.map(row=><div className="record-row" key={row.id}><div><h3>{rowTitle(row)}</h3><p>{rowDetail(row)}</p></div><div className="row-actions">
@@ -378,7 +378,7 @@ export function WorkspaceApp({initial,section,asOf,mode,organizationId,teamRows,
     {selectedLead&&data.leads.find(lead=>lead.id===selectedLead)&&<LeadProfile lead={data.leads.find(lead=>lead.id===selectedLead)!} data={data} onClose={()=>setSelectedLead('')} onEdit={()=>{const lead=data.leads.find(item=>item.id===selectedLead);if(lead)setEditor(editorFor('leads',lead));setSelectedLead('');}}/>}
     {editor&&<EditorDialog editor={editor} data={data} onClose={()=>setEditor(null)} onSaved={saved}/>}
     {remove&&<div className="overlay"><div className="dialog" role="dialog" aria-modal="true"><div className="dialog-head"><h2>Remove record?</h2></div><p className="dialog-copy">Remove {remove.name} from this workspace? This cannot be undone.</p><div className="dialog-actions"><button className="btn secondary" onClick={()=>setRemove(null)}>Cancel</button><button className="btn primary" disabled={pending} onClick={()=>start(async()=>{const r=await removeRecord(remove.collection,remove.id);if(r.ok){saved(r.data);setRemove(null);}else notify(r.error);})}>Remove</button></div></div></div>}
-    {globalSearch&&<div className="overlay" onMouseDown={()=>setGlobalSearch(false)}><div className="dialog search-dialog" role="dialog" aria-modal="true" onMouseDown={e=>e.stopPropagation()}><div className="dialog-head"><h2>Search workspace</h2><button className="icon-btn" onClick={()=>setGlobalSearch(false)} aria-label="Close"><X size={18}/></button></div>
+    {globalSearch&&<div className="overlay" onMouseDown={()=>setGlobalSearch(false)}><div className="dialog search-dialog" role="dialog" aria-modal="true" onMouseDown={e=>e.stopPropagation()}><div className="dialog-head"><h2>Search your institute</h2><button className="icon-btn" onClick={()=>setGlobalSearch(false)} aria-label="Close"><X size={18}/></button></div>
       <label className="search-field"><Search size={17}/><input autoFocus value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search pages or enquiries"/></label>
       <div className="search-results">{matches.sections.map(i=><Link key={i.id} href={href(i.id)} onClick={()=>setGlobalSearch(false)}><i.icon size={16}/>{i.label}<ChevronRight size={15}/></Link>)}
       {search&&matches.leads.slice(0,5).map(l=><Link key={l.id} href="/workspace/leads" onClick={()=>{setSearch(l.name);setGlobalSearch(false);}}><UserRound size={16}/>{l.name}<ChevronRight size={15}/></Link>)}</div>
