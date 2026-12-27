@@ -13,6 +13,7 @@ export async function pruneAllOrganizationAuditHistory() {
     headers: { ...buildSupabaseAdminHeaders(key), 'Content-Type': 'application/json' },
     body: '{}',
     cache: 'no-store',
+    signal: AbortSignal.timeout(15000),
   });
   if (!response.ok) throw new Error('Audit retention RPC failed (' + response.status + ').');
   const rows = await response.json() as Array<{ organizations_processed: number; events_removed: number }>;

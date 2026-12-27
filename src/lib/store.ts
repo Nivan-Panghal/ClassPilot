@@ -2,6 +2,7 @@ import 'server-only';
 import type { Workspace } from './domain';
 import { requireTenantContext } from './supabase-auth';
 import { buildSupabaseHeaders } from './supabase-headers';
+import { workspaceRetryDelay } from './reliability';
 export function emptyWorkspace():Workspace {
  return {org:{name:'',type:'Training institute',description:'',location:'',email:'',website:'',timezone:'Asia/Kolkata',language:'English',assistantName:'Admissions Assistant'},leads:[],programs:[],tasks:[],knowledge:[],team:[],conversations:[],messages:[],activities:[],rules:[]};
 }
@@ -10,7 +11,7 @@ async function rpc<T>(name:string,accessToken:string,args:Record<string,unknown>
  const url=(process.env.NEXT_PUBLIC_SUPABASE_URL||process.env.SUPABASE_URL||'').replace(/\/$/,'');
  const key=serviceRole?(process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY||''):(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY||process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||process.env.SUPABASE_PUBLISHABLE_KEY||process.env.SUPABASE_ANON_KEY||'');
  if(!url||!key)throw new Error('Supabase is not configured.');
- const response=await fetch(`${url}/rest/v1/rpc/${name}`,{method:'POST',headers:{...buildSupabaseHeaders(key,serviceRole?(key.startsWith('sb_secret_')?undefined:key):(accessToken||undefined)),'Content-Type':'application/json'},body:JSON.stringify(args),cache:'no-store'});
+ const response=await fetch(`${url}/rest/v1/rpc/${name}`,{method:'POST',headers:{...buildSupabaseHeaders(key,serviceRole?(key.startsWith('sb_secret_')?undefined:key):(accessToken||undefined)),'Content-Type':'application/json'},body:JSON.stringify(args),cache:'no-store',signal:AbortSignal.timeout(15000)});
  if(!response.ok)throw new Error(`Tenant database request failed (${response.status}).`);
  return response.json() as Promise<T>;
 }
@@ -37,6 +38,7 @@ export async function updateWorkspace(change:(data:Workspace)=>void){
   change(next);
   const updated=await rpc<boolean>('classpilot_update_workspace',tenant.accessToken,{target_organization:tenant.organizationId,expected_updated_at:current.updated_at,new_payload:next});
   if(updated)return;
+  if(attempt<2) await new Promise(resolve=>setTimeout(resolve,workspaceRetryDelay(attempt)));
  }
  throw new Error('The workspace changed while saving. Refresh and try again.');
 }
@@ -51,6 +53,7 @@ export async function updateOrganizationWorkspaceAdmin(organizationId:string,cha
   change(next);
   const saved=await rpc<boolean>('classpilot_admin_update_workspace','',{target_organization:organizationId,expected_updated_at:current.updated_at,new_payload:next},true);
   if(saved)return;
+  if(attempt<2) await new Promise(resolve=>setTimeout(resolve,workspaceRetryDelay(attempt)));
  }
  throw new Error('The webhook workspace changed while saving.');
 }
