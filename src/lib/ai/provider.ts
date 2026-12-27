@@ -34,7 +34,7 @@ class CloudflareWorkersAiProvider implements TextGenerationProvider {
             {role:'system',content:system},
             {role:'user',content:prompt},
           ],
-          max_tokens:maxTokens,
+          max_tokens:Math.min(800,Math.max(64,Math.floor(maxTokens))),
           temperature:0.3,
         }),
         cache:'no-store',
