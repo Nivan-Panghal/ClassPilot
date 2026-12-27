@@ -4,6 +4,17 @@ import { updateOrganizationWorkspaceAdmin } from '@/lib/store';
 import type { Message } from '@/lib/domain';
 import type { ParsedWhatsAppEvent } from './payload';
 
+const DELIVERY_STATUS_RANK: Record<string, number> = { sent: 1, delivered: 2, read: 3, failed: 4 };
+
+function shouldAdvanceStatus(currentStatus: string | undefined, currentTimestamp: string | undefined, nextStatus: string, nextTimestamp: string): boolean {
+  const currentRank = DELIVERY_STATUS_RANK[currentStatus || ''] || 0;
+  const nextRank = DELIVERY_STATUS_RANK[nextStatus] || 0;
+  if (!nextRank) return false;
+  if (nextRank !== currentRank) return nextRank > currentRank;
+  if (currentStatus === 'failed') return false;
+  return (Date.parse(nextTimestamp) || 0) >= (currentTimestamp ? Date.parse(currentTimestamp) || 0 : 0);
+}
+
 function normalizedPhone(value: string): string {
   return value.replace(/\D/g, '');
 }
@@ -89,7 +100,7 @@ export async function processWhatsAppEvents(events: ParsedWhatsAppEvent[], organ
             }
           }
           if (priorStatusIndex >= 0) {
-            message.status = pendingStatuses[priorStatusIndex].status;
+            message.status = pendingStatuses[priorStatusIndex].status;\n            message.statusUpdatedAt = pendingStatuses[priorStatusIndex].timestamp;
             for (let index = pendingStatuses.length - 1; index >= 0; index -= 1) {
               if (pendingStatuses[index].providerMessageId === event.providerMessageId) pendingStatuses.splice(index, 1);
             }
