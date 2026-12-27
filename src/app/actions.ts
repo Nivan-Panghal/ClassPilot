@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { randomUUID } from 'node:crypto';
 import { readWorkspace, updateWorkspace } from '@/lib/store';
 import { stages, type Workspace } from '@/lib/domain';
+import { INDIA_TIME_ZONE } from '@/lib/dates';
 import { buildLeadCreatedAutomationTasks } from '@/lib/automation-rules';
 import { generateTextWithProvider } from '@/lib/ai/provider';
 import { getTenantContext } from '@/lib/supabase-auth';
