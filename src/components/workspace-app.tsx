@@ -186,12 +186,13 @@ function InboxPanel({data,onSaved,notify}:{data:Workspace;onSaved:(d:Workspace)=
   const [drafts,setDrafts]=useState<Record<string,string>>({});
   const [suggestionFor,setSuggestionFor]=useState('');
   const [filter,setFilter]=useState('All');
+  const [query,setQuery]=useState('');
   const [showFollowUp,setShowFollowUp]=useState(false);
   const [followUpDate,setFollowUpDate]=useState('');
   const [followUpNote,setFollowUpNote]=useState('');
   const [pending,start]=useTransition();
   const chat=data.conversations.find(c=>c.id===selected);
-  const chats=data.conversations.filter(c=>filter==='All'||c.channel===filter);
+  const chats=data.conversations.filter(c=>(filter==='All'||c.channel===filter)&&`${c.name} ${c.channel} ${c.status}`.toLowerCase().includes(query.toLowerCase())).sort((a,b)=>b.updated.localeCompare(a.updated));
   const body=drafts[selected]??'';
   const setBody=(value:string)=>setDrafts(previous=>({...previous,[selected]:value}));
   const lastVisitorMessage=data.messages.filter(m=>m.conversation===selected&&m.sender==='Visitor').at(-1);
@@ -207,10 +208,10 @@ function InboxPanel({data,onSaved,notify}:{data:Workspace;onSaved:(d:Workspace)=
       else notify(result.error);
     });
   }
-  return <div className="inbox-layout card">
-    <div className="conversation-list"><div className="inbox-filter"><select value={filter} onChange={e=>setFilter(e.target.value)}><option>All</option><option>Website</option><option>WhatsApp</option></select></div>
+  return <section className="messages-workspace"><div className="messages-summary"><div><b>{data.conversations.length} conversations</b><small>Messages from your website and WhatsApp number</small></div><div className="messages-counts"><span>{data.conversations.filter(c=>c.status==='Open').length} open</span><span>{data.conversations.filter(c=>c.status==='Pending').length} pending</span><span>{data.conversations.filter(c=>c.status==='Resolved').length} resolved</span></div></div><div className="inbox-layout card">
+    <div className="conversation-list"><div className="inbox-list-head"><b>Conversations</b><span>{chats.length}</span></div><label className="search-field inbox-search"><Search size={15}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find a conversation"/></label><div className="inbox-filter"><select aria-label="Filter messages by channel" value={filter} onChange={e=>setFilter(e.target.value)}><option>All</option><option>Website</option><option>WhatsApp</option></select></div>
       {chats.map((c,i)=><button key={c.id} className={`chat-row ${selected===c.id?'selected':''}`} onClick={()=>{setSelected(c.id);setSuggestionFor('');}}><Avatar name={c.name} index={i}/><span><b>{c.name}</b><small>{c.channel} · {c.status}</small></span></button>)}
-      {!chats.length&&<p className="empty">No conversations.</p>}
+      {!chats.length&&<div className="inbox-empty"><MessagesSquare size={22}/><b>{query?'No matching conversations':'No conversations yet'}</b><small>{query?'Try another name or channel.':'New website and WhatsApp enquiries will appear here.'}</small></div>}
     </div>
     <div className="chat-panel">{chat?<><div className="chat-head"><div className="person"><Avatar name={chat.name}/><span><b>{chat.name}</b><small>{chat.channel}</small></span></div>
       <select value={chat.status} onChange={e=>start(async()=>{const r=await updateConversation(chat.id,e.target.value);if(r.ok){onSaved(r.data);notify('Conversation updated.');}else notify(r.error);})}><option>Open</option><option>Pending</option><option>Resolved</option></select></div>
@@ -231,17 +232,17 @@ function InboxPanel({data,onSaved,notify}:{data:Workspace;onSaved:(d:Workspace)=
       {showFollowUp&&<form className="reply" onSubmit={e=>{e.preventDefault();start(async()=>{const result=await createFollowUp(selected,followUpDate,followUpNote);if(result.ok){onSaved(result.data);setShowFollowUp(false);setFollowUpNote('');notify('Follow-up scheduled and added to Tasks.');}else notify(result.error);});}}><input aria-label="Follow-up due date" type="date" value={followUpDate} onChange={e=>setFollowUpDate(e.target.value)} required/><input aria-label="Follow-up note" placeholder="What should the team follow up about? (optional)" value={followUpNote} onChange={e=>setFollowUpNote(e.target.value)}/><button className="btn primary" disabled={pending||!followUpDate}>Schedule follow-up</button></form>}
       <form className="reply" onSubmit={reply}><input placeholder={chat.channel==='WhatsApp'?'Write a WhatsApp message…':'Write a local reply…'} value={body} onChange={e=>setBody(e.target.value)} required/><button className="btn primary" disabled={pending}>{chat.channel==='WhatsApp'?'Send WhatsApp':'Save reply'}</button></form>
       {chat.channel==='WhatsApp'&&<p className="info-note">Replies are sent from this institute’s connected WhatsApp Business number. Delivery updates appear below each message when Meta reports them. Free-form replies are available within 24 hours of the latest incoming message; outside that window, an approved template is required.</p>}
-    </>:<p className="empty">Select a conversation.</p>}</div>
-  </div>;
+    </>:<div className="inbox-empty chat-empty"><MessagesSquare size={28}/><b>Choose a conversation</b><small>Select someone from the list to read messages and reply.</small></div>}</div>
+  </div></section>;
 }
 
 function AssistantPanel({data}:{data:Workspace}) {
   const [question,setQuestion]=useState('');
   const [history,setHistory]=useState<{q:string;a:string}[]>([]);
-  return <section className="card assistant-panel"><div className="card-head"><div><h2>Reply preview</h2><p>Try a question using the information your institute has approved.</p></div><span className="badge violet"><i/>Preview only</span></div>
+  return <section className="assistant-workspace"><div className="assistant-intro"><div><span className="assistant-icon"><Sparkles size={18}/></span><h2>Try your assistant</h2><p>Ask a question a prospective student might ask. Answers use only information your institute has approved.</p></div><span className="badge violet"><i/>Private preview</span></div><div className="assistant-tip"><BookOpen size={16}/><span><b>Tip:</b> Add course, fee and admission details in <Link href="/workspace/knowledge">Institute information</Link> to improve answers.</span></div><section className="card assistant-panel">
     <div className="play-history">{history.length?history.map((h,i)=><div key={i}><div className="message outgoing">{h.q}</div><div className="message">{h.a}</div></div>):<p className="empty">Ask a question about your approved FAQs.</p>}</div>
     <form className="reply" onSubmit={e=>{e.preventDefault();setHistory([...history,{q:question,a:answerFromKnowledge(question,data.knowledge)}]);setQuestion('');}}><input value={question} onChange={e=>setQuestion(e.target.value)} placeholder="Ask a question…" required/><button className="btn primary">Test answer</button></form>
-  </section>;
+  </section></section>;
 }
 function WidgetSetup({notify,organizationId}:{notify:(s:string)=>void;organizationId:string}) {
   const [snippet,setSnippet]=useState('');
@@ -338,12 +339,12 @@ export function WorkspaceApp({initial,section,asOf,mode,organizationId,teamRows,
         </section>}
         {section==='assistant'&&<AssistantPanel data={data}/>}{section==='knowledge'&&<KnowledgeHub data={data} onSaved={saved} notify={notify}/ >}{section==='team'&&<TeamHub rows={teamRows} canManage={memberRole==='owner'||memberRole==='admin'} role={memberRole}/ >}
         {section==='operations'&&<OperationsHub data={data} role={memberRole} onSaved={saved}/>}
-        {section==='settings'&&<section className="card settings-card"><div className="card-head"><div><h2>Institute profile</h2><p>Details used throughout your workspace</p></div><button className="btn secondary" onClick={()=>setEditor(editorFor('org',data.org))}>Edit profile</button></div><dl className="profile-grid">{Object.entries(data.org).map(([k,v])=><div key={k}><dt>{k.replace(/([A-Z])/g,' $1')}</dt><dd>{k==='timezone'?'India Standard Time (IST)':v||'Not set'}</dd></div>)}</dl></section>}
-        {section==='integrations'&&<div className="integration-grid">{[{name:'Website enquiry form',detail:'Share this institute-specific public form. Submissions route only to this workspace.',link:publicFormPath,action:'Preview form'},{name:'WhatsApp Business',detail:'Connect and monitor the WhatsApp Business number owned by your institute.',link:'/workspace/whatsapp',action:'Open setup'},{name:'Cloudflare Workers AI',detail:'Server-side AI reply drafts using the configured Cloudflare model.'}].map(i=><section className="card integration" key={i.name}><span className="metric-icon blue"><Plug size={20}/></span><h2>{i.name}</h2><p>{i.detail}</p>{i.link&&<Link className="btn secondary" href={i.link}>{i.action} <ArrowUpRight size={15}/></Link>}{i.name==='Website enquiry form'&&<button className="btn secondary" onClick={()=>{void navigator.clipboard.writeText(`${window.location.origin}${publicFormPath}`).then(()=>notify('Public form link copied.')).catch(()=>notify('Could not copy the public form link.'));}}>Copy public link</button>}{!i.link&&<span className="badge neutral"><i/> Not connected</span>}</section>)}</div>}
+        {section==='settings'&&<div className="institute-settings"><section className="card settings-card"><div className="settings-intro"><span className="settings-icon"><Building2 size={18}/></span><div><h2>Institute profile</h2><p>These details help your team and assistant represent your institute accurately.</p></div><button className="btn secondary" onClick={()=>setEditor(editorFor('org',data.org))}>Edit details</button></div><dl className="profile-grid">{Object.entries(data.org).map(([k,v])=><div key={k}><dt>{k.replace(/([A-Z])/g,' $1')}</dt><dd>{k==='timezone'?'India Standard Time (IST)':v||'Not set'}</dd></div>)}</dl></section><section className="card settings-card settings-help"><h3>Keep your information up to date</h3><p>Course details, fees and admission policies used in assistant replies are managed separately.</p><Link className="text-link" href="/workspace/knowledge">Manage institute information <ArrowRight size={15}/></Link></section></div>}
+        {section==='integrations'&&<><div className="connection-intro"><div><h2>Connect the tools your institute uses</h2><p>Each connection belongs to this institute. Your WhatsApp number is never shared with another workspace.</p></div></div><div className="integration-grid">{[{name:'Website enquiry form',detail:'Share this institute-specific public form. Submissions route only to this workspace.',link:publicFormPath,action:'Preview form'},{name:'WhatsApp Business',detail:'Connect and monitor the WhatsApp Business number owned by your institute.',link:'/workspace/whatsapp',action:'Open setup'},{name:'Cloudflare Workers AI',detail:'Server-side AI reply drafts using the configured Cloudflare model.'}].map(i=><section className="card integration" key={i.name}><span className="metric-icon blue"><Plug size={20}/></span><h2>{i.name}</h2><p>{i.detail}</p>{i.link&&<Link className="btn secondary" href={i.link}>{i.action} <ArrowUpRight size={15}/></Link>}{i.name==='Website enquiry form'&&<button className="btn secondary" onClick={()=>{void navigator.clipboard.writeText(`${window.location.origin}${publicFormPath}`).then(()=>notify('Public form link copied.')).catch(()=>notify('Could not copy the public form link.'));}}>Copy public link</button>}{!i.link&&<span className="badge neutral"><i/> Not connected</span>}</section>)}</div></>}
         {section==='whatsapp'&&<WhatsAppConnections/>}
         {section==='integrations'&&<><WhatsAppConnections/><WidgetSetup notify={notify} organizationId={organizationId}/></>}
         {section==='analytics'&&<AnalyticsDashboard data={data} days={days} setDays={setDays}/>}
-        {section==='leads'&&<section className="card"><div className="list-toolbar"><label className="search-field"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search enquiries"/></label>
+        {section==='leads'&&<><div className="enquiry-snapshot"><div><small>Total enquiries</small><b>{data.leads.length}</b></div><div><small>New</small><b>{data.leads.filter(l=>l.stage==='New').length}</b></div><div><small>Interested</small><b>{data.leads.filter(l=>l.stage==='Interested').length}</b></div><div><small>Converted</small><b>{data.leads.filter(l=>l.stage==='Converted').length}</b></div></div><section className="card enquiry-list-card"><div className="list-toolbar"><label className="search-field"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search enquiries"/></label>
           <select value={stageFilter} onChange={e=>setStageFilter(e.target.value)}><option>All stages</option>{stages.map(s=><option key={s}>{s}</option>)}</select>
           <div className="view-toggle"><button className={view==='list'?'chosen':''} onClick={()=>setView('list')}>List</button><button className={view==='board'?'chosen':''} onClick={()=>setView('board')}>Board</button></div>
           <label className="btn secondary file-label">Import CSV<input type="file" accept=".csv,text/csv" onChange={async e=>{
@@ -356,13 +357,13 @@ export function WorkspaceApp({initial,section,asOf,mode,organizationId,teamRows,
             } catch(error) {notify(error instanceof Error?error.message:'Could not read CSV.');}
             e.target.value='';
           }}/></label>
-          <button className="btn secondary" onClick={()=>exportLeads(matches.leads)}>Export CSV</button></div>
+          <button className="btn secondary" onClick={()=>exportLeads(matches.leads)}>Export CSV</button></div><div className="enquiry-list-heading"><div><b>{stageFilter==='All stages'?'All enquiries':stageFilter+' enquiries'}</b><small>{matches.leads.filter(l=>stageFilter==='All stages'||l.stage===stageFilter).length} records</small></div><span>Most recent first</span></div>
           {view==='list'?<LeadTable leads={matches.leads.filter(l=>stageFilter==='All stages'||l.stage===stageFilter)} onView={l=>setSelectedLead(l.id)}/>:
           <div className="pipeline">{stages.filter(s=>stageFilter==='All stages'||s===stageFilter).map(s=><div className="pipeline-column" key={s}><h3>{s}</h3>{matches.leads.filter(l=>l.stage===s).map(l=><button key={l.id} onClick={()=>setSelectedLead(l.id)}><b>{l.name}</b><small>{l.program||'General enquiry'}</small></button>)}</div>)}</div>}
-        </section>}
+        </section></>}
         {collection&&collection!=='org'&&collection!=='leads'&&section!=='knowledge'&&section!=='team'&&<section className="card record-list">
-          {section==='tasks'&&<div className="list-toolbar"><label className="plan-mode">Show follow-ups<select value={taskFilter} onChange={e=>setTaskFilter(e.target.value)}>{['All','Due today','Overdue','Completed'].map(f=><option key={f}>{f}</option>)}</select></label></div>}
-          {section==='automations'&&<p className="info-note">Rules are saved as drafts. A background worker is required to run them.</p>}
+          {section==='tasks'&&<><div className="followup-snapshot"><div><small>All follow-ups</small><b>{data.tasks.length}</b></div><div><small>Due today</small><b>{data.tasks.filter(t=>!t.done&&indiaDateKey(t.due)===indiaDateKey(asOf)).length}</b></div><div><small>Overdue</small><b>{data.tasks.filter(t=>!t.done&&indiaDateKey(t.due)<indiaDateKey(asOf)).length}</b></div><div><small>Completed</small><b>{data.tasks.filter(t=>t.done).length}</b></div></div><div className="list-toolbar followup-toolbar"><label className="plan-mode">Show follow-ups<select value={taskFilter} onChange={e=>setTaskFilter(e.target.value)}>{['All','Due today','Overdue','Completed'].map(f=><option key={f}>{f}</option>)}</select></label></div></>}
+          {section==='automations'&&<p className="info-note"><Workflow size={15}/> These rules are saved for your institute. Automatic execution needs the background service to be enabled.</p>}
           
           {visibleRows.map(row=><div className="record-row" key={row.id}><div><h3>{rowTitle(row)}</h3><p>{rowDetail(row)}</p></div><div className="row-actions">
             {section==='tasks'&&'done' in row&&<button className="btn secondary" disabled={pending} onClick={()=>start(async()=>{
