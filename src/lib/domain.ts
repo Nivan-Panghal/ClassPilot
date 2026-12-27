@@ -17,7 +17,7 @@ export type Message = {
   sender: string;
   created: string;
   providerId?: string;
-  status?: string;
+  status?: string;\n  statusUpdatedAt?: string;
 };
 export type WhatsAppWebhookEventRecord = { eventKey: string; kind: 'message'|'status'; receivedAt: string };
 export type WhatsAppPendingMessageStatus = { providerMessageId: string; status: string; timestamp: string };
