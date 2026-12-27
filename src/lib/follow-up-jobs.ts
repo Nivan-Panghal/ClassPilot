@@ -1,5 +1,7 @@
 import 'server-only';
 import { buildSupabaseHeaders } from '@/lib/supabase-headers';
+import { followUpRunAt } from '@/lib/follow-up-date';
+export { followUpRunAt };
 function config(serviceRole=false) {
  const url=(process.env.NEXT_PUBLIC_SUPABASE_URL||process.env.SUPABASE_URL||'').replace(/\/$/,'');
  const key=serviceRole?(process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY||''):(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY||process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||'');
@@ -11,11 +13,6 @@ async function rpc<T>(name:string,args:Record<string,unknown>,accessToken?:strin
  const response=await fetch(url+'/rest/v1/rpc/'+name,{method:'POST',headers:{...buildSupabaseHeaders(key,serviceRole?(key.startsWith('sb_secret_')?undefined:key):(accessToken||undefined)),'Content-Type':'application/json'},body:JSON.stringify(args),cache:'no-store'});
  if(!response.ok)throw new Error('Follow-up queue request failed ('+response.status+').');
  return response.json() as Promise<T>;
-}
-export function followUpRunAt(date:string){
- const parsed=new Date(date+'T09:00:00+05:30');
- if(Number.isNaN(parsed.getTime()))throw new Error('Invalid follow-up date.');
- return new Date(Math.max(parsed.getTime(),Date.now())).toISOString();
 }
 export async function scheduleFollowUpJob(accessToken:string,organizationId:string,taskId:string,dueAt:string){
  return rpc<boolean>('classpilot_schedule_follow_up',{target_organization:organizationId,target_task_id:taskId,target_due_at:dueAt},accessToken);
