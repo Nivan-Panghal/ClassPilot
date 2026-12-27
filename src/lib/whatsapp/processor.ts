@@ -100,7 +100,8 @@ export async function processWhatsAppEvents(events: ParsedWhatsAppEvent[], organ
             }
           }
           if (priorStatusIndex >= 0) {
-            message.status = pendingStatuses[priorStatusIndex].status;\n            message.statusUpdatedAt = pendingStatuses[priorStatusIndex].timestamp;
+            message.status = pendingStatuses[priorStatusIndex].status;
+            message.statusUpdatedAt = pendingStatuses[priorStatusIndex].timestamp;
             for (let index = pendingStatuses.length - 1; index >= 0; index -= 1) {
               if (pendingStatuses[index].providerMessageId === event.providerMessageId) pendingStatuses.splice(index, 1);
             }
