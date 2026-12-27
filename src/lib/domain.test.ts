@@ -22,7 +22,8 @@ it('derives setup progress from workspace data',()=>{
 
 describe('enquiry CSV import mapping',()=>{
   it('accepts common headers, case differences and a UTF-8 BOM',()=>{
-    const rows=parseLeadCsv('\\uFEFFFull Name,Email,Mobile,Course,Status,Owner\\r\\nAsha,asha@example.com, +91 98765 43210,Mathematics,Interested,Sam');
+    const csv=[String.fromCharCode(0xfeff)+'Full Name,Email,Mobile,Course,Status,Owner','Asha,asha@example.com, +91 98765 43210,Mathematics,Interested,Sam'].join(String.fromCharCode(13,10));
+    const rows=parseLeadCsv(csv);
     expect(rows).toEqual([{
       name:'Asha',email:'asha@example.com',phone:' +91 98765 43210',program:'Mathematics',
       source:'Other',stage:'Interested',assigned:'Sam',notes:'',currentClass:'',targetExam:'',
@@ -30,9 +31,9 @@ describe('enquiry CSV import mapping',()=>{
     }]);
   });
   it('rejects a file without a name column',()=>{
-    expect(()=>parseLeadCsv('Email,Phone\\na@example.com,1234567890')).toThrow('name');
+    expect(()=>parseLeadCsv(['Email,Phone','a@example.com,1234567890'].join(String.fromCharCode(10))).toThrow('name');
   });
   it('rejects rows with more values than the header',()=>{
-    expect(()=>parseLeadCsv('Name,Email\\nAsha,a@example.com,unexpected')).toThrow('row 2');
+    expect(()=>parseLeadCsv(['Name,Email','Asha,a@example.com,unexpected'].join(String.fromCharCode(10))).toThrow('row 2');
   });
 });
