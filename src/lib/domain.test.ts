@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { answerFromKnowledge, setupSteps, type Workspace } from './domain';
-import { formatCsv, parseCsv } from './csv';
+import { formatCsv, parseCsv, parseLeadCsv } from './csv';
 
 describe('development knowledge matcher',()=>{
   const knowledge=[{id:'1',question:'What are the fees?',answer:'The fee is 100.',enabled:1},{id:'2',question:'When is enrollment?',answer:'September.',enabled:0}];
@@ -18,4 +18,21 @@ describe('CSV',()=>{
 it('derives setup progress from workspace data',()=>{
   const workspace:Workspace={org:{name:'Test',type:'Institute',description:'',location:'',email:'test@example.com',website:'',timezone:'UTC',language:'English',assistantName:'Assistant'},leads:[],programs:[],tasks:[],knowledge:[],team:[],conversations:[],messages:[],rules:[]};
   expect(setupSteps(workspace).filter(s=>s.done).map(s=>s.label)).toEqual(['Configure institute']);
+});
+
+describe('enquiry CSV import mapping',()=>{
+  it('accepts common headers, case differences and a UTF-8 BOM',()=>{
+    const rows=parseLeadCsv('\\uFEFFFull Name,Email,Mobile,Course,Status,Owner\\r\\nAsha,asha@example.com, +91 98765 43210,Mathematics,Interested,Sam');
+    expect(rows).toEqual([{
+      name:'Asha',email:'asha@example.com',phone:' +91 98765 43210',program:'Mathematics',
+      source:'Other',stage:'Interested',assigned:'Sam',notes:'',currentClass:'',targetExam:'',
+      preferredBatch:'',admissionTimeline:'',
+    }]);
+  });
+  it('rejects a file without a name column',()=>{
+    expect(()=>parseLeadCsv('Email,Phone\\na@example.com,1234567890')).toThrow('name');
+  });
+  it('rejects rows with more values than the header',()=>{
+    expect(()=>parseLeadCsv('Name,Email\\nAsha,a@example.com,unexpected')).toThrow('row 2');
+  });
 });
