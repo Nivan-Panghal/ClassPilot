@@ -26,16 +26,16 @@ import { BRAND } from '@/lib/brand';
 const nav: {title:string; items:{id:Section;label:string;icon:LucideIcon}[]}[] = [
   {title:'Workspace',items:[
     {id:'overview',label:'Overview',icon:LayoutDashboard},{id:'inbox',label:'Messages',icon:Inbox},
-    {id:'leads',label:'Enquiries',icon:UsersRound},{id:'programs',label:'Courses & programs',icon:BookOpen},
+    {id:'leads',label:'Enquiries',icon:UsersRound},{id:'programs',label:'Courses',icon:BookOpen},
     {id:'tasks',label:'Follow-ups',icon:ListTodo}
   ]},
   {title:'Tools',items:[
-    {id:'assistant',label:'Reply assistant',icon:Sparkles},{id:'knowledge',label:'Institute information',icon:LibraryBig},
+    {id:'assistant',label:'Assistant',icon:Sparkles},{id:'knowledge',label:'Institute information',icon:LibraryBig},
     {id:'automations',label:'Automations',icon:Workflow},{id:'analytics',label:'Reports',icon:ChartNoAxesCombined}
   ]},
   {title:'Manage',items:[
     {id:'team',label:'Your team',icon:UserRound},{id:'integrations',label:'Connections',icon:Plug},
-    {id:'settings',label:'Institute settings',icon:Settings2},{id:'operations',label:'Data & activity',icon:SlidersHorizontal}
+    {id:'settings',label:'Institute settings',icon:Settings2},{id:'operations',label:'Data & history',icon:SlidersHorizontal}
   ]}
 ];
 const labelFor = (id:Section) => id==='setup'?'Getting started':id==='whatsapp'?'WhatsApp connection':nav.flatMap(g=>g.items).find(i=>i.id===id)?.label ?? 'Overview';
@@ -192,7 +192,7 @@ function InboxPanel({data,onSaved,notify}:{data:Workspace;onSaved:(d:Workspace)=
   const [followUpNote,setFollowUpNote]=useState('');
   const [pending,start]=useTransition();
   const chat=data.conversations.find(c=>c.id===selected);
-  const chats=data.conversations.filter(c=>(filter==='All'||c.channel===filter)&&`${c.name} ${c.channel} ${c.status}`.toLowerCase().includes(query.toLowerCase())).sort((a,b)=>b.updated.localeCompare(a.updated));
+  const chats=data.conversations.filter(c=>(filter==='All'||c.channel===filter||c.status===filter)&&`${c.name} ${c.channel} ${c.status}`.toLowerCase().includes(query.toLowerCase())).sort((a,b)=>b.updated.localeCompare(a.updated));
   const body=drafts[selected]??'';
   const setBody=(value:string)=>setDrafts(previous=>({...previous,[selected]:value}));
   const lastVisitorMessage=data.messages.filter(m=>m.conversation===selected&&m.sender==='Visitor').at(-1);
@@ -209,7 +209,7 @@ function InboxPanel({data,onSaved,notify}:{data:Workspace;onSaved:(d:Workspace)=
     });
   }
   return <section className="messages-workspace"><div className="messages-summary"><div><b>{data.conversations.length} conversations</b><small>Messages from your website and WhatsApp number</small></div><div className="messages-counts"><span>{data.conversations.filter(c=>c.status==='Open').length} open</span><span>{data.conversations.filter(c=>c.status==='Pending').length} pending</span><span>{data.conversations.filter(c=>c.status==='Resolved').length} resolved</span></div></div><div className="inbox-layout card">
-    <div className="conversation-list"><div className="inbox-list-head"><b>Conversations</b><span>{chats.length}</span></div><label className="search-field inbox-search"><Search size={15}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find a conversation"/></label><div className="inbox-filter"><select aria-label="Filter messages by channel" value={filter} onChange={e=>setFilter(e.target.value)}><option>All</option><option>Website</option><option>WhatsApp</option></select></div>
+    <div className="conversation-list"><div className="inbox-list-head"><b>Conversations</b><span>{chats.length}</span></div><label className="search-field inbox-search"><Search size={15}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find a conversation"/></label><div className="inbox-filter"><select aria-label="Filter messages by channel" value={filter} onChange={e=>setFilter(e.target.value)}><option>All</option><option>Open</option><option>Pending</option><option>Resolved</option><option>Website</option><option>WhatsApp</option></select></div>
       {chats.map((c,i)=><button key={c.id} className={`chat-row ${selected===c.id?'selected':''}`} onClick={()=>{setSelected(c.id);setSuggestionFor('');}}><Avatar name={c.name} index={i}/><span><b>{c.name}</b><small>{c.channel} · {c.status}</small></span></button>)}
       {!chats.length&&<div className="inbox-empty"><MessagesSquare size={22}/><b>{query?'No matching conversations':'No conversations yet'}</b><small>{query?'Try another name or channel.':'New website and WhatsApp enquiries will appear here.'}</small></div>}
     </div>
@@ -261,7 +261,7 @@ const descriptions:Partial<Record<Section,string>> = {
   inbox:'Read and reply to messages from prospective students in one place.',leads:'Keep every prospective student enquiry moving towards the next step.',
   programs:'Keep your courses, batches and program details in one place.',tasks:'See who needs a reply, what is due and what your team has completed.',
   assistant:'Preview helpful replies using information your institute has approved.',knowledge:'Add and review course, fee, admission and policy information.',
-  automations:'Organize the rules you want to automate.',analytics:'See where enquiries come from and how admissions are progressing.',
+  automations:'Set up rules for routine follow-up work.',analytics:'See where enquiries come from and how admissions are progressing.',
   team:'Invite colleagues and choose what they can manage.',integrations:'Connect your institute website, WhatsApp and other tools.',
   settings:'Keep your institute details and preferences up to date.',operations:'Download your institute data and review important account activity.'
 };
