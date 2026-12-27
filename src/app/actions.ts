@@ -346,11 +346,11 @@ export async function importLeads(rows:Record<string,string>[]) {
     let skipped=0;
     await updateWorkspace(data=>{
       const emails=new Set(data.leads.map(lead=>lead.email.trim().toLowerCase()).filter(Boolean));
-      const phones=new Set(data.leads.map(lead=>lead.phone.replace(/\\D/g,'')).filter(phone=>phone.length>=7));
+      const phones=new Set(data.leads.map(lead=>lead.phone.replace(/\D/g,'')).filter(phone=>phone.length>=7));
       const now=new Date().toISOString();
       for(const row of parsed.data) {
         const email=row.email.trim().toLowerCase();
-        const phone=row.phone.replace(/\\D/g,'');
+        const phone=row.phone.replace(/\D/g,'');
         if((email&&emails.has(email))||(phone.length>=7&&phones.has(phone))) {
           skipped+=1;
           continue;
