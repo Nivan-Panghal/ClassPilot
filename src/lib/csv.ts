@@ -35,7 +35,7 @@ const LEAD_CSV_ALIASES: Record<string,string> = {
 export function parseLeadCsv(input:string):Record<string,string>[] {
   const [rawHeader,...lines]=parseCsv(input);
   if(!rawHeader?.length) throw new Error('The CSV file is empty.');
-  const header=rawHeader.map(value=>value.replace(/^\\uFEFF/,'').trim().toLowerCase().replace(/[ -]+/g,'_'));
+  const header=rawHeader.map(value=>(value.charCodeAt(0)===0xfeff?value.slice(1):value).trim().toLowerCase().replace(/[ -]+/g,'_'));
   const mapped=header.map(value=>LEAD_CSV_ALIASES[value]??(LEAD_CSV_FIELDS.has(value)?value:''));
   if(!mapped.includes('name')) throw new Error('CSV must include a name or full name column.');
   if(mapped.every(value=>!value)) throw new Error('No supported enquiry columns were found.');
