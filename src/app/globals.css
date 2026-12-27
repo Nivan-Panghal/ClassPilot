@@ -340,23 +340,23 @@ h3 { font-size:15px; font-weight:650 }.record-row p { color:var(--muted); margin
 
 /* Shared product design tokens. Update this palette once to restyle every screen. */
 :root {
- color-scheme:light;
- --color-canvas:#F7F8F5; --color-sidebar:#FFFFFF; --color-surface:#FFFFFF;
- --color-surface-soft:#F0F4F0; --color-surface-deep:#E9F0EB;
- --color-border:#E2EAE4; --color-border-strong:#CFDCD2;
- --color-text:#183330; --color-text-secondary:#425D56; --color-muted:#71857D;
- --color-primary:#173C3A; --color-primary-hover:#245C55;
- --color-primary-soft:#E7F0EB; --color-primary-tint:#D4E6DD;
- --color-primary-muted:#7AA69A; --color-primary-text:#2D7770;
- --color-mint:#BCE8D5; --color-mint-soft:#E6F5ED;
- --color-success:#28735C; --color-success-soft:#E4F3EB;
- --color-warning:#95631E; --color-warning-soft:#FBF1DD;
- --color-danger:#B94A56; --color-danger-soft:#FBEAEC;
- --color-violet:#705B91; --color-violet-soft:#F0EBF7;
- --color-on-primary:#FFFFFF; --color-success-border:#C8E5D5; --color-violet-border:#DED5EB; --color-danger-border:#F0CDD1;
+ color-scheme:dark;
+ --color-canvas:#090D0C; --color-sidebar:#0D1412; --color-surface:#121C19;
+ --color-surface-soft:#17231F; --color-surface-deep:#1D302A;
+ --color-border:#263B34; --color-border-strong:#365348;
+ --color-text:#F3F8F5; --color-text-secondary:#C1D1C9; --color-muted:#8FA69B;
+ --color-primary:#8ADBC5; --color-primary-hover:#A4E8D4;
+ --color-primary-soft:#183B32; --color-primary-tint:#214A3D;
+ --color-primary-muted:#78998B; --color-primary-text:#A5E9D4;
+ --color-mint:#8ADBC5; --color-mint-soft:#1B3B31;
+ --color-success:#8ADBC5; --color-success-soft:#1B3B31;
+ --color-warning:#E9BD75; --color-warning-soft:#3A2D1B;
+ --color-danger:#F08D96; --color-danger-soft:#3B2025;
+ --color-violet:#C2A8EE; --color-violet-soft:#302641;
+ --color-on-primary:#0A1713; --color-success-border:#315C49; --color-violet-border:#514268; --color-danger-border:#63343B;
  --font-size-display:clamp(30px,3vw,40px); --font-size-title:18px; --font-size-body:14px; --font-size-small:13px; --font-size-caption:11px;
- --overlay:rgb(24 51 48 / .42); --shadow-soft:0 8px 28px rgb(28 57 48 / .07);
- --shadow-pop:0 18px 54px rgb(28 57 48 / .16);
+ --overlay:rgb(0 0 0 / .72); --shadow-soft:0 8px 28px rgb(0 0 0 / .24);
+ --shadow-pop:0 18px 54px rgb(0 0 0 / .55);
  --font-sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
  --radius-sm:8px;--radius-md:12px;--radius-lg:16px;--radius-xl:22px;
  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;
@@ -369,9 +369,9 @@ body{font-size:14px;line-height:1.5}
 ::selection{background:var(--color-mint);color:var(--color-primary)}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--color-mint);outline-offset:2px}
 .card{border-radius:var(--radius-lg);box-shadow:var(--shadow-soft)}
-.sidebar{background:var(--color-sidebar);box-shadow:3px 0 18px rgb(24 51 48 / .025)}
+.sidebar{background:var(--color-sidebar);box-shadow:3px 0 18px rgb(0 0 0 / .24)}
 .brand{color:var(--color-primary);letter-spacing:-.8px}
-.brand-mark{background:linear-gradient(145deg,var(--color-primary-text),var(--color-primary));box-shadow:0 5px 16px rgb(23 60 58 / .18)}
+.brand-mark{background:linear-gradient(145deg,var(--color-primary-text),var(--color-primary));box-shadow:0 5px 16px rgb(0 0 0 / .42)}
 .workspace-switch{background:var(--color-surface-soft);border-color:var(--color-border)}
 .org-mark{background:var(--color-primary-soft);color:var(--color-primary)}
 .nav-title{color:var(--color-muted);letter-spacing:1.1px}
@@ -380,7 +380,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .nav-item.active{color:var(--color-primary);background:var(--color-primary-soft);box-shadow:inset 3px 0 var(--color-primary-text)}
 .nav-item.active svg{color:var(--color-primary-text)}
 .nav-item em{background:var(--color-mint-soft);border-color:var(--color-border);color:var(--color-primary)}
-.topbar{background:rgb(255 255 255 / .92);backdrop-filter:blur(14px)}
+.topbar{background:rgb(13 20 18 / .94);backdrop-filter:blur(14px)}
 .crumb b{color:var(--color-primary)}
 .search-trigger,.range,.search-field{background:var(--color-surface);border-color:var(--color-border)}
 .icon-btn{color:var(--color-muted)}
@@ -463,7 +463,7 @@ input::placeholder,textarea::placeholder{color:var(--color-muted)}
 .marketing-proof{display:flex;gap:18px;flex-wrap:wrap;margin-top:23px;color:var(--color-muted);font-size:12px}
 .marketing-proof span{display:flex;align-items:center;gap:6px}.marketing-proof svg{color:var(--color-success)}
 .marketing-visual{padding:12px 0 60px}
-.marketing-window{overflow:hidden;border:1px solid var(--color-border-strong);border-radius:20px;background:var(--color-surface);box-shadow:0 25px 70px rgb(23 60 58 / .12)}
+.marketing-window{overflow:hidden;border:1px solid var(--color-border-strong);border-radius:20px;background:var(--color-surface);box-shadow:0 25px 70px rgb(0 0 0 / .5)}
 .marketing-window-bar{height:42px;display:flex;align-items:center;gap:7px;padding:0 16px;border-bottom:1px solid var(--color-border);background:var(--color-surface-soft)}
 .marketing-window-bar>span{width:8px;height:8px;border-radius:50%;background:var(--color-border-strong)}
 .marketing-window-bar b{margin-left:8px;color:var(--color-muted);font-size:11px;font-weight:600}
@@ -498,7 +498,7 @@ input::placeholder,textarea::placeholder{color:var(--color-muted)}
 .marketing-how>div{max-width:470px}.marketing-how ol{list-style:none;margin:0;padding:0;display:grid;gap:0}
 .marketing-how li{display:grid;grid-template-columns:130px 1fr;gap:18px;padding:16px 0;border-bottom:1px solid var(--color-border)}
 .marketing-how li b{color:var(--color-primary)}.marketing-how li span{color:var(--color-muted);font-size:13px;line-height:1.55}
-.marketing-cta{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:28px;border:1px solid var(--color-border);border-radius:18px;background:linear-gradient(120deg,var(--color-primary-soft),var(--color-mint-soft))}
+.marketing-cta{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:28px;border:1px solid var(--color-border);border-radius:18px;background:linear-gradient(120deg,var(--color-surface-soft),var(--color-primary-soft))}
 .marketing-cta h2{font-size:28px;margin:0 0 7px}.marketing-cta p{font-size:13px}
 .marketing-home footer{display:flex;align-items:center;gap:22px;padding:28px 0 10px;font-size:12px}
 .marketing-home footer span{margin-right:auto}
@@ -527,3 +527,34 @@ h2{font-size:var(--font-size-title)}
 .dialog{border-radius:var(--radius-xl);padding:var(--space-6)}
 input,textarea,select{border-radius:var(--radius-sm)}
 @media(max-width:600px){.content{padding:var(--space-6) 14px 35px}.dialog{padding:var(--space-4)}}
+
+
+/* Dark-first KursoFlow identity: shared tokens keep every workspace screen consistent. */
+:root{color-scheme:dark}
+html,body{background:var(--color-canvas);color:var(--color-text)}
+.app-shell,.main-shell{background:var(--color-canvas)}
+.sidebar{background:var(--color-sidebar);border-color:var(--color-border)}
+.topbar{background:rgb(13 20 18 / .94);border-color:var(--color-border)}
+.workspace-switch,.search-trigger,.range,.search-field,.view-toggle{background:var(--color-surface-soft);border-color:var(--color-border)}
+.card,.dialog,.marketing-window,.marketing-stat-row article{background:var(--color-surface);border-color:var(--color-border)}
+.metric strong,.marketing-stat-row b{color:var(--color-text)}
+.primary{background:var(--color-primary);border-color:var(--color-primary);color:var(--color-on-primary)}
+.primary:hover{background:var(--color-primary-hover);border-color:var(--color-primary-hover);color:var(--color-on-primary)}
+.secondary{background:var(--color-surface-soft);border-color:var(--color-border-strong);color:var(--color-text)}
+.secondary:hover,.nav-item:hover,.chat-row:hover{background:var(--color-primary-soft);color:var(--color-text)}
+.nav-item.active{background:var(--color-primary-soft);color:var(--color-primary-text)}
+input,textarea,select{background:var(--color-surface-soft);color:var(--color-text);border-color:var(--color-border-strong)}
+input::placeholder,textarea::placeholder{color:var(--color-muted)}
+th{background:var(--color-surface-soft);color:var(--color-muted)}
+th,td{border-bottom-color:var(--color-border)}
+.pipeline-column,.pipeline-column button{background:var(--color-surface-soft);border-color:var(--color-border)}
+.message{background:var(--color-surface-soft);color:var(--color-text)}
+.message.outgoing{background:var(--color-primary-soft);color:var(--color-text)}
+.suggestion-card{background:var(--color-primary-soft);border-color:var(--color-border)}
+.enquiry-page{background:radial-gradient(ellipse at 15% 15%,var(--color-primary-soft),transparent 46%),var(--color-canvas)}
+.marketing-hero h1,.marketing-brand,.marketing-window-sidebar,.marketing-how li b{color:var(--color-text)}
+.marketing-cta{background:linear-gradient(120deg,var(--color-surface-soft),var(--color-primary-soft));border-color:var(--color-border)}
+.marketing-window-bar{background:var(--color-surface-soft);border-color:var(--color-border)}
+.marketing-window-sidebar,.marketing-window-lower>div{border-color:var(--color-border)}
+.marketing-window-sidebar i,.marketing-window-lower span{background:var(--color-surface-deep)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
