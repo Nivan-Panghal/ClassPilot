@@ -172,22 +172,8 @@ The reply must be concise, polite, natural, and in the student's language when p
       }),
     }).safeParse(parsed);
     if(!result.success) return {ok:false as const,error:'AI returned an incomplete response. Try again.'};
-    let qualificationUpdated=false;
-    if(lead) {
-      await updateWorkspace(data=>{
-        const current=data.leads.find(item=>item.id===lead.id);
-        if(!current) return;
-        for(const key of ['currentClass','targetExam','preferredBatch','admissionTimeline'] as const) {
-          const extracted=result.data.qualification[key];
-          if(extracted && !current[key]?.trim()) {
-            current[key]=extracted;
-            qualificationUpdated=true;
-          }
-        }
-        if(qualificationUpdated) recordActivity(data,current.id,'qualification','Lead qualification updated','AI identified new admissions details for staff review.');
-      });
-    }
-    return {ok:true as const,draft:result.data.replyDraft,qualificationUpdated,qualification:result.data.qualification};
+    const qualificationHasSuggestions=Object.values(result.data.qualification).some(value=>Boolean(value.trim()));
+    return {ok:true as const,draft:result.data.replyDraft,qualificationUpdated:false,qualification:result.data.qualification,qualificationHasSuggestions};
   } catch (error) {
     console.error('[ai-draft] Provider request failed.',{provider,errorType:error instanceof Error?error.name:'unknown'});
     return {ok:false as const,error:'Could not generate an AI draft. Check the configured AI provider and try again.'};
