@@ -10,6 +10,7 @@ This repository has accumulated SQL scripts from several independently developed
 | `004_tenant_runtime_rpc.sql` | Authenticated tenant read/write RPCs | 003 |
 | `005_role_enforced_workspace_writes.sql` | Role enforcement for workspace writes | 003 and 004 |
 | `006_team_invitations_and_membership.sql` | Staff invitations, membership trigger and team administration | 003; apply after 005 in the current rollout |
+| `012_team_security_audit.sql` | Database-side audit events for team invitations, acceptance, role changes, additions and removals | 003, team-invitation 006, and 010 |
 
 ## Independent feature additions
 
