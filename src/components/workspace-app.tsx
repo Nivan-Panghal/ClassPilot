@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { stages, setupSteps, answerFromKnowledge, type Workspace, type Section } from '@/lib/domain';
 import { saveRecord, removeRecord, addMessage, sendWhatsAppMessage, generateAiReply, updateConversation, createFollowUp, importLeads } from '@/app/actions';
-import { parseCsv, formatCsv } from '@/lib/csv';
+import { parseLeadCsv, formatCsv } from '@/lib/csv';
 import { INDIA_TIME_ZONE, formatIndiaDate, indiaDateKey, isDueTodayOrOverdue } from '@/lib/dates';
 import { WhatsAppConnections } from './whatsapp-connections';
 import { suggestReply } from '@/lib/reply-suggestions';
@@ -350,10 +350,9 @@ export function WorkspaceApp({initial,section,asOf,mode,organizationId,teamRows,
           <label className="btn secondary file-label">Import CSV<input type="file" accept=".csv,text/csv" onChange={async e=>{
             const file=e.target.files?.[0]; if(!file) return;
             try {
-              const [header,...lines]=parseCsv(await file.text());
-              if(!header?.includes('name')) throw new Error('CSV must include a name column.');
-              const rows=lines.map(line=>({name:'',email:'',phone:'',program:'',source:'Other',stage:'New',assigned:'',notes:'',...Object.fromEntries(header.map((h,i)=>[h.trim(),line[i]??'']))}));
-              start(async()=>{const r=await importLeads(rows);if(r.ok) saved(r.data);else notify(r.error);});
+              const rows=parseLeadCsv(await file.text());
+              if(!rows.length) throw new Error('The CSV file has no enquiry rows.');
+              start(async()=>{const r=await importLeads(rows);if(r.ok){saved(r.data);notify(`Imported ${r.imported} enquiries; skipped ${r.skipped} duplicates.`);}else notify(r.error);});
             } catch(error) {notify(error instanceof Error?error.message:'Could not read CSV.');}
             e.target.value='';
           }}/></label>
