@@ -341,12 +341,33 @@ export async function importLeads(rows:Record<string,string>[]) {
   const parsed=z.array(schemas.leads).safeParse(rows);
   if(!parsed.success) return {ok:false as const,error:'Check the CSV columns and required names.'};
   try {
+    const tenant=await getTenantContext();
+    let imported=0;
+    let skipped=0;
     await updateWorkspace(data=>{
+      const emails=new Set(data.leads.map(lead=>lead.email.trim().toLowerCase()).filter(Boolean));
+      const phones=new Set(data.leads.map(lead=>lead.phone.replace(/\D/g,'')).filter(phone=>phone.length>=7));
+      const now=new Date().toISOString();
       for(const row of parsed.data) {
-        if(row.email&&data.leads.some(l=>l.email.toLowerCase()===row.email.toLowerCase())) continue;
-        data.leads.unshift({...row,id:randomUUID(),created:new Date().toISOString()});
+        const email=row.email.trim().toLowerCase();
+        const phone=row.phone.replace(/\D/g,'');
+        if((email&&emails.has(email))||(phone.length>=7&&phones.has(phone))) {
+          skipped+=1;
+          continue;
+        }
+        const lead={...row,id:randomUUID(),created:now};
+        data.leads.unshift(lead);
+        if(email) emails.add(email);
+        if(phone.length>=7) phones.add(phone);
+        recordActivity(data,lead.id,'created','Enquiry imported','Imported from a CSV file.');
+        imported+=1;
+      }
+      if(tenant&&imported) {
+        const events=data.auditEvents??(data.auditEvents=[]);
+        events.unshift({id:randomUUID(),actor:tenant.user.email??'Workspace member',role:tenant.role,action:'record.import',entity:'lead',recordId:'bulk',summary:imported+' enquiries imported from CSV; '+skipped+' duplicates skipped.',created:now});
+        if(events.length>5000) events.length=5000;
       }
     });
-    return {ok:true as const,data:await readWorkspace()};
+    return {ok:true as const,data:await readWorkspace(),imported,skipped};
   } catch {return {ok:false as const,error:'Could not import enquiries.'};}
 }
