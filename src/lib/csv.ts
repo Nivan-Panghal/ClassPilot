@@ -27,9 +27,9 @@ const LEAD_CSV_ALIASES: Record<string,string> = {
   status:'stage', enquiry_status:'stage',
   owner:'assigned', assigned_to:'assigned',
   remarks:'notes', comments:'notes',
-  current_class:'currentClass', education_level:'currentClass',
-  target_exam:'targetExam', preferred_batch:'preferredBatch',
-  admission_timeline:'admissionTimeline',
+  currentclass:'currentClass', current_class:'currentClass', education_level:'currentClass',
+  targetexam:'targetExam', target_exam:'targetExam', preferredbatch:'preferredBatch', preferred_batch:'preferredBatch',
+  admissiontimeline:'admissionTimeline', admission_timeline:'admissionTimeline',
 };
 
 export function parseLeadCsv(input:string):Record<string,string>[] {
