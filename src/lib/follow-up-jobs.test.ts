@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { followUpRunAt } from './follow-up-jobs';
+import { followUpRunAt } from './follow-up-date';
 
 describe('follow-up scheduling dates', () => {
   it('schedules reminders for 9:00 AM India time', () => {
-    expect(followUpRunAt('2026-12-27')).toBe('2026-12-27T03:30:00.000Z');
+    expect(followUpRunAt('2099-12-27')).toBe('2099-12-27T03:30:00.000Z');
   });
 
   it('rejects malformed and impossible calendar dates', () => {
