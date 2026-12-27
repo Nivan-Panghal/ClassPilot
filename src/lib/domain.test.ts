@@ -31,9 +31,9 @@ describe('enquiry CSV import mapping',()=>{
     }]);
   });
   it('rejects a file without a name column',()=>{
-    expect(()=>parseLeadCsv(['Email,Phone','a@example.com,1234567890'].join(String.fromCharCode(10))).toThrow('name');
+    expect(()=>parseLeadCsv(['Email,Phone','a@example.com,1234567890'].join(String.fromCharCode(10)))).toThrow('name');
   });
   it('rejects rows with more values than the header',()=>{
-    expect(()=>parseLeadCsv(['Name,Email','Asha,a@example.com,unexpected'].join(String.fromCharCode(10))).toThrow('row 2');
+    expect(()=>parseLeadCsv(['Name,Email','Asha,a@example.com,unexpected'].join(String.fromCharCode(10)))).toThrow('row 2');
   });
 });
