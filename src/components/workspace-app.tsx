@@ -349,6 +349,7 @@ export function WorkspaceApp({initial,section,asOf,mode,organizationId,teamRows,
           <div className="view-toggle"><button className={view==='list'?'chosen':''} onClick={()=>setView('list')}>List</button><button className={view==='board'?'chosen':''} onClick={()=>setView('board')}>Board</button></div>
           <label className="btn secondary file-label">Import CSV<input type="file" accept=".csv,text/csv" onChange={async e=>{
             const file=e.target.files?.[0]; if(!file) return;
+            if(file.size>2*1024*1024){notify('CSV files must be 2 MB or smaller.');e.target.value='';return;}
             try {
               const rows=parseLeadCsv(await file.text());
               if(!rows.length) throw new Error('The CSV file has no enquiry rows.');
