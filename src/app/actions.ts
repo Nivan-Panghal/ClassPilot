@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { readWorkspace, updateWorkspace } from '@/lib/store';
 import { stages, type Workspace } from '@/lib/domain';
 import { INDIA_TIME_ZONE } from '@/lib/dates';
+import { buildLeadCreatedAutomationTasks } from '@/lib/automation-rules';
 import { generateTextWithProvider } from '@/lib/ai/provider';
 import { getTenantContext } from '@/lib/supabase-auth';
 import { buildSupabaseHeaders } from '@/lib/supabase-headers';
@@ -62,14 +63,11 @@ export async function saveRecord(collection: Collection, id: string, fields: Rec
           data.leads.unshift(lead);
           audit('record.create','lead',lead.id,'New enquiry created.');
           recordActivity(data,lead.id,'created','Enquiry created','Added manually by the team.');
-          for(const rule of data.rules.filter(item=>item.enabled&&item.trigger==='Lead created'&&item.action==='create_task')) {
-            const taskId=randomUUID();
-            const delay=Math.max(1,Math.min(720,Number(rule.delayHours)||24));
-            const dueDate=new Date(Date.now()+delay*60*60*1000);
-            const due=new Intl.DateTimeFormat('en-CA',{timeZone:INDIA_TIME_ZONE,year:'numeric',month:'2-digit',day:'2-digit'}).format(dueDate);
-            data.tasks.unshift({id:taskId,title:rule.taskTitle?.trim()||rule.name||('Follow up with '+lead.name),due,priority:'Medium',lead:lead.id,done:0,description:'Automatically created by the "'+rule.name+'" rule.'});
-            automationTaskIds.push(taskId);
-            recordActivity(data,lead.id,'follow_up','Automated follow-up created','Rule: '+rule.name+' · Due '+due);
+          const generatedTasks=buildLeadCreatedAutomationTasks(data.rules,lead,new Date(),randomUUID);
+          for(const task of generatedTasks) {
+            data.tasks.unshift(task);
+            automationTaskIds.push(task.id);
+            recordActivity(data,lead.id,'follow_up','Automated follow-up created','Due '+task.due+' · '+task.title);
           }
         }
         return;
