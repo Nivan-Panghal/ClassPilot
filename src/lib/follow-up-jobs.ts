@@ -10,7 +10,7 @@ function config(serviceRole=false) {
 }
 async function rpc<T>(name:string,args:Record<string,unknown>,accessToken?:string,serviceRole=false):Promise<T>{
  const {url,key}=config(serviceRole);
- const response=await fetch(url+'/rest/v1/rpc/'+name,{method:'POST',headers:{...buildSupabaseHeaders(key,serviceRole?(key.startsWith('sb_secret_')?undefined:key):(accessToken||undefined)),'Content-Type':'application/json'},body:JSON.stringify(args),cache:'no-store'});
+ const response=await fetch(url+'/rest/v1/rpc/'+name,{method:'POST',headers:{...buildSupabaseHeaders(key,serviceRole?(key.startsWith('sb_secret_')?undefined:key):(accessToken||undefined)),'Content-Type':'application/json'},body:JSON.stringify(args),cache:'no-store',signal:AbortSignal.timeout(15000)});
  if(!response.ok)throw new Error('Follow-up queue request failed ('+response.status+').');
  return response.json() as Promise<T>;
 }
