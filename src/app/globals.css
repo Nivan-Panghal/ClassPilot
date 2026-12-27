@@ -611,3 +611,13 @@ th,td{border-bottom-color:var(--color-border)}
 .marketing-window-sidebar,.marketing-window-lower>div{border-color:var(--color-border)}
 .marketing-window-sidebar i,.marketing-window-lower span{background:var(--color-surface-deep)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Stage 9 · Step 7 reporting trend */
+.analytics-trend { margin-bottom:18px; padding:20px; }
+.trend-chart { overflow-x:auto; padding:18px 2px 2px; }
+.trend-bars { min-width:560px; height:170px; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); align-items:end; gap:7px; border-bottom:1px solid var(--border); }
+.trend-column { height:100%; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:5px; }
+.trend-column>span { min-height:13px; color:var(--color-text-secondary); font-size:10px; }
+.trend-column i { display:block; width:min(100%,28px); min-height:3px; border-radius:5px 5px 0 0; background:linear-gradient(180deg,var(--color-primary),var(--color-primary-muted)); }
+.trend-column small { min-height:14px; color:var(--muted); font-size:9px; white-space:nowrap; }
+@media(max-width:700px) { .trend-bars { min-width:640px; } }
