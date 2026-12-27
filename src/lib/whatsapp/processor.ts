@@ -112,13 +112,18 @@ export async function processWhatsAppEvents(events: ParsedWhatsAppEvent[], organ
       } else {
         const existing = data.messages.find((message) => message.providerId === event.providerMessageId);
         if (existing) {
-          existing.status = event.status;
+          if (shouldAdvanceStatus(existing.status, existing.statusUpdatedAt, event.status, event.timestamp)) {
+            existing.status = event.status;
+            existing.statusUpdatedAt = event.timestamp;
+          }
         } else {
-          pendingStatuses.push({
-            providerMessageId: event.providerMessageId,
-            status: event.status,
-            timestamp: event.timestamp,
-          });
+          const pendingIndex = pendingStatuses.findIndex(item => item.providerMessageId === event.providerMessageId);
+          const previous = pendingIndex >= 0 ? pendingStatuses[pendingIndex] : undefined;
+          if (shouldAdvanceStatus(previous?.status, previous?.timestamp, event.status, event.timestamp)) {
+            const next = { providerMessageId: event.providerMessageId, status: event.status, timestamp: event.timestamp };
+            if (pendingIndex >= 0) pendingStatuses[pendingIndex] = next;
+            else pendingStatuses.push(next);
+          }
         }
       }
       processed += 1;
