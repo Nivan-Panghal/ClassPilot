@@ -21,7 +21,8 @@ This repository has accumulated SQL scripts from several independently developed
 | `008_whatsapp_webhook_routing.sql` | Server-only phone-number-to-institute routing RPC | 007 |
 | `009_durable_follow_up_jobs.sql` | Durable scheduled follow-up queue, atomic claiming and bounded retries | 003, 004 and 005 |
 | `010_automated_audit_retention.sql` | Tenant-wide scheduled audit-event retention cleanup | 003 and 004; run after 009 |
-
+| `011_follow_up_retry_recovery.sql` | Re-queue open follow-ups and recover jobs abandoned during their final attempt | 009 |
+ 
 The public enquiry and team invitation scripts both have the `006_` prefix but create different objects. They may be applied independently after their prerequisites. The public enquiry SQL is required only if the corresponding table and RPCs are not already installed.
 
 ## Historical local-development scripts
@@ -33,7 +34,7 @@ The public enquiry and team invitation scripts both have the `006_` prefix but c
 
 1. Back up the database before schema changes.
 2. Check whether a feature's tables and RPCs already exist before applying its SQL.
-3. Apply each feature script once, after its listed prerequisites.
+3. Apply each feature script once, after its listed prerequisites. Migration 011 is a source-tracked recovery update to functions introduced by 009; if it has already been applied, do not re-run it just for this documentation update.
 4. Never drop or recreate tenant tables to resolve a filename/order issue.
 5. Keep this inventory updated whenever a new SQL script is added. New migrations should use the next unused global number and have a single unambiguous filename.
 6. Do not share database connection strings, Supabase secret keys or service-role keys in issues, code or chat.
