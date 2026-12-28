@@ -36,6 +36,6 @@ npm run build
 
 Read [the migration inventory](docs/MIGRATIONS.md) before applying SQL. Do not execute scripts solely by sorting their filenames; two historical feature migrations share the `006_` prefix.
 
-## Project status
+## Production readiness
 
-The product is still under active development. A green CI run verifies automated code checks, not live Meta delivery, production email, backups, billing, monitoring or end-to-end behavior against a real institute account. Complete the remaining feature work, full redesign and production-readiness review before onboarding real institutes or storing live student data.
+Use [the launch checklist](docs/LAUNCH_CHECKLIST.md) before production onboarding. The product remains under active development. A green CI run verifies automated code checks, not live Meta delivery, production email, backups, monitoring, billing or end-to-end behavior against a real institute account. Complete the full product test and operational review before onboarding real institutes or storing live student data.
