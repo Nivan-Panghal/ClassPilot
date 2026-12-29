@@ -13,10 +13,14 @@ import { generateTextWithProvider } from '@/lib/ai/provider';
 import { readWorkspace, updateWorkspace } from '@/lib/store';
 
 async function authorizeKnowledgeAction() {
-  const tenant = await getTenantContext();
-  if (!tenant) return { ok: false as const, error: 'Sign in required.' };
-  if (!canManageKnowledge(tenant.role)) return { ok: false as const, error: 'Only institute owners, admins and managers can manage Knowledge Hub content.' };
-  return { ok: true as const };
+  try {
+    const tenant = await getTenantContext();
+    if (!tenant) return { ok: false as const, error: 'Sign in required.' };
+    if (!canManageKnowledge(tenant.role)) return { ok: false as const, error: 'Only institute owners, admins and managers can manage Knowledge Hub content.' };
+    return { ok: true as const };
+  } catch {
+    return { ok: false as const, error: 'Could not verify institute permissions. Please sign in again.' };
+  }
 }
 
 const MAX_SITE_PAGES = 8;
@@ -156,28 +160,36 @@ async function saveSource(name:string,type:'website'|'document',content:string,u
   }catch{return {ok:false as const,error:'Could not import this source. Check the AI provider and try again.'};}
 }
 export async function importKnowledgeText(name:string,content:string) {
+  const authorization=await authorizeKnowledgeAction();
+  if(!authorization.ok)return authorization;
   const valid=z.object({name:z.string().trim().min(1).max(180),content:z.string().min(80).max(MAX_SITE_TEXT)}).safeParse({name,content});
   if(!valid.success)return {ok:false as const,error:'Choose a text document under 100 KB.'};
   return saveSource(valid.data.name,'document',valid.data.content);
 }
 
 export async function importKnowledgeFile(name:string,file:File) {
- if(!(file instanceof File)||file.size<1||file.size>5*1024*1024)return {ok:false as const,error:'Choose a supported document under 5 MB.'};
- const extension=name.toLowerCase().split('.').pop()||'';
+  const authorization=await authorizeKnowledgeAction();
+  if(!authorization.ok)return authorization;
+ const validName=z.string().trim().min(1).max(180).safeParse(name);
+ if(!validName.success||!(file instanceof File)||file.size<1||file.size>5*1024*1024)return {ok:false as const,error:'Choose a supported document under 5 MB.'};
+ const cleanName=validName.data;
+ const extension=cleanName.toLowerCase().split('.').pop()||'';
  try {
   if(['txt','md','csv'].includes(extension)){
    const content=await file.text(),valid=z.string().min(80).max(MAX_SITE_TEXT).safeParse(content);
    if(!valid.success)return {ok:false as const,error:'Not enough readable text was found, or the document exceeds 100 KB.'};
-   return saveSource(name,'document',valid.data);
+   return saveSource(cleanName,'document',valid.data);
   }
   const buffer=Buffer.from(await file.arrayBuffer());
   const content=extension==='pdf'?await extractPdfText(buffer):extension==='docx'?extractDocxText(buffer):null;
   if(content===null)return {ok:false as const,error:'Supported formats are PDF, DOCX, TXT, Markdown and CSV.'};
-  return saveSource(name,'document',content);
+  return saveSource(cleanName,'document',content);
  }catch(error){return {ok:false as const,error:error instanceof Error?error.message:'Could not read this document.'};}
 }
 
 export async function importKnowledgeWebsite(input:string) {
+  const authorization=await authorizeKnowledgeAction();
+  if(!authorization.ok)return authorization;
   const valid=z.string().trim().url().max(2048).safeParse(input);
   if(!valid.success)return {ok:false as const,error:'Enter a valid website URL.'};
   try {
@@ -191,15 +203,19 @@ export async function importKnowledgeWebsite(input:string) {
   }catch{return {ok:false as const,error:'Website import failed. Check the URL and try again.'};}
 }
 export async function reviewKnowledgeItem(id:string,input:{question:string;answer:string;category:string},decision:'approve'|'reject'|'save') {
+  const authorization=await authorizeKnowledgeAction();
+  if(!authorization.ok)return authorization;
+  const validId=z.string().uuid().safeParse(id);
   const valid=z.object({question:z.string().trim().min(3).max(500),answer:z.string().trim().min(3).max(3000),category:z.enum(['Course','Fees','Eligibility','Admissions','Schedule','Policy','Facilities','Contact','Other'])}).safeParse(input);
-  if(!id||!valid.success)return {ok:false as const,error:'Check the question and answer.'};
+  const validDecision=z.enum(['approve','reject','save']).safeParse(decision);
+  if(!validId.success||!valid.success||!validDecision.success)return {ok:false as const,error:'Check the question and answer.'};
   try {
     await updateWorkspace(data=>{
       const item=data.knowledge.find(entry=>entry.id===id);
       if(!item)throw new Error();
       Object.assign(item,valid.data);
-      if(decision==='approve'){item.status='approved';item.enabled=1;}
-      else if(decision==='reject'){item.status='rejected';item.enabled=0;}
+      if(validDecision.data==='approve'){item.status='approved';item.enabled=1;}
+      else if(validDecision.data==='reject'){item.status='rejected';item.enabled=0;}
       else if(item.status!=='approved'){item.status='pending';item.enabled=0;}
       const source=data.knowledgeSources?.find(entry=>entry.id===item.sourceId);
       if(source)source.status=data.knowledge.some(entry=>entry.sourceId===source.id&&entry.status==='pending')?'needs_review':'processed';
@@ -208,6 +224,9 @@ export async function reviewKnowledgeItem(id:string,input:{question:string;answe
   }catch{return {ok:false as const,error:'Could not save this knowledge item.'};}
 }
 export async function deleteKnowledgeSource(id:string) {
+  const authorization=await authorizeKnowledgeAction();
+  if(!authorization.ok)return authorization;
+  if(!z.string().uuid().safeParse(id).success)return {ok:false as const,error:'Could not delete this source.'};
   try {
     await updateWorkspace(data=>{
       data.knowledgeSources=(data.knowledgeSources??[]).filter(source=>source.id!==id);

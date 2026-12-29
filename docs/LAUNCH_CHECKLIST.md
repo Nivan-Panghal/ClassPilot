@@ -5,7 +5,7 @@ This checklist is the release gate for the first real institute. A merged pull r
 ## 1. Code and deployment
 
 - [ ] All intended product changes are merged to `main`.
-- [ ] Latest `main` has passing TypeScript, lint, unit/integration, webhook and production-build checks.
+- [ ] Latest `main` has passing TypeScript, lint, unit/integration, webhook, production-build and production-server smoke checks.
 - [ ] Render Web Service uses Node 22.14+, `npm ci && npm run build`, and `npm start`.
 - [ ] Render health check points to `/api/health`.
 - [ ] Production domain, HTTPS, canonical `NEXT_PUBLIC_APP_URL`, and Supabase Auth redirect URLs match.

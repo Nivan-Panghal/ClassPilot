@@ -10,6 +10,7 @@ ClassPilot uses authenticated Supabase sessions and resolves the active institut
 - Invitation acceptance is granted only after Supabase Auth confirms the invited email. Pending invitations expire after seven days and can be revoked.
 - Team invitation and membership lifecycle changes are recorded in the tenant audit history by database triggers. The history is capped at the most recent 2,000 events per workspace and remains subject to the configured retention policy.
 - WhatsApp credentials are stored encrypted per institute; webhook routing is server-side.
+- Knowledge Hub import, review and deletion server actions require an authenticated owner, admin or manager; agent and unauthenticated calls are rejected before content processing.
 - Server-only credentials must remain in the deployment environment and must never be exposed to browser code.
 
 ## Operational review still required

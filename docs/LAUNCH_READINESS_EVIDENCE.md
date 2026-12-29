@@ -12,7 +12,7 @@ This document separates checks that can be proven from repository/CI evidence fr
 | Follow-up worker | Bearer auth, weak-secret rejection, job processing, retry and claim-failure tests | Verify scheduled production invocations and alert on missed runs |
 | WhatsApp webhook | Meta signature validation, WABA/phone mapping, unknown-number handling and development bridge tests | Live provider delivery and duplicate/concurrent event verification |
 | Audit retention worker | Bearer auth helper is shared with follow-up worker | Dedicated route-level auth, success and failure regression tests |
-| Server actions | Tenant workspace access is centralized through authenticated membership resolution and the database write RPC | Continue action-by-action negative tests for unauthenticated and insufficient-role callers |
+| Server actions | Workspace and team authorization regression suites; Knowledge Hub actions now enforce owner/admin/manager access at each server-action boundary | Continue action-by-action negative tests for unauthenticated and insufficient-role callers |
 | Tenant isolation | SQL impersonation checks previously confirmed both test institutes could read only their own workspace and cross-tenant writes were rejected | Expand evidence to every privileged RPC and production deployment |
 | AI | Provider unit tests and structured-output validation | Verify deployed credentials/model access, latency, failure handling and data-processing terms |
 
@@ -26,6 +26,11 @@ This document separates checks that can be proven from repository/CI evidence fr
 - WhatsApp access tokens are encrypted using AES-256-GCM before storage.
 - Public website knowledge imports pin DNS resolution and reject non-public destinations; redirects are not followed by the pinned HTTPS request.
 - Cron routes use a minimum-length bearer secret and constant-time comparison.
+
+## CI improvements
+
+- Vitest uses one `.mts` ESM configuration with the `server-only` test alias, avoiding duplicate config selection and the native-loader warning caused by the former `.ts` file.
+- CI runs the production server smoke suite after building, checking the public welcome and key workspace/enquiry routes.
 
 ## Production evidence still required
 

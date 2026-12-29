@@ -1,6 +1,9 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { BRAND } from '@/lib/brand';
+
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 export default async function Legal({params}:{params:Promise<{legal:string}>}) {
   const {legal}=await params;
   if(!['privacy','terms'].includes(legal)) notFound();
