@@ -61,7 +61,10 @@ class CloudflareWorkersAiProvider implements TextGenerationProvider {
         }
         return output;
       } catch(error) {
-        if(error instanceof Error && error.message.startsWith('Cloudflare Workers AI request failed')) throw error;
+        if(error instanceof Error && (
+          error.message.startsWith('Cloudflare Workers AI request failed') ||
+          error.message === 'Cloudflare Workers AI returned no text.'
+        )) throw error;
         lastError=error instanceof Error ? error : new Error('AI provider request failed.');
         if(attempt===0) {
           await new Promise(resolve=>setTimeout(resolve,350));
