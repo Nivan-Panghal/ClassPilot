@@ -17,6 +17,11 @@ vi.mock('@/lib/supabase-auth', () => ({
 vi.mock('@/lib/ai/provider', () => ({
   generateTextWithProvider: mocks.generateTextWithProvider,
 }));
+vi.mock('@/lib/follow-up-jobs', () => ({
+  cancelFollowUpJob: vi.fn(),
+  scheduleFollowUpJob: vi.fn(),
+  followUpRunAt: vi.fn(),
+}));
 
 import {
   addMessage,
