@@ -90,4 +90,28 @@ describe('workspace server actions require an authenticated institute membership
     expect(mocks.getTenantContext).toHaveBeenCalledOnce();
     expect(mocks.readWorkspace).not.toHaveBeenCalled();
   });
+  it('rejects invalid collection and record input before attempting a workspace write', async () => {
+    expect((await saveRecord('unknown' as never, '', {})).ok).toBe(false);
+    expect((await saveRecord('leads', '', {})).ok).toBe(false);
+    expect(mocks.updateWorkspace).not.toHaveBeenCalled();
+  });
+
+  it('rejects invalid conversation status and empty messages before writing', async () => {
+    expect((await updateConversation('conversation-id', 'Archived')).ok).toBe(false);
+    expect((await addMessage('conversation-id', '   ')).ok).toBe(false);
+    expect(mocks.updateWorkspace).not.toHaveBeenCalled();
+  });
+
+  it('rejects impossible follow-up dates and oversized imports before writing', async () => {
+    expect((await createFollowUp('conversation-id', '2027-02-30', 'Call back')).ok).toBe(false);
+    expect((await importLeads(Array.from({ length: 1001 }, () => ({})))).ok).toBe(false);
+    expect(mocks.updateWorkspace).not.toHaveBeenCalled();
+  });
+
+  it('rejects an empty WhatsApp message before looking up the tenant', async () => {
+    expect(await sendWhatsAppMessage('conversation-id', '   ')).toEqual({
+      ok: false, error: 'Enter a message of up to 2,000 characters.',
+    });
+    expect(mocks.getTenantContext).not.toHaveBeenCalled();
+  });
 });
