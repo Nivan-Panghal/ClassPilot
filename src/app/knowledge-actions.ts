@@ -5,12 +5,14 @@ import { resolve4, resolve6 } from 'node:dns/promises';
 import { isIP } from 'node:net';
 import { request as httpsRequest } from 'node:https';
 import { z } from 'zod';
+import { getTenantContext } from '@/lib/supabase-auth';
+import { canManageKnowledge } from '@/lib/knowledge-permissions';
 import { isPublicAddress } from '@/lib/public-network';
 import { extractDocxText, extractPdfText } from '@/lib/knowledge-document';
 import { generateTextWithProvider } from '@/lib/ai/provider';
 import { readWorkspace, updateWorkspace } from '@/lib/store';
 
-const MAX_SITE_PAGES = 8;
+async function authorizeKnowledgeAction() {\n  const tenant = await getTenantContext();\n  if (!tenant) return { ok: false as const, error: 'Sign in required.' };\n  if (!canManageKnowledge(tenant.role)) return { ok: false as const, error: 'Only institute owners, admins and managers can manage Knowledge Hub content.' };\n  return { ok: true as const };\n}\n\nconst MAX_SITE_PAGES = 8;
 const MAX_PAGE_BYTES = 1_000_000;
 const MAX_SITE_TEXT = 100_000;
 const resultSchema = z.object({
