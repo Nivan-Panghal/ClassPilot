@@ -170,13 +170,15 @@ export async function importKnowledgeText(name:string,content:string) {
 export async function importKnowledgeFile(name:string,file:File) {
   const authorization=await authorizeKnowledgeAction();
   if(!authorization.ok)return authorization;
- if(!(file instanceof File)||file.size<1||file.size>5*1024*1024)return {ok:false as const,error:'Choose a supported document under 5 MB.'};
- const extension=name.toLowerCase().split('.').pop()||'';
+ const validName=z.string().trim().min(1).max(180).safeParse(name);
+ if(!validName.success||!(file instanceof File)||file.size<1||file.size>5*1024*1024)return {ok:false as const,error:'Choose a supported document under 5 MB.'};
+ const cleanName=validName.data;
+ const extension=cleanName.toLowerCase().split('.').pop()||'';
  try {
   if(['txt','md','csv'].includes(extension)){
    const content=await file.text(),valid=z.string().min(80).max(MAX_SITE_TEXT).safeParse(content);
    if(!valid.success)return {ok:false as const,error:'Not enough readable text was found, or the document exceeds 100 KB.'};
-   return saveSource(name,'document',valid.data);
+   return saveSource(cleanName,'document',valid.data);
   }
   const buffer=Buffer.from(await file.arrayBuffer());
   const content=extension==='pdf'?await extractPdfText(buffer):extension==='docx'?extractDocxText(buffer):null;
@@ -203,15 +205,17 @@ export async function importKnowledgeWebsite(input:string) {
 export async function reviewKnowledgeItem(id:string,input:{question:string;answer:string;category:string},decision:'approve'|'reject'|'save') {
   const authorization=await authorizeKnowledgeAction();
   if(!authorization.ok)return authorization;
+  const validId=z.string().uuid().safeParse(id);
   const valid=z.object({question:z.string().trim().min(3).max(500),answer:z.string().trim().min(3).max(3000),category:z.enum(['Course','Fees','Eligibility','Admissions','Schedule','Policy','Facilities','Contact','Other'])}).safeParse(input);
-  if(!id||!valid.success)return {ok:false as const,error:'Check the question and answer.'};
+  const validDecision=z.enum(['approve','reject','save']).safeParse(decision);
+  if(!validId.success||!valid.success||!validDecision.success)return {ok:false as const,error:'Check the question and answer.'};
   try {
     await updateWorkspace(data=>{
       const item=data.knowledge.find(entry=>entry.id===id);
       if(!item)throw new Error();
       Object.assign(item,valid.data);
-      if(decision==='approve'){item.status='approved';item.enabled=1;}
-      else if(decision==='reject'){item.status='rejected';item.enabled=0;}
+      if(validDecision.data==='approve'){item.status='approved';item.enabled=1;}
+      else if(validDecision.data==='reject'){item.status='rejected';item.enabled=0;}
       else if(item.status!=='approved'){item.status='pending';item.enabled=0;}
       const source=data.knowledgeSources?.find(entry=>entry.id===item.sourceId);
       if(source)source.status=data.knowledge.some(entry=>entry.sourceId===source.id&&entry.status==='pending')?'needs_review':'processed';
@@ -222,6 +226,7 @@ export async function reviewKnowledgeItem(id:string,input:{question:string;answe
 export async function deleteKnowledgeSource(id:string) {
   const authorization=await authorizeKnowledgeAction();
   if(!authorization.ok)return authorization;
+  if(!z.string().uuid().safeParse(id).success)return {ok:false as const,error:'Could not delete this source.'};
   try {
     await updateWorkspace(data=>{
       data.knowledgeSources=(data.knowledgeSources??[]).filter(source=>source.id!==id);
