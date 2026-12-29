@@ -57,3 +57,8 @@ The current onboarding flow uses manually supplied WABA, phone-number and access
 ## Release status
 
 Automated CI covers TypeScript, lint, unit/integration tests, the webhook test suite and a production build. A green CI run does not prove live Meta delivery, scheduled-job execution, backup restoration, billing, monitoring or production isolation. Complete [the launch checklist](LAUNCH_CHECKLIST.md), then the final live end-to-end and operational review before onboarding real institutes or storing live student data.
+
+
+## Operations and recovery
+
+Use the [production operations runbook](PRODUCTION_OPERATIONS.md) to configure monitoring, respond to incidents, rehearse backup restoration and verify live integrations. These activities require access to the actual Render, Supabase, Meta and AI provider accounts; they are not performed by a successful GitHub build.
