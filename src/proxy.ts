@@ -13,7 +13,16 @@ export async function proxy(request:NextRequest) {
   if(!url||!key)return NextResponse.next();
   try {
     const refreshed=await fetch(`${url}/auth/v1/token?grant_type=refresh_token`,{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:refresh}),cache:'no-store'});
-    if(!refreshed.ok){const response=NextResponse.next();response.cookies.delete(ACCESS_COOKIE);response.cookies.delete(REFRESH_COOKIE);return response;}
+    if(!refreshed.ok){
+      const response=NextResponse.next();
+      // Only clear a session when Supabase says the refresh credential is invalid.
+      // Transient provider/network failures must not sign every user out.
+      if([400,401,403].includes(refreshed.status)){
+        response.cookies.delete(ACCESS_COOKIE);
+        response.cookies.delete(REFRESH_COOKIE);
+      }
+      return response;
+    }
     const session=await refreshed.json() as {access_token?:string;refresh_token?:string;expires_in?:number};
     if(!session.access_token||!session.refresh_token)return NextResponse.next();
     request.cookies.set(ACCESS_COOKIE,session.access_token);request.cookies.set(REFRESH_COOKIE,session.refresh_token);
