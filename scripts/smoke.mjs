@@ -3,28 +3,51 @@ import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
 
 const port = 3217;
-const server = spawn(process.execPath, ['node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port',String(port)], {stdio:'pipe',env:{...process.env,DATABASE_URL:''}});
-let output='';
-server.stdout.on('data', chunk=>{output+=chunk;});
-server.stderr.on('data', chunk=>{output+=chunk;});
+const baseUrl = 'http://127.0.0.1:' + port;
+const server = spawn(process.execPath, ['node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port',String(port)], {
+  stdio: 'pipe',
+  env: { ...process.env, DATABASE_URL: '' },
+});
+let output = '';
+server.stdout.on('data', chunk => { output += chunk; });
+server.stderr.on('data', chunk => { output += chunk; });
+
 try {
-  let ready=false;
-  for(let i=0;i<60;i++) {
-    if(server.exitCode!==null) throw new Error(output);
-    try { const r=await fetch('http://127.0.0.1:'+port+'/welcome'); if(r.ok){ready=true;break;} } catch {}
+  let ready = false;
+  for (let i = 0; i < 60; i++) {
+    if (server.exitCode !== null) throw new Error(output);
+    try {
+      const response = await fetch(baseUrl + '/api/health');
+      if (response.ok) { ready = true; break; }
+    } catch {}
     await delay(500);
   }
-  assert.ok(ready,'Server did not start: '+output);
-  const home=await fetch('http://127.0.0.1:'+port+'/');
-  const homeBody=await home.text();
-  const initialized=homeBody.includes('WORKSPACE OVERVIEW');
-  const checks=initialized
-    ? [['/','Overview'],['/workspace/leads','Track enquiries'],['/workspace/setup','Setup guide'],['/workspace/whatsapp','Connection status'],['/enquire','Enquire at'],['/welcome','From first enquiry']]
-    : [['/','Create your institute workspace'],['/start','Create your institute workspace'],['/workspace/leads','Create your institute workspace'],['/welcome','From first enquiry']];
-  for(const [path,expected] of checks) {
-    const response=await fetch('http://127.0.0.1:'+port+path);
-    assert.equal(response.status,200,path);
-    assert.ok((await response.text()).includes(expected),path+' missing expected content');
-    console.log('PASS',path);
+  assert.ok(ready, 'Server did not start: ' + output);
+
+  const routes = [
+    ['/', 'Turn every enquiry into a'],
+    ['/welcome', 'Turn every enquiry into a'],
+    ['/login', 'Welcome back'],
+    ['/start', 'Welcome back'],
+    ['/workspace/leads', 'Welcome back'],
+    ['/enquire', 'Institute enquiry form'],
+  ];
+
+  for (const [path, expected] of routes) {
+    const response = await fetch(baseUrl + path);
+    assert.equal(response.status, 200, path);
+    assert.ok((await response.text()).includes(expected), path + ' missing expected content');
+    console.log('PASS', path);
   }
-} finally {server.kill();}
+
+  const health = await fetch(baseUrl + '/api/health');
+  assert.equal(health.status, 200, '/api/health');
+  assert.deepEqual(await health.json(), { ok: true });
+  console.log('PASS', '/api/health');
+} finally {
+  server.kill();
+  await new Promise(resolve => {
+    if (server.exitCode !== null) return resolve();
+    server.once('exit', resolve);
+  });
+}
