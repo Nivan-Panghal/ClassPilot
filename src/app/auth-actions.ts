@@ -59,12 +59,12 @@ export async function signOut() {
 }
 
 export async function createOrganization(name:string) {
-  const cleanName=name.trim();
-  if(cleanName.length<2||cleanName.length>120) return {ok:false as const,error:'Institute name must be between 2 and 120 characters.'};
-  const session=await getAuthSession();
-  if(!session) return {ok:false as const,error:'Please sign in before creating an institute.'};
+  const parsedName=z.string().trim().min(2).max(120).safeParse(name);
+  if(!parsedName.success) return {ok:false as const,error:'Institute name must be between 2 and 120 characters.'};
   try {
-    const response=await supabaseAuthFetch('/rpc/classpilot_create_organization',session.accessToken,{organization_name:cleanName});
+    const session=await getAuthSession();
+    if(!session) return {ok:false as const,error:'Please sign in before creating an institute.'};
+    const response=await supabaseAuthFetch('/rpc/classpilot_create_organization',session.accessToken,{organization_name:parsedName.data});
     const result=await response.json().catch(()=>null);
     if(!response.ok||typeof result!=='string') return {ok:false as const,error:'Could not create the institute workspace. Confirm the tenant migrations have been applied.'};
     await setActiveOrganizationCookie(result);
