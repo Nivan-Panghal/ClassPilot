@@ -7,6 +7,14 @@ import { getTenantContext, setActiveOrganizationCookie, supabaseAuthFetch } from
 import { buildSupabaseAdminHeaders } from '@/lib/supabase-headers';
 
 const inviteSchema=z.object({email:z.string().trim().email().max(254),role:z.enum(['admin','manager','agent'])});
+const memberIdSchema=z.string().uuid();
+const memberRoleSchema=z.enum(['admin','manager','agent']);
+async function teamAdministrator() {
+  const tenant=await getTenantContext();
+  if(!tenant) return {tenant:null,error:'Sign in required.'} as const;
+  if(tenant.role!=='owner'&&tenant.role!=='admin') return {tenant:null,error:'Only institute owners and admins can manage team members.'} as const;
+  return {tenant,error:null} as const;
+}
 async function rpc(name:string,tenant:NonNullable<Awaited<ReturnType<typeof getTenantContext>>>,body:Record<string,unknown>) {
   const response=await supabaseAuthFetch('/rpc/'+name,tenant.accessToken,body);
   const payload=await response.json().catch(()=>null);
@@ -37,18 +45,24 @@ export async function inviteTeamMember(formData:FormData) {
   } catch(error) {return {ok:false as const,error:error instanceof Error?error.message:'Could not send invitation.'};}
 }
 export async function changeTeamRole(userId:string,role:string) {
-  const tenant=await getTenantContext(); if(!tenant) return {ok:false as const,error:'Sign in required.'};
-  try {await rpc('classpilot_change_member_role',tenant,{target_organization:tenant.organizationId,target_user:userId,new_role:role});revalidatePath('/workspace/team');return {ok:true as const};}
+  const access=await teamAdministrator(); if(!access.tenant) return {ok:false as const,error:access.error};
+  const member=memberIdSchema.safeParse(userId),nextRole=memberRoleSchema.safeParse(role);
+  if(!member.success||!nextRole.success) return {ok:false as const,error:'Choose a valid team member and role.'};
+  try {await rpc('classpilot_change_member_role',access.tenant,{target_organization:access.tenant.organizationId,target_user:member.data,new_role:nextRole.data});revalidatePath('/workspace/team');return {ok:true as const};}
   catch(error){return {ok:false as const,error:error instanceof Error?error.message:'Could not change role.'};}
 }
 export async function removeTeamMember(userId:string) {
-  const tenant=await getTenantContext(); if(!tenant) return {ok:false as const,error:'Sign in required.'};
-  try {await rpc('classpilot_remove_member',tenant,{target_organization:tenant.organizationId,target_user:userId});revalidatePath('/workspace/team');return {ok:true as const};}
+  const access=await teamAdministrator(); if(!access.tenant) return {ok:false as const,error:access.error};
+  const member=memberIdSchema.safeParse(userId);
+  if(!member.success) return {ok:false as const,error:'Choose a valid team member.'};
+  try {await rpc('classpilot_remove_member',access.tenant,{target_organization:access.tenant.organizationId,target_user:member.data});revalidatePath('/workspace/team');return {ok:true as const};}
   catch(error){return {ok:false as const,error:error instanceof Error?error.message:'Could not remove member.'};}
 }
 export async function revokeTeamInvitation(invitationId:string) {
-  const tenant=await getTenantContext(); if(!tenant) return {ok:false as const,error:'Sign in required.'};
-  try {await rpc('classpilot_revoke_invitation',tenant,{target_organization:tenant.organizationId,target_invitation:invitationId});revalidatePath('/workspace/team');return {ok:true as const};}
+  const access=await teamAdministrator(); if(!access.tenant) return {ok:false as const,error:access.error};
+  const invitation=memberIdSchema.safeParse(invitationId);
+  if(!invitation.success) return {ok:false as const,error:'Choose a valid invitation.'};
+  try {await rpc('classpilot_revoke_invitation',access.tenant,{target_organization:access.tenant.organizationId,target_invitation:invitation.data});revalidatePath('/workspace/team');return {ok:true as const};}
   catch(error){return {ok:false as const,error:error instanceof Error?error.message:'Could not revoke invitation.'};}
 }
 export async function switchOrganization(formData:FormData) {
