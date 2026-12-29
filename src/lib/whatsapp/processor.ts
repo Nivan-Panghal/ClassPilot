@@ -33,6 +33,13 @@ export async function processWhatsAppEvents(events: ParsedWhatsAppEvent[], organ
         duplicates += 1;
         continue;
       }
+      // Provider message IDs are the durable idempotency key for inbound messages.
+      // This still suppresses replays after the bounded event-history window expires.
+      if (event.kind === 'message' && data.messages.some((message) => message.providerId === event.providerMessageId)) {
+        seen.add(event.eventKey);
+        duplicates += 1;
+        continue;
+      }
       seen.add(event.eventKey);
       history.push({ eventKey: event.eventKey, kind: event.kind, receivedAt: new Date().toISOString() });
 
