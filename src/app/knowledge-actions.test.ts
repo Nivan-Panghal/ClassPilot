@@ -92,6 +92,27 @@ describe('Knowledge Hub server-action authorization', () => {
     expect(mocks.generateTextWithProvider).not.toHaveBeenCalled();
   });
 
+  it('rejects invalid item IDs and decisions from authenticated managers', async () => {
+    mocks.getTenantContext.mockResolvedValue({
+      user: { id: '11111111-1111-4111-8111-111111111111', email: 'manager@example.test' },
+      accessToken: 'test-token',
+      organizationId: '22222222-2222-4222-8222-222222222222',
+      organizationName: 'Test Institute',
+      role: 'manager',
+    });
+
+    const review = await reviewKnowledgeItem(
+      'not-a-uuid',
+      item,
+      'unexpected' as 'save',
+    );
+    const deletion = await deleteKnowledgeSource('not-a-uuid');
+
+    expect(review).toEqual({ ok: false, error: 'Check the question and answer.' });
+    expect(deletion).toEqual({ ok: false, error: 'Could not delete this source.' });
+    expect(mocks.updateWorkspace).not.toHaveBeenCalled();
+  });
+
   it('allows managers past the role gate and continues input validation', async () => {
     mocks.getTenantContext.mockResolvedValue({
       user: { id: '11111111-1111-4111-8111-111111111111', email: 'manager@example.test' },
