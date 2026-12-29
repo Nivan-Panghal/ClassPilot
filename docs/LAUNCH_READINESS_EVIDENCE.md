@@ -12,7 +12,7 @@ This document separates checks that can be proven from repository/CI evidence fr
 | Follow-up worker | Bearer auth, weak-secret rejection, job processing, retry and claim-failure tests | Verify scheduled production invocations and alert on missed runs |
 | WhatsApp webhook | Meta signature validation, WABA/phone mapping, unknown-number handling and development bridge tests | Live provider delivery and duplicate/concurrent event verification |
 | Audit retention worker | Bearer auth helper is shared with follow-up worker | Dedicated route-level auth, success and failure regression tests |
-| Server actions | Workspace and team authorization regression suites; Knowledge Hub actions now enforce owner/admin/manager access at each server-action boundary | Continue action-by-action negative tests for unauthenticated and insufficient-role callers |
+| Server actions | Workspace, team, Knowledge Hub and WhatsApp action regression suites cover unauthenticated and insufficient-role denial; auth actions validate credentials and institute creation input | Continue coverage as new server actions are introduced; verify live role journeys in final acceptance |
 | Tenant isolation | SQL impersonation checks previously confirmed both test institutes could read only their own workspace and cross-tenant writes were rejected | Expand evidence to every privileged RPC and production deployment |
 | AI | Provider unit tests and structured-output validation | Verify deployed credentials/model access, latency, failure handling and data-processing terms |
 
@@ -26,6 +26,12 @@ This document separates checks that can be proven from repository/CI evidence fr
 - WhatsApp access tokens are encrypted using AES-256-GCM before storage.
 - Public website knowledge imports pin DNS resolution and reject non-public destinations; redirects are not followed by the pinned HTTPS request.
 - Cron routes use a minimum-length bearer secret and constant-time comparison.
+
+## Session reliability
+
+- The request proxy refreshes Supabase sessions before access-token expiry.
+- Invalid refresh credentials clear the local session; rate limits and transient 5xx responses preserve the existing cookies so a temporary Supabase outage does not automatically sign users out.
+- Regression tests cover successful rotation, invalid refresh credentials, transient HTTP failures and valid-session pass-through.
 
 ## CI improvements
 
