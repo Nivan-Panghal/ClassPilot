@@ -78,6 +78,20 @@ describe('Knowledge Hub server-action authorization', () => {
     expect(mocks.generateTextWithProvider).not.toHaveBeenCalled();
   });
 
+  it('fails closed when the institute membership lookup is unavailable', async () => {
+    mocks.getTenantContext.mockRejectedValue(new Error('Supabase unavailable'));
+
+    const result = await importKnowledgeText('Guide', 'x'.repeat(80));
+
+    expect(result).toEqual({
+      ok: false,
+      error: 'Could not verify institute permissions. Please sign in again.',
+    });
+    expect(mocks.readWorkspace).not.toHaveBeenCalled();
+    expect(mocks.updateWorkspace).not.toHaveBeenCalled();
+    expect(mocks.generateTextWithProvider).not.toHaveBeenCalled();
+  });
+
   it('allows managers past the role gate and continues input validation', async () => {
     mocks.getTenantContext.mockResolvedValue({
       user: { id: '11111111-1111-4111-8111-111111111111', email: 'manager@example.test' },
