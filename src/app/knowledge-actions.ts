@@ -156,12 +156,16 @@ async function saveSource(name:string,type:'website'|'document',content:string,u
   }catch{return {ok:false as const,error:'Could not import this source. Check the AI provider and try again.'};}
 }
 export async function importKnowledgeText(name:string,content:string) {
+  const authorization=await authorizeKnowledgeAction();
+  if(!authorization.ok)return authorization;
   const valid=z.object({name:z.string().trim().min(1).max(180),content:z.string().min(80).max(MAX_SITE_TEXT)}).safeParse({name,content});
   if(!valid.success)return {ok:false as const,error:'Choose a text document under 100 KB.'};
   return saveSource(valid.data.name,'document',valid.data.content);
 }
 
 export async function importKnowledgeFile(name:string,file:File) {
+  const authorization=await authorizeKnowledgeAction();
+  if(!authorization.ok)return authorization;
  if(!(file instanceof File)||file.size<1||file.size>5*1024*1024)return {ok:false as const,error:'Choose a supported document under 5 MB.'};
  const extension=name.toLowerCase().split('.').pop()||'';
  try {
@@ -178,6 +182,8 @@ export async function importKnowledgeFile(name:string,file:File) {
 }
 
 export async function importKnowledgeWebsite(input:string) {
+  const authorization=await authorizeKnowledgeAction();
+  if(!authorization.ok)return authorization;
   const valid=z.string().trim().url().max(2048).safeParse(input);
   if(!valid.success)return {ok:false as const,error:'Enter a valid website URL.'};
   try {
@@ -191,6 +197,8 @@ export async function importKnowledgeWebsite(input:string) {
   }catch{return {ok:false as const,error:'Website import failed. Check the URL and try again.'};}
 }
 export async function reviewKnowledgeItem(id:string,input:{question:string;answer:string;category:string},decision:'approve'|'reject'|'save') {
+  const authorization=await authorizeKnowledgeAction();
+  if(!authorization.ok)return authorization;
   const valid=z.object({question:z.string().trim().min(3).max(500),answer:z.string().trim().min(3).max(3000),category:z.enum(['Course','Fees','Eligibility','Admissions','Schedule','Policy','Facilities','Contact','Other'])}).safeParse(input);
   if(!id||!valid.success)return {ok:false as const,error:'Check the question and answer.'};
   try {
@@ -208,6 +216,8 @@ export async function reviewKnowledgeItem(id:string,input:{question:string;answe
   }catch{return {ok:false as const,error:'Could not save this knowledge item.'};}
 }
 export async function deleteKnowledgeSource(id:string) {
+  const authorization=await authorizeKnowledgeAction();
+  if(!authorization.ok)return authorization;
   try {
     await updateWorkspace(data=>{
       data.knowledgeSources=(data.knowledgeSources??[]).filter(source=>source.id!==id);
