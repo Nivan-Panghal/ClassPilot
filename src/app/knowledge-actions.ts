@@ -183,7 +183,7 @@ export async function importKnowledgeFile(name:string,file:File) {
   const buffer=Buffer.from(await file.arrayBuffer());
   const content=extension==='pdf'?await extractPdfText(buffer):extension==='docx'?extractDocxText(buffer):null;
   if(content===null)return {ok:false as const,error:'Supported formats are PDF, DOCX, TXT, Markdown and CSV.'};
-  return saveSource(name,'document',content);
+  return saveSource(cleanName,'document',content);
  }catch(error){return {ok:false as const,error:error instanceof Error?error.message:'Could not read this document.'};}
 }
 
