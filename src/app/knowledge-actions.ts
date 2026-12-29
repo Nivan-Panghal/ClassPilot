@@ -5,6 +5,7 @@ import { resolve4, resolve6 } from 'node:dns/promises';
 import { isIP } from 'node:net';
 import { request as httpsRequest } from 'node:https';
 import { z } from 'zod';
+import { isPublicAddress } from '@/lib/public-network';
 import { extractDocxText, extractPdfText } from '@/lib/knowledge-document';
 import { generateTextWithProvider } from '@/lib/ai/provider';
 import { readWorkspace, updateWorkspace } from '@/lib/store';
@@ -19,16 +20,6 @@ const resultSchema = z.object({
     category: z.enum(['Course','Fees','Eligibility','Admissions','Schedule','Policy','Facilities','Contact','Other']).default('Other'),
   })).max(40),
 });
-function isPublicAddress(ip:string) {
-  if(isIP(ip)===4) {
-    const p=ip.split('.').map(Number);
-    return !(p[0]===0||p[0]===10||p[0]===127||p[0]>=224||
-      (p[0]===169&&p[1]===254)||(p[0]===172&&p[1]>=16&&p[1]<=31)||
-      (p[0]===192&&p[1]===168)||(p[0]===100&&p[1]>=64&&p[1]<=127)||
-      (p[0]===198&&(p[1]===18||p[1]===19)));
-  }
-  return isIP(ip)===6 && /^[23]/.test(ip.toLowerCase());
-}
 async function assertPublicHost(url:URL) {
   if(url.protocol!=='https:'||url.username||url.password||(url.port&&url.port!=='443')||
     url.hostname==='localhost'||url.hostname.endsWith('.localhost')||
