@@ -186,10 +186,7 @@ export async function importKnowledgeWebsite(input:string) {
     await assertPublicHost(start);
     const pages=await crawlWebsite(start);
     if(!pages.length)return {ok:false as const,error:'No readable public pages were found on this website.'};
-    const combined=pages.map((page,index)=>'PAGE '+(index+1)+': '+page.url+'
-'+page.text).join('
-
-');
+    const combined=pages.map((page,index)=>'PAGE '+(index+1)+': '+page.url+'\\n'+page.text).join('\\n\\n');
     return saveSource(start.hostname,'website',combined,start.toString(),pages.length);
   }catch{return {ok:false as const,error:'Website import failed. Check the URL and try again.'};}
 }
