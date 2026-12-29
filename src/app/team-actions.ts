@@ -4,6 +4,7 @@ import { BRAND } from '@/lib/brand';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { getTenantContext, setActiveOrganizationCookie, supabaseAuthFetch } from '@/lib/supabase-auth';
+import { buildSupabaseAdminHeaders } from '@/lib/supabase-headers';
 
 const inviteSchema=z.object({email:z.string().trim().email().max(254),role:z.enum(['admin','manager','agent'])});
 async function rpc(name:string,tenant:NonNullable<Awaited<ReturnType<typeof getTenantContext>>>,body:Record<string,unknown>) {
@@ -24,7 +25,7 @@ export async function inviteTeamMember(formData:FormData) {
     const invitationId=String(await rpc('classpilot_create_invitation',tenant,{target_organization:tenant.organizationId,invite_email:parsed.data.email,invite_role:parsed.data.role}));
     const appUrl=process.env.NEXT_PUBLIC_APP_URL||'';
     const inviteBody={email:parsed.data.email,data:{product_name:BRAND.name},...(appUrl?{redirect_to:appUrl+'/login'}:{})};
-    const response=await fetch(url+'/auth/v1/invite',{method:'POST',headers:{apikey:serviceKey,Authorization:'Bearer '+serviceKey,'Content-Type':'application/json'},body:JSON.stringify(inviteBody),cache:'no-store'});
+    const response=await fetch(url+'/auth/v1/invite',{method:'POST',headers:{...buildSupabaseAdminHeaders(serviceKey),'Content-Type':'application/json'},body:JSON.stringify(inviteBody),cache:'no-store'});
     if(!response.ok) {
       const error=await response.json().catch(()=>({}));
       console.error('[team-invite] Supabase invite failed',{status:response.status,code:error.code??error.error_code??'unknown'});

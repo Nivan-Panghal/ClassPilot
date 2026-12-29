@@ -23,6 +23,12 @@ This is a source-level review plus automated route tests. It is not a penetratio
 
 Existing tests also cover WhatsApp signature verification, webhook tenant routing and WABA mismatch, credential encryption/tamper detection, delivery-status ordering, and supporting reliability logic.
 
+## Deeper server-action review
+
+- Tenant-backed workspace mutations resolve the active organization from the authenticated session and pass through the database RPC that re-checks membership and role-specific mutable fields. This includes server actions whose UI controls may be hidden by role; the database remains the enforcement boundary.
+- Website knowledge imports pin HTTPS requests to resolved public IPs, reject non-public DNS answers, keep crawling on the original origin, and cap page count, response bytes, and extracted text. Redirects are not followed by the importer.
+- Found and fixed a Supabase key compatibility defect in team invitations: the invite action previously sent modern opaque `sb_secret_` keys as both `apikey` and `Authorization: Bearer`. It now uses the shared admin-header builder, which sends opaque keys only as `apikey` and preserves legacy service-role JWT support. Existing header unit tests cover both key formats.
+
 ## Important residual risks and validation limits
 
 1. The database tenant tests previously run against the configured Supabase project verified cross-organization workspace read denial and write rejection for the two test users. They did not exercise every RPC, server action, or table.
