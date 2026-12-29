@@ -13,10 +13,14 @@ import { generateTextWithProvider } from '@/lib/ai/provider';
 import { readWorkspace, updateWorkspace } from '@/lib/store';
 
 async function authorizeKnowledgeAction() {
-  const tenant = await getTenantContext();
-  if (!tenant) return { ok: false as const, error: 'Sign in required.' };
-  if (!canManageKnowledge(tenant.role)) return { ok: false as const, error: 'Only institute owners, admins and managers can manage Knowledge Hub content.' };
-  return { ok: true as const };
+  try {
+    const tenant = await getTenantContext();
+    if (!tenant) return { ok: false as const, error: 'Sign in required.' };
+    if (!canManageKnowledge(tenant.role)) return { ok: false as const, error: 'Only institute owners, admins and managers can manage Knowledge Hub content.' };
+    return { ok: true as const };
+  } catch {
+    return { ok: false as const, error: 'Could not verify institute permissions. Please sign in again.' };
+  }
 }
 
 const MAX_SITE_PAGES = 8;
