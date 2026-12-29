@@ -12,7 +12,14 @@ import { extractDocxText, extractPdfText } from '@/lib/knowledge-document';
 import { generateTextWithProvider } from '@/lib/ai/provider';
 import { readWorkspace, updateWorkspace } from '@/lib/store';
 
-async function authorizeKnowledgeAction() {\n  const tenant = await getTenantContext();\n  if (!tenant) return { ok: false as const, error: 'Sign in required.' };\n  if (!canManageKnowledge(tenant.role)) return { ok: false as const, error: 'Only institute owners, admins and managers can manage Knowledge Hub content.' };\n  return { ok: true as const };\n}\n\nconst MAX_SITE_PAGES = 8;
+async function authorizeKnowledgeAction() {
+  const tenant = await getTenantContext();
+  if (!tenant) return { ok: false as const, error: 'Sign in required.' };
+  if (!canManageKnowledge(tenant.role)) return { ok: false as const, error: 'Only institute owners, admins and managers can manage Knowledge Hub content.' };
+  return { ok: true as const };
+}
+
+const MAX_SITE_PAGES = 8;
 const MAX_PAGE_BYTES = 1_000_000;
 const MAX_SITE_TEXT = 100_000;
 const resultSchema = z.object({
@@ -179,7 +186,10 @@ export async function importKnowledgeWebsite(input:string) {
     await assertPublicHost(start);
     const pages=await crawlWebsite(start);
     if(!pages.length)return {ok:false as const,error:'No readable public pages were found on this website.'};
-    const combined=pages.map((page,index)=>'PAGE '+(index+1)+': '+page.url+'\n'+page.text).join('\n\n');
+    const combined=pages.map((page,index)=>'PAGE '+(index+1)+': '+page.url+'
+'+page.text).join('
+
+');
     return saveSource(start.hostname,'website',combined,start.toString(),pages.length);
   }catch{return {ok:false as const,error:'Website import failed. Check the URL and try again.'};}
 }
