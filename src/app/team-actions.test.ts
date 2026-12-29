@@ -15,7 +15,7 @@ vi.mock('@/lib/supabase-auth', () => ({
 vi.mock('next/cache', () => ({ revalidatePath: mocks.revalidatePath }));
 vi.mock('next/navigation', () => ({ redirect: vi.fn() }));
 
-import { changeTeamRole, removeTeamMember, revokeTeamInvitation } from './team-actions';
+import { changeTeamRole, inviteTeamMember, removeTeamMember, revokeTeamInvitation } from './team-actions';
 
 const tenant = {
   user: { id: '11111111-1111-4111-8111-111111111111', email: 'owner@example.test' },
@@ -29,6 +29,35 @@ describe('team administration server-action authorization', () => {
     vi.clearAllMocks();
     mocks.getTenantContext.mockResolvedValue(tenant);
     mocks.supabaseAuthFetch.mockResolvedValue(new Response('null', { status: 200 }));
+  });
+
+  it('blocks unauthenticated invitations before creating a membership invitation', async () => {
+    mocks.getTenantContext.mockResolvedValue(null);
+    const form = new FormData();
+    form.set('email', 'staff@example.test');
+    form.set('role', 'agent');
+
+    expect(await inviteTeamMember(form)).toMatchObject({ ok: false });
+    expect(mocks.supabaseAuthFetch).not.toHaveBeenCalled();
+  });
+
+  it('blocks manager invitations before creating a membership invitation', async () => {
+    mocks.getTenantContext.mockResolvedValue({ ...tenant, role: 'manager' });
+    const form = new FormData();
+    form.set('email', 'staff@example.test');
+    form.set('role', 'agent');
+
+    expect(await inviteTeamMember(form)).toMatchObject({ ok: false });
+    expect(mocks.supabaseAuthFetch).not.toHaveBeenCalled();
+  });
+
+  it('rejects malformed invitation details before calling the membership RPC', async () => {
+    const form = new FormData();
+    form.set('email', 'not-an-email');
+    form.set('role', 'owner');
+
+    expect(await inviteTeamMember(form)).toMatchObject({ ok: false });
+    expect(mocks.supabaseAuthFetch).not.toHaveBeenCalled();
   });
 
   it('blocks a manager from changing roles before calling the membership RPC', async () => {
