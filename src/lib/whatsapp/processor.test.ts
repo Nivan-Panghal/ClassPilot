@@ -54,6 +54,24 @@ describe('WhatsApp delivery status ordering', () => {
     expect(workspace.whatsappMessageStatuses).toHaveLength(0);
   });
 
+  it('suppresses a replay by provider message ID after the bounded event history is empty', async () => {
+    workspace.whatsappWebhookEvents = [];
+    workspace.messages = [{
+      id: 'message-existing', conversation: 'conversation-1', body: 'Hello',
+      sender: 'Visitor', created: '2026-01-01T00:00:00.000Z',
+      providerId: 'wamid.status-order', status: 'received',
+    }];
+    const originalUpdated = workspace.conversations[0].updated;
+    const result = await processWhatsAppEvents([
+      event('message', 'Hello again', '2026-01-02T00:00:00.000Z'),
+    ], 'organization-1');
+
+    expect(result).toEqual({ processed: 0, duplicates: 1 });
+    expect(workspace.messages).toHaveLength(1);
+    expect(workspace.activities).toHaveLength(0);
+    expect(workspace.conversations[0].updated).toBe(originalUpdated);
+  });
+
   it('ignores unknown provider status values', async () => {
     await processWhatsAppEvents([event('status', 'queued_custom', '2026-01-01T00:03:00.000Z')], 'organization-1');
     expect(workspace.messages[0].status).toBe('sent');
