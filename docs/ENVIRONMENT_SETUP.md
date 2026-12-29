@@ -53,6 +53,7 @@ npm run typecheck
 npm run lint
 npm test
 npm run build
+npm run test:smoke
 ```
 
 CI runs these checks for pull requests. A passing CI run does not replace the final live end-to-end verification against a configured institute and Meta account.
