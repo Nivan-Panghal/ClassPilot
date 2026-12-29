@@ -1,0 +1,41 @@
+# Launch readiness evidence and remaining verification
+
+Updated: 2026-12-29
+
+This document separates checks that can be proven from repository/CI evidence from checks that require access to the deployed service, provider accounts, or the product owner's approval. A passing build is not production certification.
+
+## Automated code coverage
+
+| Area | Existing evidence | Remaining work |
+| --- | --- | --- |
+| Public enquiry API | Origin/fetch-metadata validation, schema checks, honeypot, HMAC rate-limit key, configuration and throttling tests | Verify deployed proxy/IP-header behaviour and abuse signals |
+| Follow-up worker | Bearer auth, weak-secret rejection, job processing, retry and claim-failure tests | Verify scheduled production invocations and alert on missed runs |
+| WhatsApp webhook | Meta signature validation, WABA/phone mapping, unknown-number handling and development bridge tests | Live provider delivery and duplicate/concurrent event verification |
+| Audit retention worker | Bearer auth helper is shared with follow-up worker | Dedicated route-level auth, success and failure regression tests |
+| Server actions | Tenant workspace access is centralized through authenticated membership resolution and the database write RPC | Continue action-by-action negative tests for unauthenticated and insufficient-role callers |
+| Tenant isolation | SQL impersonation checks previously confirmed both test institutes could read only their own workspace and cross-tenant writes were rejected | Expand evidence to every privileged RPC and production deployment |
+| AI | Provider unit tests and structured-output validation | Verify deployed credentials/model access, latency, failure handling and data-processing terms |
+
+## Security boundaries reviewed
+
+- Workspace reads and writes require an authenticated Supabase session and active organization membership.
+- The active-organization cookie is only a preference; tenant selection is resolved against the caller's current membership list.
+- Workspace mutations use the database RPC, which checks membership and enforces agent/manager field restrictions.
+- Team role and invitation mutations call database RPCs; authorization must remain enforced in those RPCs, not only in UI visibility.
+- WhatsApp webhook requests verify the raw-body Meta HMAC before parsing events and route by stored phone-number ID with WABA matching.
+- WhatsApp access tokens are encrypted using AES-256-GCM before storage.
+- Public website knowledge imports pin DNS resolution and reject non-public destinations; redirects are not followed by the pinned HTTPS request.
+- Cron routes use a minimum-length bearer secret and constant-time comparison.
+
+## Production evidence still required
+
+1. **Live WhatsApp:** use an authorized Meta test business/number; verify inbound, outbound, status callbacks, 24-hour-window handling, token expiry/revocation and per-institute routing. Do not use real student data for this rehearsal.
+2. **Live AI:** verify the configured provider/model with a non-sensitive test enquiry; record success, timeout/error behaviour and latency. Confirm the provider's data-processing terms before real student information is sent.
+3. **Backup/restore:** confirm Supabase backup/PITR entitlement and retention in the project dashboard; create an isolated restore target and rehearse restoring database plus any separately stored assets. Record recovery time and recovery point.
+4. **Monitoring:** configure application error monitoring and alerts for elevated 5xx, failed cron runs, webhook failures, provider errors and database saturation. Confirm an alert reaches the designated adult account owner/operator.
+5. **End-to-end acceptance:** after code and provider checks, run the complete product journey with synthetic records across two institutes and all four roles. Record pass/fail evidence; do not treat mocked route tests as live E2E.
+6. **Legal/commercial:** have the account owner review and publish Terms, Privacy Policy, student/minor data handling disclosures, support contact, pricing, billing, refund/cancellation and applicable-market compliance before accepting customers or payments.
+
+## Release gate
+
+Do not onboard real institutes or store live student data until the production evidence above has been recorded and the product owner has accepted the residual risks. No secret values or real student records belong in this document or CI logs.
