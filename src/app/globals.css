@@ -664,3 +664,9 @@ th,td{border-bottom-color:var(--color-border)}
   .legal-content { font-size:14px; }
   .legal-content h2 { font-size:17px; }
 }
+
+/* Official KursoFlow icon artwork */
+.brand-mark img { width:100%; height:100%; object-fit:contain; border-radius:inherit; }
+.auth-brand-mark img { width:100%; height:100%; object-fit:contain; border-radius:inherit; }
+.legal-brand-mark { overflow:hidden; padding:0; }
+.legal-brand-mark img { display:block; width:100%; height:100%; object-fit:contain; }

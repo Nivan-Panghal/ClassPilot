@@ -1,6 +1,7 @@
 'use client';
 import { useMemo, useState, useTransition, type FormEvent, type ReactNode } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   LayoutDashboard, Inbox, UsersRound, BookOpen, ListTodo, Sparkles, LibraryBig,
   Workflow, ChartNoAxesCombined, UserRound, Plug, Settings2, ChevronDown,
@@ -316,7 +317,7 @@ export function WorkspaceApp({initial,section,asOf,mode,organizationId,teamRows,
   return <div className="app-shell">
     {mobile&&<div className="mobile-scrim" onClick={()=>setMobile(false)}/>}
     <aside className={`sidebar ${mobile?'shown':''}`}>
-      <Link href="/" className="brand" onClick={()=>setMobile(false)}><span className="brand-mark"><svg viewBox="0 0 32 32" fill="none"><path d="M8 7v18M24 7 9 18m6-5 10 12" stroke="white" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"/><path d="M21 7h4v4" stroke="#BCE8D5" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/></svg></span><span>{BRAND.name}</span></Link>
+      <Link href="/" className="brand" onClick={()=>setMobile(false)}><span className="brand-mark"><Image src="/kursoflow-icon.png" alt="" width={36} height={36} priority /></span><span>{BRAND.name}</span></Link>
       <OrganizationSwitcher currentName={data.org.name} organizations={organizationOptions} selectedId={selectedOrganizationId}/>
       <nav>{nav.map(group=><div className="nav-group" key={group.title}><div className="nav-title">{group.title}</div>{group.items.map(item=><Link onClick={()=>setMobile(false)} key={item.id} href={href(item.id)} className={`nav-item ${section===item.id?'active':''}`}><item.icon size={19} strokeWidth={1.8}/><span>{item.label}</span>{item.id==='inbox'&&<em>{data.conversations.filter(c=>c.status==='Open').length}</em>}</Link>)}</div>)}</nav>
       <div className="sidebar-bottom"><div className="person"><Avatar name={data.team[0]?.name??'Workspace Owner'} index={1}/><span><b>{data.team[0]?.name??'Workspace Owner'}</b><small>Institute owner</small></span></div><Link href="/workspace/settings" className="icon-btn" aria-label="Open settings"><Settings2 size={17}/></Link><SignOutButton/></div>

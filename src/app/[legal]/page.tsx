@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import { BRAND } from '@/lib/brand';
 
 export const metadata: Metadata = {
@@ -94,7 +95,7 @@ export default async function Legal({ params }: { params: Promise<{ legal: strin
     <div className="legal-shell">
       <header className="legal-header">
         <Link className="legal-brand" href="/welcome" aria-label={BRAND.name + ' home'}>
-          <span className="legal-brand-mark">K</span>
+          <span className="legal-brand-mark"><Image src="/kursoflow-icon.png" alt="" width={34} height={34} /></span>
           <span>{BRAND.name}</span>
         </Link>
         <nav aria-label="Legal navigation">
