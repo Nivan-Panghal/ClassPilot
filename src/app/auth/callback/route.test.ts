@@ -9,7 +9,6 @@ import { GET } from './route';
 describe('Google OAuth callback', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    process.env.NODE_ENV = 'test';
   });
 
   it('persists both session cookies on the redirect to institute setup', async () => {
