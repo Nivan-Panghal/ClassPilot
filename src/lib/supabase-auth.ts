@@ -6,21 +6,21 @@ export const REFRESH_COOKIE = 'cp_refresh_token';
 export const ORGANIZATION_COOKIE = 'cp_active_organization';
 export type AuthUser = { id: string; email?: string };
 export type TenantContext = { user: AuthUser; accessToken: string; organizationId: string; organizationName: string; role: 'owner'|'admin'|'manager'|'agent' };
-function config() {
+export function getSupabaseAuthConfig() {
   const url = (process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || '').replace(/\/$/, '');
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || '';
   if (!url || !anonKey) throw new Error('Supabase Auth is not configured. Set the Supabase URL and publishable key.');
   return { url, anonKey };
 }
 export async function supabaseAuthFetch(path: string, accessToken: string, body?: unknown) {
-  const { url, anonKey } = config();
+  const { url, anonKey } = getSupabaseAuthConfig();
   return fetch(`${url}/rest/v1${path}`, { method:'POST', headers:{apikey:anonKey,Authorization:`Bearer ${accessToken}`,'Content-Type':'application/json','Cache-Control':'no-store'}, body:JSON.stringify(body??{}), cache:'no-store' });
 }
 export async function getAuthSession(): Promise<{user:AuthUser;accessToken:string}|null> {
   const accessToken=(await cookies()).get(ACCESS_COOKIE)?.value;
   if(!accessToken) return null;
   try {
-    const {url,anonKey}=config();
+    const {url,anonKey}=getSupabaseAuthConfig();
     const response=await fetch(`${url}/auth/v1/user`,{headers:{apikey:anonKey,Authorization:`Bearer ${accessToken}`},cache:'no-store'});
     if(!response.ok) return null;
     const user=await response.json() as AuthUser;
