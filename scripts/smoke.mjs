@@ -27,15 +27,18 @@ try {
   const routes = [
     ['/', 'Turn every enquiry into a'],
     ['/welcome', 'Turn every enquiry into a'],
-    ['/login', 'Welcome back'],
-    ['/start', 'Welcome back'],
-    ['/workspace/leads', 'Welcome back'],
+    ['/login', 'Sign in to KursoFlow', '/login'],
+    ['/start', 'Sign in to KursoFlow', '/login'],
+    ['/workspace/leads', 'Sign in to KursoFlow', '/login'],
     ['/enquire', 'Institute enquiry form'],
   ];
 
-  for (const [path, expected] of routes) {
+  for (const [path, expected, expectedFinalPath] of routes) {
     const response = await fetch(baseUrl + path);
     assert.equal(response.status, 200, path);
+    if (expectedFinalPath) {
+      assert.equal(new URL(response.url).pathname, expectedFinalPath, path + ' redirected to an unexpected route');
+    }
     assert.ok((await response.text()).includes(expected), path + ' missing expected content');
     console.log('PASS', path);
   }
