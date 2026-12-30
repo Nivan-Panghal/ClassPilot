@@ -27,9 +27,9 @@ try {
   const routes = [
     ['/', 'Turn every enquiry into a'],
     ['/welcome', 'Turn every enquiry into a'],
-    ['/login', 'Welcome back'],
-    ['/start', 'Welcome back'],
-    ['/workspace/leads', 'Welcome back'],
+    ['/login', 'Sign in to KursoFlow'],
+    ['/start', 'Sign in to KursoFlow'],
+    ['/workspace/leads', 'Sign in to KursoFlow'],
     ['/enquire', 'Institute enquiry form'],
   ];
 
