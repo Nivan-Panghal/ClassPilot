@@ -1,37 +1,73 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { authEndpoint, setAuthCookies } from '@/lib/supabase-auth';
+import { authEndpoint } from '@/lib/supabase-auth';
 
 export const runtime = 'nodejs';
 const VERIFIER_COOKIE = 'cp_oauth_code_verifier';
+const ACCESS_COOKIE = 'cp_access_token';
+const REFRESH_COOKIE = 'cp_refresh_token';
+
+type SessionTokens = {
+  access_token?: string;
+  refresh_token?: string;
+  expires_in?: number;
+};
+
+function clearVerifier(response: NextResponse) {
+  // Match the path used when the verifier cookie was created.
+  response.cookies.set(VERIFIER_COOKIE, '', {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/auth/callback',
+    maxAge: 0,
+  });
+}
+
+function loginError(request: NextRequest) {
+  const response = NextResponse.redirect(new URL('/login?error=google', request.url));
+  clearVerifier(response);
+  return response;
+}
 
 export async function GET(request: NextRequest) {
-  const destination = new URL('/login?error=google', request.url);
   const code = request.nextUrl.searchParams.get('code');
   const verifier = request.cookies.get(VERIFIER_COOKIE)?.value;
   const providerError = request.nextUrl.searchParams.get('error');
-  if (!code || !verifier || providerError) {
-    const response = NextResponse.redirect(destination);
-    response.cookies.delete(VERIFIER_COOKIE);
-    return response;
-  }
+
+  if (!code || !verifier || providerError) return loginError(request);
+
   try {
     const exchange = await authEndpoint('/token?grant_type=pkce', {
       auth_code: code,
       code_verifier: verifier,
     });
-    const session = await exchange.json().catch(() => null);
+    const session = await exchange.json().catch(() => null) as SessionTokens | null;
+
     if (!exchange.ok || !session?.access_token || !session?.refresh_token) {
-      const response = NextResponse.redirect(destination);
-      response.cookies.delete(VERIFIER_COOKIE);
-      return response;
+      return loginError(request);
     }
-    await setAuthCookies(session);
+
+    // Set the session cookies directly on the exact redirect response. This
+    // avoids relying on an implicit cookies() response when issuing a redirect.
     const response = NextResponse.redirect(new URL('/start', request.url));
-    response.cookies.delete(VERIFIER_COOKIE);
+    const secure = process.env.NODE_ENV === 'production';
+    const cookieOptions = {
+      httpOnly: true,
+      secure,
+      sameSite: 'lax' as const,
+      path: '/',
+    };
+    response.cookies.set(ACCESS_COOKIE, session.access_token, {
+      ...cookieOptions,
+      maxAge: Math.max(60, session.expires_in ?? 3600),
+    });
+    response.cookies.set(REFRESH_COOKIE, session.refresh_token, {
+      ...cookieOptions,
+      maxAge: 60 * 60 * 24 * 30,
+    });
+    clearVerifier(response);
     return response;
   } catch {
-    const response = NextResponse.redirect(destination);
-    response.cookies.delete(VERIFIER_COOKIE);
-    return response;
+    return loginError(request);
   }
 }
