@@ -5,12 +5,18 @@ import { getSupabaseAuthConfig } from '@/lib/supabase-auth';
 export const runtime = 'nodejs';
 const VERIFIER_COOKIE = 'cp_oauth_code_verifier';
 
+function getPublicAppUrl(path: string, request: Request) {
+  const configuredOrigin = process.env.NEXT_PUBLIC_APP_URL;
+  const origin = configuredOrigin ? new URL(configuredOrigin).origin : new URL(request.url).origin;
+  return new URL(path, origin);
+}
+
 export async function GET(request: Request) {
   try {
     const { url, anonKey } = getSupabaseAuthConfig();
     const verifier = randomBytes(48).toString('base64url');
     const challenge = createHash('sha256').update(verifier).digest('base64url');
-    const callback = new URL('/auth/callback', request.url);
+    const callback = getPublicAppUrl('/auth/callback', request);
     const authorize = new URL('/auth/v1/authorize', url);
     authorize.searchParams.set('provider', 'google');
     authorize.searchParams.set('redirect_to', callback.toString());
@@ -27,6 +33,6 @@ export async function GET(request: Request) {
     });
     return response;
   } catch {
-    return NextResponse.redirect(new URL('/login?error=google', request.url));
+    return NextResponse.redirect(getPublicAppUrl('/login?error=google', request));
   }
 }

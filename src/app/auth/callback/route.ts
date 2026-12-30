@@ -12,8 +12,13 @@ type SessionTokens = {
   expires_in?: number;
 };
 
+function publicUrl(path: string, request: NextRequest) {
+  const configuredOrigin = process.env.NEXT_PUBLIC_APP_URL;
+  const origin = configuredOrigin ? new URL(configuredOrigin).origin : request.nextUrl.origin;
+  return new URL(path, origin);
+}
+
 function clearVerifier(response: NextResponse) {
-  // Match the path used when the verifier cookie was created.
   response.cookies.set(VERIFIER_COOKIE, '', {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
@@ -24,7 +29,7 @@ function clearVerifier(response: NextResponse) {
 }
 
 function loginError(request: NextRequest) {
-  const response = NextResponse.redirect(new URL('/login?error=google', request.url));
+  const response = NextResponse.redirect(publicUrl('/login?error=google', request));
   clearVerifier(response);
   return response;
 }
@@ -47,9 +52,7 @@ export async function GET(request: NextRequest) {
       return loginError(request);
     }
 
-    // Set the session cookies directly on the exact redirect response. This
-    // avoids relying on an implicit cookies() response when issuing a redirect.
-    const response = NextResponse.redirect(new URL('/start', request.url));
+    const response = NextResponse.redirect(publicUrl('/start', request));
     const secure = process.env.NODE_ENV === 'production';
     const cookieOptions = {
       httpOnly: true,
