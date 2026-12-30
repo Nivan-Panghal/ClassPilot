@@ -45,7 +45,7 @@ export async function requireTenantContext():Promise<TenantContext> {
 }
 export async function getAuthenticatedUser():Promise<AuthUser|null> {return (await getAuthSession())?.user??null;}
 export async function authEndpoint(path:string,body:unknown,method='POST',accessToken?:string) {
-  const {url,anonKey}=config();
+  const {url,anonKey}=getSupabaseAuthConfig();
   return fetch(`${url}/auth/v1${path}`,{method,headers:{apikey:anonKey,'Content-Type':'application/json',...(accessToken?{Authorization:`Bearer ${accessToken}`}:{})},body:method==='GET'?undefined:JSON.stringify(body),cache:'no-store'});
 }
 type SessionTokens={access_token?:string;refresh_token?:string;expires_in?:number};
