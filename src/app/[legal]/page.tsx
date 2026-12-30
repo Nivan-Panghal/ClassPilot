@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 const updated = '30 December 2026';
 
 function DraftNotice() {
-  return <aside className="notice" role="note">
+  return <aside className="legal-notice" role="note">
     <strong>Draft for review</strong>
     <p>This document is a working draft and is not yet a final legal notice. KursoFlow must complete its provider, business, jurisdiction, retention and commercial details and obtain an appropriate legal review before accepting customers or personal data.</p>
   </aside>;
@@ -20,7 +20,7 @@ function DraftNotice() {
 
 function PrivacyPolicy() {
   return <>
-    <p><strong>Last updated:</strong> {updated}</p>
+    <p className="legal-updated"><strong>Last updated:</strong> {updated}</p>
     <DraftNotice />
     <p>This draft explains how KursoFlow (the “Service”) may handle information when education and training institutes use the admissions workspace at <a href="https://flow.kurso.in">flow.kurso.in</a>. The institute that creates a workspace is responsible for deciding what enquiry and student information it submits and for providing any notices and obtaining any permissions required for its use of the Service.</p>
     <h2>1. Information the Service may process</h2>
@@ -56,7 +56,7 @@ function PrivacyPolicy() {
 
 function TermsOfService() {
   return <>
-    <p><strong>Last updated:</strong> {updated}</p>
+    <p className="legal-updated"><strong>Last updated:</strong> {updated}</p>
     <DraftNotice />
     <p>These draft terms describe proposed conditions for using KursoFlow, an admissions enquiry and follow-up workspace for education and training institutes (the “Service”). By accessing or using the Service, an institute and its authorised users would agree to the final terms once they are published and accepted.</p>
     <h2>1. Accounts and authority</h2>
@@ -90,10 +90,33 @@ export default async function Legal({ params }: { params: Promise<{ legal: strin
   const { legal } = await params;
   if (!['privacy', 'terms'].includes(legal)) notFound();
   const isPrivacy = legal === 'privacy';
-  return <main className="enquiry-page"><section className="card enquiry-form">
-    <p className="eyebrow">{BRAND.name}</p>
-    <h1>{isPrivacy ? 'Privacy Policy' : 'Terms of Service'}</h1>
-    {isPrivacy ? <PrivacyPolicy /> : <TermsOfService />}
-    <p><Link className="btn secondary" href="/welcome">Back to {BRAND.name}</Link></p>
-  </section></main>;
+  return <main className="legal-page">
+    <div className="legal-shell">
+      <header className="legal-header">
+        <Link className="legal-brand" href="/welcome" aria-label={BRAND.name + ' home'}>
+          <span className="legal-brand-mark">K</span>
+          <span>{BRAND.name}</span>
+        </Link>
+        <nav aria-label="Legal navigation">
+          <Link href="/privacy" aria-current={isPrivacy ? 'page' : undefined}>Privacy</Link>
+          <Link href="/terms" aria-current={!isPrivacy ? 'page' : undefined}>Terms</Link>
+        </nav>
+      </header>
+      <article className="legal-document">
+        <div className="legal-heading">
+          <p className="eyebrow">{BRAND.name} <span> / LEGAL</span></p>
+          <h1>{isPrivacy ? 'Privacy Policy' : 'Terms of Service'}</h1>
+          <p className="legal-intro">{isPrivacy ? 'Understand what information KursoFlow handles and how it is used to provide the service.' : 'The proposed terms for using KursoFlow across your institute and team.'}</p>
+        </div>
+        <div className="legal-content">
+          {isPrivacy ? <PrivacyPolicy /> : <TermsOfService />}
+        </div>
+        <footer className="legal-footer">
+          <span>Questions? <a href="mailto:support@kurso.in">support@kurso.in</a></span>
+          <Link href="/welcome">Back to KursoFlow <span aria-hidden="true">→</span></Link>
+        </footer>
+      </article>
+      <p className="legal-copyright">© {new Date().getFullYear()} {BRAND.name}</p>
+    </div>
+  </main>;
 }
