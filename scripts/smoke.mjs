@@ -25,8 +25,8 @@ try {
   assert.ok(ready, 'Server did not start: ' + output);
 
   const routes = [
-    ['/', 'Turn every enquiry into a'],
-    ['/welcome', 'Turn every enquiry into a'],
+    ['/', 'More organised enquiries.'],
+    ['/welcome', 'More organised enquiries.'],
     ['/login', 'Sign in to KursoFlow', '/login'],
     ['/start', 'Sign in to KursoFlow', '/login'],
     ['/workspace/leads', 'Sign in to KursoFlow', '/login'],
