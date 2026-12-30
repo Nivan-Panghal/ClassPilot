@@ -26,7 +26,7 @@ function PrivacyPolicy() {
     <h2>1. Information the Service may process</h2>
     <ul>
       <li><strong>Account and team information:</strong> names, email addresses, authentication identifiers, roles, invitations and workspace membership details.</li>
-      <li><strong>Admissions enquiries:</strong> details submitted through institute enquiry forms or entered by authorised team members, which may include a person's name, contact details, course interests, messages and follow-up history.</li>
+      <li><strong>Admissions enquiries:</strong> details submitted through institute enquiry forms or entered by authorised team members, which may include a person&apos;s name, contact details, course interests, messages and follow-up history.</li>
       <li><strong>Communications:</strong> WhatsApp message content, delivery events and related identifiers when an institute connects and uses its own WhatsApp Business account.</li>
       <li><strong>Workspace content:</strong> institute-provided programmes, FAQs, knowledge materials, notes, lead records and operational settings.</li>
       <li><strong>Technical and security data:</strong> session and cookie data, request metadata, logs and information used to protect accounts, prevent abuse and troubleshoot the Service.</li>
@@ -38,17 +38,17 @@ function PrivacyPolicy() {
     <h2>4. Service providers and integrations</h2>
     <p>The Service relies on infrastructure and integration providers, which may include Supabase for authentication and data infrastructure, Meta for WhatsApp connectivity, and a configured AI provider for AI features. These providers process information as needed to deliver their services under their own terms and privacy documentation. The final list of providers, purposes, data locations and applicable agreements must be published before launch. KursoFlow does not ask users to send passwords or authentication codes to support.</p>
     <h2>5. Institute responsibilities and individual enquiries</h2>
-    <p>An institute controls the admissions information it places in its workspace and is responsible for its collection, accuracy, notices, permissions, lawful use and responses to individuals. Individuals with questions about an institute's admissions enquiry should normally contact that institute directly. KursoFlow may assist the institute in operating the Service.</p>
+    <p>An institute controls the admissions information it places in its workspace and is responsible for its collection, accuracy, notices, permissions, lawful use and responses to individuals. Individuals with questions about an institute&apos;s admissions enquiry should normally contact that institute directly. KursoFlow may assist the institute in operating the Service.</p>
     <h2>6. Cookies and security</h2>
     <p>The Service uses session cookies and related technical mechanisms to keep users signed in and protect authenticated requests. Security measures include access controls, tenant separation, protected sessions and safeguards for connected credentials. No internet service can guarantee absolute security; users should protect their accounts and promptly report suspected unauthorised access.</p>
     <h2>7. Retention and deletion</h2>
     <p>Information is retained for as long as needed to provide the Service, meet the institute's instructions, protect the Service and satisfy applicable obligations. Workspace retention settings and scheduled cleanup features may apply to certain operational records. Exact default periods, backup expiry, deletion timelines and treatment of provider-held copies must be confirmed and published before launch. Deleting a workspace record may not immediately delete copies held in backups or by an integration provider.</p>
     <h2>8. International processing</h2>
-    <p>Infrastructure and integration providers may process information in countries other than the user's country. The locations and transfer safeguards depend on the providers and project configuration and must be confirmed before launch.</p>
+    <p>Infrastructure and integration providers may process information in countries other than the user&apos;s country. The locations and transfer safeguards depend on the providers and project configuration and must be confirmed before launch.</p>
     <h2>9. Privacy requests</h2>
     <p>For an admissions record held by an institute, contact that institute first. For account or Service-level privacy questions, contact <a href="mailto:support@kurso.in">support@kurso.in</a>. The final process for identity verification, requests, complaints and applicable response timelines must be confirmed before launch.</p>
     <h2>10. Children and student information</h2>
-    <p>Institutes may receive enquiries involving students who are minors. Institutes must ensure they have the authority, notices and permissions required before submitting or using a minor's information. KursoFlow should not be used to collect information from children directly unless the relevant legal requirements and safeguards have been reviewed and implemented. The Service's age-related controls and handling process must be finalised before onboarding institutes that serve minors.</p>
+    <p>Institutes may receive enquiries involving students who are minors. Institutes must ensure they have the authority, notices and permissions required before submitting or using a minor's information. KursoFlow should not be used to collect information from children directly unless the relevant legal requirements and safeguards have been reviewed and implemented. The Service&apos;s age-related controls and handling process must be finalised before onboarding institutes that serve minors.</p>
     <h2>11. Changes and contact</h2>
     <p>This draft may be updated as the Service and its providers change. Material changes should be reflected in a dated published policy. Contact: <a href="mailto:support@kurso.in">support@kurso.in</a>.</p>
   </>;
@@ -62,11 +62,11 @@ function TermsOfService() {
     <h2>1. Accounts and authority</h2>
     <p>An institute must provide accurate account information, keep sign-in credentials secure and ensure each team member has an authorised account and appropriate role. The institute is responsible for activity performed through its accounts and for promptly removing access that is no longer needed.</p>
     <h2>2. Permitted use</h2>
-    <p>The Service may be used to manage legitimate education and training enquiries, institute knowledge, team workflows and related communications. Users must comply with applicable laws, respect individuals' rights and use connected channels only where they have the required authority and permissions.</p>
+    <p>The Service may be used to manage legitimate education and training enquiries, institute knowledge, team workflows and related communications. Users must comply with applicable laws, respect individuals&apos; rights and use connected channels only where they have the required authority and permissions.</p>
     <h2>3. Institute content and responsibilities</h2>
     <p>The institute retains responsibility for the content and personal information it submits, including admissions records, uploaded materials, messages and contact lists. The institute must have the rights and lawful basis needed to use that content and must provide required notices and obtain required permissions. Do not upload unlawful, misleading, harmful or unauthorised content.</p>
     <h2>4. WhatsApp and third-party services</h2>
-    <p>WhatsApp functionality depends on an institute's own eligible Meta/WhatsApp Business setup and the availability and rules of the relevant provider. Provider terms, templates, messaging windows, fees, approvals and delivery limits apply separately. KursoFlow cannot guarantee provider approval, message delivery or uninterrupted third-party availability.</p>
+    <p>WhatsApp functionality depends on an institute&apos;s own eligible Meta/WhatsApp Business setup and the availability and rules of the relevant provider. Provider terms, templates, messaging windows, fees, approvals and delivery limits apply separately. KursoFlow cannot guarantee provider approval, message delivery or uninterrupted third-party availability.</p>
     <h2>5. AI features</h2>
     <p>AI-generated suggestions are assistive only. They may be inaccurate, incomplete or unsuitable and are not a substitute for human review. The institute is responsible for reviewing and approving messages, decisions and other outputs before use. Do not rely on AI output as legal, medical, financial or other professional advice.</p>
     <h2>6. Acceptable use and security</h2>
