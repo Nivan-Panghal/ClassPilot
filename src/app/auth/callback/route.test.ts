@@ -38,6 +38,16 @@ describe('Google OAuth callback', () => {
     });
   });
 
+  it('uses the configured public origin when the proxy request URL is internal', async () => {
+    vi.stubEnv('NEXT_PUBLIC_APP_URL', 'https://flow.kurso.in');
+    mocks.authEndpoint.mockResolvedValue({ ok: true, json: async () => ({ access_token: 'access-token', refresh_token: 'refresh-token' }) });
+    const request = new NextRequest('http://localhost:10000/auth/callback?code=one-time-code');
+    request.cookies.set('cp_oauth_code_verifier', 'pkce-verifier');
+    const response = await GET(request);
+    expect(response.headers.get('location')).toBe('https://flow.kurso.in/start');
+    vi.unstubAllEnvs();
+  });
+
   it('returns to login and clears the verifier when the callback has no code', async () => {
     const request = new NextRequest('https://flow.kurso.in/auth/callback');
     request.cookies.set('cp_oauth_code_verifier', 'pkce-verifier');
