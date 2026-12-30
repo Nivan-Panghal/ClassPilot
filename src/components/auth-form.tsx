@@ -2,6 +2,7 @@
 
 import { useState, useTransition, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { signIn, signUp } from '@/app/auth-actions';
 import { BRAND } from '@/lib/brand';
 
@@ -36,7 +37,7 @@ export function AuthForm({confirmationNotice=false,authError=false}:{confirmatio
   return <main className="auth-page">
     <section className="auth-layout" aria-label="KursoFlow account access">
       <aside className="auth-story">
-        <a className="auth-wordmark" href="/" aria-label="KursoFlow home"><span className="brand-mark auth-brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M8 7v18M24 7 9 18m6-5 10 12" stroke="white" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"/><path d="M21 7h4v4" stroke="#BCE8D5" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/></svg></span><span>{BRAND.name}</span></a>
+        <Link className="auth-wordmark" href="/" aria-label="KursoFlow home"><span className="brand-mark auth-brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M8 7v18M24 7 9 18m6-5 10 12" stroke="white" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"/><path d="M21 7h4v4" stroke="#BCE8D5" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/></svg></span><span>{BRAND.name}</span></Link>
         <div className="auth-story-copy"><span className="auth-kicker">ADMISSIONS, IN ONE PLACE</span><h2>Every enquiry deserves a <em>great follow-up.</em></h2><p>Bring your admissions conversations, team and next steps together in one calm, organised workspace.</p></div>
         <div className="auth-story-foot"><span className="auth-status-dot"/> Built for education teams</div>
       </aside>
@@ -46,7 +47,7 @@ export function AuthForm({confirmationNotice=false,authError=false}:{confirmatio
           <span className="auth-kicker">{mode==='signin'?'WELCOME BACK':'GET STARTED'}</span>
           <h1>{mode==='signin'?'Sign in to KursoFlow':'Create your account'}</h1>
           <p className="auth-subtitle">{mode==='signin'?'Pick up where your admissions team left off.':'Set up your account and start organising admissions.'}</p>
-          <button type="button" className="auth-google-btn" disabled={pending||googlePending} onClick={()=>{setError('');setGooglePending(true);window.location.assign('/auth/google');}}>
+          <button type="button" className="auth-google-btn" disabled={pending||googlePending} onClick={()=>{setError('');setGooglePending(true);router.push('/auth/google');}}>
             <GoogleMark/><span>{googlePending?'Connecting to Google…':'Continue with Google'}</span>
           </button>
           <div className="auth-divider"><span>or continue with email</span></div>
