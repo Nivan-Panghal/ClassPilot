@@ -13,10 +13,10 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:smoke": "node scripts/smoke.mjs",
-    "cf:build": "npx --yes --package=@opennextjs/cloudflare@latest --package=wrangler@latest opennextjs-cloudflare build",
-    "cf:preview": "npm run cf:build && npx --yes --package=wrangler@latest wrangler dev",
-    "cf:deploy": "npm run cf:build && npx --yes --package=wrangler@latest wrangler deploy",
-    "cf:typegen": "npx --yes --package=wrangler@latest wrangler types cloudflare-env.d.ts"
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "npm run cf:build && wrangler dev",
+    "cf:deploy": "npm run cf:build && wrangler deploy",
+    "cf:typegen": "wrangler types cloudflare-env.d.ts"
   },
   "dependencies": {
     "lucide-react": "1.95.0",
