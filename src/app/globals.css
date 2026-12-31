@@ -781,3 +781,32 @@ th,td{border-bottom-color:var(--color-border)}
  .marketing-price-card { align-items:flex-start; flex-direction:column; padding:23px; }
  .marketing-cta { align-items:flex-start; flex-direction:column; gap:20px; padding:24px; }
 }
+
+/* Guided WhatsApp manual connection */
+.whatsapp-guide{margin:18px 0 20px;padding:19px;border:1px solid var(--border);border-radius:13px;background:var(--surface-raised,var(--color-primary-soft))}
+.whatsapp-guide-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.whatsapp-guide-heading h3{margin-top:5px;font-size:17px}
+.whatsapp-guide-heading p{margin-top:5px;color:var(--muted);font-size:12px;line-height:1.55}
+.whatsapp-guide-count{padding:5px 9px;border:1px solid var(--border);border-radius:20px;color:var(--muted);font-size:11px;white-space:nowrap}
+.whatsapp-guide-steps{display:grid;gap:0;margin:16px 0 0;padding:0;list-style:none}
+.whatsapp-guide-steps li{display:flex;gap:12px;padding:13px 0;border-top:1px solid var(--border)}
+.whatsapp-guide-number{display:grid;place-items:center;width:25px;height:25px;flex:0 0 25px;border-radius:50%;background:var(--color-primary-tint);color:var(--color-primary-text);font-size:12px;font-weight:750}
+.whatsapp-guide-steps li>div{min-width:0}
+.whatsapp-guide-steps b,.whatsapp-webhook-note b{font-size:13px}
+.whatsapp-guide-steps p,.whatsapp-webhook-note p{margin-top:4px;color:var(--muted);font-size:12px;line-height:1.55}
+.whatsapp-guide-steps a{display:inline-flex;align-items:center;gap:5px;margin-top:7px;color:var(--color-primary-text);font-size:12px;font-weight:650}
+.whatsapp-webhook-note{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px;border:1px solid var(--border);border-radius:10px;background:var(--color-primary-soft)}
+.whatsapp-webhook-note>div{min-width:0}
+.whatsapp-connect-form-wrap{padding:4px 0 0}
+.whatsapp-connect-form-wrap .whatsapp-connect-form{margin-top:14px;padding:17px;border:1px solid var(--border);border-radius:12px}
+.whatsapp-connect-form{display:grid;gap:12px}
+.whatsapp-connect-form label{display:grid;gap:6px;color:var(--color-text-secondary);font-size:12px;font-weight:650}
+.whatsapp-connect-form input{width:100%}
+.whatsapp-connect-form .form-note{color:var(--muted);font-size:11px;line-height:1.55}
+.whatsapp-support-line{margin:14px 0 22px;color:var(--muted);font-size:12px}
+.whatsapp-support-line a{color:var(--color-primary-text);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.whatsapp-connected-list{border-top:1px solid var(--border);padding-top:17px}
+.whatsapp-connected-list>.card-head{margin-bottom:4px}
+.whatsapp-connected-list>.card-head h3{font-size:16px}
+.whatsapp-connected-list>.card-head p{color:var(--muted);font-size:12px;margin-top:3px}
+@media(max-width:640px){.whatsapp-guide{padding:14px}.whatsapp-webhook-note{align-items:flex-start;flex-direction:column}.whatsapp-webhook-note .btn{width:100%}.whatsapp-connect-form-wrap .whatsapp-connect-form{padding:13px}.whatsapp-connection-row{align-items:flex-start;flex-direction:column}.whatsapp-connection-actions{width:100%}}
