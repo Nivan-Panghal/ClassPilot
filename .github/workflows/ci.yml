@@ -9,10 +9,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: classpilot-ci-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   quality-and-e2e:
     name: Typecheck, lint, unit and webhook E2E
