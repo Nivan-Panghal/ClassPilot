@@ -26,8 +26,10 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Install dependencies
+      - name: Install application dependencies
         run: npm ci
+      - name: Install Cloudflare build tooling
+        run: npm install --no-save --package-lock=false @opennextjs/cloudflare@1.21.2 wrangler@4
       - name: TypeScript
         run: npm run typecheck
       - name: ESLint
@@ -53,6 +55,6 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
           SUPABASE_SECRET_KEY: sb_secret_ci_placeholder
-          WHATSAPP_CREDENTIALS_ENCRYPTION_KEY: MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA=
+          WHATSAPP_CREDENTIALS_ENCRYPTION_KEY: MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA=
           META_APP_ID: '123456789012345'
           META_APP_SECRET: ci-placeholder

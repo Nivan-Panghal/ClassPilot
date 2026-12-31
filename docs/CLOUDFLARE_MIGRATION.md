@@ -17,12 +17,14 @@ This is a staged hosting migration. Render remains the production host until the
 3. Keep the current Render service and its cron schedule active while building and testing the Cloudflare preview.
 4. Do not place credentials in this repository.
 
-## Local Cloudflare build
+## Install and build
 
-Use Node.js 22.14 or newer:
+Use Node.js 22.14 or newer. The adapter and Wrangler are installed in CI without changing the application's existing lockfile:
 
 ```bash
 npm ci
+npm install --no-save --package-lock=false @opennextjs/cloudflare@1.21.2 wrangler@4
+npm run typecheck
 npm run cf:build
 npm run cf:preview
 ```
@@ -47,7 +49,7 @@ Use Worker variables for non-secret configuration and encrypted secrets for cred
 
 ## Cron migration
 
-The custom Worker already exposes a `scheduled()` handler that invokes the existing authenticated `/api/cron/follow-ups` route internally.
+The custom Worker exposes a `scheduled()` handler that invokes the existing authenticated `/api/cron/follow-ups` route internally.
 
 The Wrangler config deliberately has no active cron schedule yet. At the production cutover:
 
