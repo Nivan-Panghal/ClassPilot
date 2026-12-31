@@ -17,7 +17,7 @@ jobs:
   quality-and-e2e:
     name: Typecheck, lint, unit and webhook E2E
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -30,6 +30,8 @@ jobs:
         run: npm ci
       - name: Install Cloudflare build tooling
         run: npm install --no-save --package-lock=false @opennextjs/cloudflare@1.21.2 wrangler@4
+      - name: Verify Cloudflare adapter is available
+        run: node -e "require.resolve('@opennextjs/cloudflare/package.json')"
       - name: TypeScript
         run: npm run typecheck
       - name: ESLint
