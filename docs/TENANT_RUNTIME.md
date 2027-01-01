@@ -25,13 +25,13 @@ Set:
 - `SUPABASE_SERVICE_ROLE_KEY`: temporary legacy JWT fallback only. Remove it after confirming all server-side components use the new secret key.
 - `WHATSAPP_TEST_ORGANIZATION_ID`: UUID of the one organization allowed to use the current development WhatsApp test number.
 
-Keep `DATABASE_URL` temporarily for rollback/legacy data recovery. The tenant-aware application store no longer uses it.
+The application does not use `DATABASE_URL`.
 
 ## Account setup
 
-Create an account at `/login`, confirm the email if Supabase requires it, sign in, then create the institute workspace at `/start`. The first user becomes the owner. Email/password is the initial method; Google OAuth and staff invitations are follow-up work.
+Create an account at `/login`, confirm the email if Supabase requires it, sign in, then create the institute workspace at `/start`. The first user becomes the owner. Email/password and Google sign-in are available, and owners and admins can invite staff from Workspace → Your team.
 
-Set the Supabase Auth Site URL to the deployed Render app URL and add that URL to the allowed redirect URLs. If email confirmation is enabled, the user confirms the address and then signs in manually.
+Set the Supabase Auth Site URL to the deployed Render app URL and add `<app origin>/login` and `<app origin>/auth/callback` to the allowed redirect URLs. If email confirmation is enabled, the user confirms the address and then signs in manually.
 
 ## Existing workspace data
 
@@ -52,7 +52,7 @@ Do not run this for an organization that is not verified as the owner of the leg
 
 ## WhatsApp boundary
 
-The development webhook requires Meta signature verification, the configured WABA/phone-number ID, `WHATSAPP_TEST_ORGANIZATION_ID`, and the server-only Supabase service-role/secret key. It writes only to that configured organization. This is a single-test-integration bridge, not production multi-institute routing. Do not onboard customer WhatsApp numbers until per-organization integration records and credentials are implemented.
+Each institute connects its own number, and webhook events are routed by phone-number ID and WABA ID (see [WhatsApp operations](WHATSAPP_MULTI_TENANT.md)). The older test bridge, pinned to `WHATSAPP_TEST_ORGANIZATION_ID`, applies only to a number with no stored route.
 
 ## Verification before launch
 
@@ -75,7 +75,7 @@ Migration `005_role_enforced_workspace_writes.sql` enforces these limits in the 
 | Manager | Agent fields plus programmes, approved knowledge, automation rules |
 | Admin / Owner | All workspace fields |
 
-Direct authenticated INSERT/UPDATE/DELETE access to `classpilot.organization_workspaces` is revoked. Workspace writes must go through the role-checking RPC. Organization membership changes remain unavailable through direct client writes; invitations and membership administration need a separately authorized server-side flow.
+Direct authenticated INSERT/UPDATE/DELETE access to `classpilot.organization_workspaces` is revoked. Workspace writes must go through the role-checking RPC. Organization membership changes are not available through direct client writes; invitations and membership administration go through the role-checked RPCs in the team migration.
 
 Apply migration 005 only after 004. Test each role with separate Auth accounts before onboarding staff:
 
@@ -83,5 +83,7 @@ Apply migration 005 only after 004. Test each role with separate Auth accounts b
 - Manager: operational, programme, FAQ, and automation-rule changes succeed; institute profile, team, and WhatsApp-plan changes are rejected.
 - Admin and owner: authorized workspace changes succeed.
 - Every role: direct REST INSERT/UPDATE/DELETE against the workspace table is denied; another organization's workspace remains inaccessible.
+
+The application does not yet fully match these limits: some agent and manager actions also write other keys. See [known issues](KNOWN_ISSUES.md).
 
 Run these checks using each user's real Supabase session JWT, not the SQL Editor's elevated database session. The SQL-level checks are authoritative even if someone bypasses the UI and calls the RPC directly.

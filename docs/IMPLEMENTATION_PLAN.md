@@ -32,25 +32,23 @@ This roadmap reflects the current repository, not the original single-workspace 
 - Audit history and 90/180/365-day retention settings.
 - Automatic audit cleanup through the existing follow-up cron worker.
 
-## Stage 7 — Product completion and regression hardening — in progress
+## Product completion and regression hardening — implemented, ongoing
 
-- Expand automated coverage for authentication boundaries, cron authorization, Supabase admin-key handling, tenant isolation and critical admissions workflows.
-- Remove stale prototype-era documentation and verify environment/migration instructions.
-- Close any remaining gaps found by regression tests before the final product-wide test.
+- Regression coverage for authentication boundaries, cron authorization, Supabase admin-key handling and server actions.
+- Documentation brought in line with the code (2027-01-01). Open defects are in [known issues](KNOWN_ISSUES.md).
 
-## Stage 8 — Brand and responsive redesign — in progress
+## Brand and responsive redesign — implemented
 
-- Keep the provisional product name in one shared brand configuration; do not assume a public domain or DNS change.
-- Establish centralized warm-light, deep-teal and fresh-mint design tokens for colour, typography, spacing, radii, borders and shadows.
-- Refresh the public landing page, sign-in experience and institute setup journey.
-- Simplify workspace navigation and visible language for enquiries, messages, courses, follow-ups, institute information, reports and team access.
-- Apply consistent visual patterns across the workspace, reports, information review, team and account activity screens.
-- Improve responsive layouts, keyboard focus, readable contrast, empty states and small-screen navigation.
-- Confirm the final product name and public domain before launch; the shared brand setting makes a later rename straightforward.
+- Shared brand configuration (KursoFlow), dark-first design tokens, marketing page, sign-in pages and workspace redesign.
+- Google sign-in and draft privacy and terms pages.
 
-## Stage 9 — Production readiness
+## Billing — manual foundation
+
+- 7-day trial records, manual invoices and payment verification ([billing](BILLING.md)). Enforcement is not implemented; migration 013 needs a fix.
+
+## Production readiness — outstanding
 
 - Security and tenant-isolation review, backups and restore drill.
 - Monitoring, alerting, performance and reliability checks.
-- Billing/plan enforcement and legal/privacy review.
+- Plan enforcement and legal/privacy review.
 - Meta app review, production WhatsApp onboarding and final live end-to-end verification.

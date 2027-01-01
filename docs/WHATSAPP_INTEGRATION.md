@@ -2,7 +2,7 @@
 
 ## Current implementation
 
-ClassPilot supports per-institute WhatsApp Business connections. Each institute connects its own WABA and phone number from Workspace → WhatsApp setup. The setup form verifies the Meta access token and required scopes, verifies the phone number belongs to the WABA, then encrypts the token before storing it in the institute's credential vault.
+KursoFlow supports per-institute WhatsApp Business connections. Each institute connects its own WABA and phone number from Workspace → Connections. The setup form verifies the Meta access token and required scopes, verifies the phone number belongs to the WABA, then encrypts the token before storing it in the institute's credential vault.
 
 The app includes:
 - Signed Meta webhook verification and phone-number/WABA tenant routing.
@@ -14,7 +14,7 @@ The app includes:
 
 ## Server environment
 
-- `META_APP_ID`: ClassPilot Meta Developer App ID.
+- `META_APP_ID`: KursoFlow Meta Developer App ID.
 - `META_APP_SECRET`: Meta App Secret, server-only.
 - `META_GRAPH_API_VERSION`: Graph API version used for Meta requests.
 - `WHATSAPP_WEBHOOK_VERIFY_TOKEN`: long random secret entered identically in Meta webhook settings.
@@ -31,7 +31,7 @@ The older `WHATSAPP_TEST_*` environment variables remain only as a narrowly pinn
 2. Configure the callback as `https://<deployed-host>/api/webhooks/whatsapp`.
 3. Enter the same `WHATSAPP_WEBHOOK_VERIFY_TOKEN` in Meta.
 4. Verify and save the callback.
-5. Subscribe the app to the institute's WABA using Meta's supported `/{WABA-ID}/subscribed_apps` endpoint.
+5. Subscribe the app to the institute's WABA by hand (the app does not do this) using Meta's supported `/{WABA-ID}/subscribed_apps` endpoint.
 6. Subscribe to the `messages` webhook field.
 
 ## Onboarding limitations

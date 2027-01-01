@@ -2,7 +2,7 @@
 
 ## Connection model
 
-Each institute connects its own WhatsApp Business Account (WABA) and phone number from Workspace → WhatsApp setup (also available under Integrations). An institute owner or admin supplies the WABA ID, phone-number ID and a Meta access token. ClassPilot verifies that the token belongs to the configured Meta app, checks the WhatsApp management and messaging scopes, and confirms that the phone number belongs to the WABA.
+Each institute connects its own WhatsApp Business Account (WABA) and phone number from Workspace → Connections. An institute owner or admin supplies the WABA ID, phone-number ID and a Meta access token. KursoFlow verifies that the token belongs to the configured Meta app, checks the WhatsApp management and messaging scopes, and confirms that the phone number belongs to the WABA.
 
 This is a manual-token onboarding flow. Meta Embedded Signup and automatic token renewal are not implemented. Use a dedicated Meta system-user token with only the required WhatsApp permissions, and reconnect the number when the token expires or is revoked.
 
@@ -17,7 +17,7 @@ This is a manual-token onboarding flow. Meta Embedded Signup and automatic token
 
 ## Operations
 
-- **Connection health:** an owner/admin can run Check health to call Meta using the saved token. ClassPilot reports whether Meta can read the phone-number profile and, when returned by Meta, its quality rating. This is an on-demand check, not continuous monitoring.
+- **Connection health:** an owner/admin can run Check health to call Meta using the saved token. KursoFlow reports whether Meta can read the phone-number profile and, when returned by Meta, its quality rating. This is an on-demand check, not continuous monitoring.
 - **Inbound routing:** signed webhook events are routed by phone-number ID and accepted only when the WABA ID also matches the stored mapping.
 - **Outbound replies:** messages are sent from the active institute connection associated with the conversation. Inbound conversations store their phone-number ID, so multiple numbers within one institute remain separated.
 - **Delivery receipts:** webhook updates are reflected as sent, delivered, read or failed states in the inbox. Status events that arrive before the outbound message is saved are temporarily retained in the workspace document and reconciled when the send is recorded.
@@ -25,7 +25,7 @@ This is a manual-token onboarding flow. Meta Embedded Signup and automatic token
 
 ## Required server configuration
 
-- `META_APP_ID` and `META_APP_SECRET`: ClassPilot Meta Developer App credentials; server-only.
+- `META_APP_ID` and `META_APP_SECRET`: KursoFlow Meta Developer App credentials; server-only.
 - `META_GRAPH_API_VERSION`: configured Graph API version.
 - `WHATSAPP_WEBHOOK_VERIFY_TOKEN`: long random value shared with the Meta webhook configuration.
 - `WHATSAPP_CREDENTIALS_ENCRYPTION_KEY`: base64-encoded random 32-byte key; server-only.

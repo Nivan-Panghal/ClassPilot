@@ -1,6 +1,6 @@
 # Launch readiness evidence and remaining verification
 
-Updated: 2026-12-29
+Updated: 2027-01-01 (175 tests in 31 files passed locally; build, lint and typecheck were not re-run for this documentation update). Google sign-in has route tests; billing has action tests only, and its migration does not run (see [known issues](KNOWN_ISSUES.md)).
 
 This document separates checks that can be proven from repository/CI evidence from checks that require access to the deployed service, provider accounts, or the product owner's approval. A passing build is not production certification.
 
@@ -11,7 +11,7 @@ This document separates checks that can be proven from repository/CI evidence fr
 | Public enquiry API | Origin/fetch-metadata validation, schema checks, honeypot, HMAC rate-limit key, configuration and throttling tests | Verify deployed proxy/IP-header behaviour and abuse signals |
 | Follow-up worker | Bearer auth, weak-secret rejection, job processing, retry and claim-failure tests | Verify scheduled production invocations and alert on missed runs |
 | WhatsApp webhook | Meta signature validation, WABA/phone mapping, unknown-number handling and development bridge tests | Live provider delivery and duplicate/concurrent event verification |
-| Audit retention worker | Bearer auth helper is shared with follow-up worker | Dedicated route-level auth, success and failure regression tests |
+| Audit retention worker | Route tests and shared bearer-auth helper | Verify scheduled production runs |
 | Server actions | Workspace, team, Knowledge Hub and WhatsApp action regression suites cover unauthenticated and insufficient-role denial; auth actions validate credentials and institute creation input | Continue coverage as new server actions are introduced; verify live role journeys in final acceptance |
 | Tenant isolation | SQL impersonation checks previously confirmed both test institutes could read only their own workspace and cross-tenant writes were rejected | Expand evidence to every privileged RPC and production deployment |
 | AI | Provider unit tests and structured-output validation | Verify deployed credentials/model access, latency, failure handling and data-processing terms |
