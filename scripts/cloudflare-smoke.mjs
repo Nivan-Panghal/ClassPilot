@@ -5,7 +5,7 @@ const baseUrl = `http://127.0.0.1:${port}`;
 const isWindows = process.platform === 'win32';
 const child = spawn(
   isWindows ? 'npx.cmd' : 'npx',
-  ['wrangler', 'dev', '--local', '--ip', '127.0.0.1', '--port', String(port), '--var', 'WHATSAPP_WEBHOOK_VERIFY_TOKEN:ci-webhook-token'],
+  ['wrangler', 'dev', '--local', '--ip', '127.0.0.1', '--port', String(port), '--var', 'WHATSAPP_WEBHOOK_VERIFY_TOKEN:ci-webhook-token', '--var', 'META_APP_SECRET:ci-meta-app-secret', '--var', 'SUPABASE_SECRET_KEY:sb_secret_ci_placeholder'],
   { stdio: ['ignore', 'pipe', 'pipe'], env: process.env, detached: !isWindows },
 );
 
