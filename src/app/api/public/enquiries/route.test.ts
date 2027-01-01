@@ -96,3 +96,20 @@ describe('public enquiry API security boundary', () => {
     expect(unavailable.status).toBe(503);
   });
 });
+
+describe('public enquiry client address', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.stubEnv('NEXT_PUBLIC_APP_URL', origin);
+    vi.stubEnv('PUBLIC_ENQUIRY_RATE_LIMIT_SECRET', 'automated-test-secret-with-more-than-32-characters');
+    vi.stubEnv('CLIENT_IP_HEADER', 'cf-connecting-ip');
+    mocks.submitPublicEnquiry.mockResolvedValue('accepted');
+  });
+
+  it('ignores a forged X-Forwarded-For when a trusted header is configured', async () => {
+    await POST(request(validBody, { 'cf-connecting-ip': '203.0.113.20', 'x-forwarded-for': '198.51.100.1' }));
+    await POST(request(validBody, { 'cf-connecting-ip': '203.0.113.20', 'x-forwarded-for': '198.51.100.2' }));
+    const [first, second] = mocks.submitPublicEnquiry.mock.calls;
+    expect(first[0].rateLimitKey).toBe(second[0].rateLimitKey);
+  });
+});

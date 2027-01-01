@@ -56,3 +56,10 @@ jobs:
           WHATSAPP_CREDENTIALS_ENCRYPTION_KEY: MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA=
           META_APP_ID: '123456789012345'
           META_APP_SECRET: ci-placeholder
+
+      - name: Cloudflare Workers build
+        run: npm run cf:build
+        env:
+          NEXT_PUBLIC_APP_URL: https://example.com
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder

@@ -44,7 +44,7 @@ This roadmap reflects the current repository, not the original single-workspace 
 
 ## Billing — manual foundation
 
-- 7-day trial records, manual invoices and payment verification ([billing](BILLING.md)). Enforcement is not implemented; migration 013 needs a fix.
+- 7-day trial records, manual invoices and payment verification ([billing](BILLING.md)). Enforcement is not implemented.
 
 ## Production readiness — outstanding
 

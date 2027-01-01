@@ -1,6 +1,6 @@
 # Launch readiness evidence and remaining verification
 
-Updated: 2027-01-01 (175 tests in 31 files passed locally; build, lint and typecheck were not re-run for this documentation update). Google sign-in has route tests; billing has action tests only, and its migration does not run (see [known issues](KNOWN_ISSUES.md)).
+Updated: 2027-01-01 (175 tests in 31 files passed locally; build, lint and typecheck were not re-run for this documentation update). Google sign-in has route tests; billing has action tests only.
 
 This document separates checks that can be proven from repository/CI evidence from checks that require access to the deployed service, provider accounts, or the product owner's approval. A passing build is not production certification.
 

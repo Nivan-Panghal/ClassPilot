@@ -37,6 +37,12 @@ export function extractDocxText(input:Buffer):string {
 }
 export async function extractPdfText(input:Buffer):Promise<string> {
  if(input.length<8||input.length>MAX_ARCHIVE_BYTES||input.subarray(0,5).toString('ascii')!=='%PDF-')throw new Error('Invalid PDF file or file exceeds 5 MB.');
+ // Cloudflare Workers has no DOMMatrix and cannot load the pdf.js worker on demand.
+ // Text extraction never renders, so a placeholder and a bundled worker are enough.
+ const runtime=globalThis as unknown as {DOMMatrix?:unknown;pdfjsWorker?:unknown};
+ runtime.DOMMatrix??=class {};
+ // @ts-expect-error pdf.js ships no type declarations for its worker module.
+ runtime.pdfjsWorker??=await import('pdfjs-dist/legacy/build/pdf.worker.mjs');
  const pdfjs=await import('pdfjs-dist/legacy/build/pdf.mjs');
  const task=pdfjs.getDocument({data:new Uint8Array(input),useSystemFonts:true,isEvalSupported:false,disableFontFace:true});
  const document=await task.promise;

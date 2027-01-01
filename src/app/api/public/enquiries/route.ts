@@ -44,11 +44,12 @@ async function readBody(request: NextRequest): Promise<string> {
 function rateLimitKey(request: NextRequest, organizationId: string): string {
   const secret = process.env.PUBLIC_ENQUIRY_RATE_LIMIT_SECRET || '';
   if (secret.length < 32) throw new Error('Public enquiry rate limiting is not configured.');
-  // Render identifies the connecting client as the first X-Forwarded-For entry.
-  // Ignore later entries, which can contain caller-supplied proxy-chain values.
-  // Store only an HMAC of the validated address, never the raw IP.
-  const forwarded = request.headers.get('x-forwarded-for') || '';
-  const candidate = forwarded.split(',').map((part) => part.trim()).filter(Boolean).at(0) || '';
+  // Cloudflare sets CLIENT_IP_HEADER (cf-connecting-ip) itself. Without it, use
+  // Render's first X-Forwarded-For entry. Store only an HMAC, never the raw IP.
+  const trustedHeader = process.env.CLIENT_IP_HEADER;
+  const candidate = trustedHeader
+    ? (request.headers.get(trustedHeader) || '').trim()
+    : (request.headers.get('x-forwarded-for') || '').split(',').map((part) => part.trim()).filter(Boolean).at(0) || '';
   const ip = isIP(candidate) ? candidate : 'unknown';
   return createHmac('sha256', secret).update(`${organizationId}:${ip}`).digest('hex');
 }

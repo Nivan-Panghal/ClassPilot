@@ -1,5 +1,7 @@
 # Render deployment
 
+A Cloudflare Workers deployment is being prepared alongside Render: see [Cloudflare deployment](CLOUDFLARE_DEPLOYMENT.md).
+
 KursoFlow is a Next.js server application. Deploy it as a Render Web Service, not a static site.
 
 ## Web Service

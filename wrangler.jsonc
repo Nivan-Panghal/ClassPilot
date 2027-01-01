@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kursoflow",
+  "main": "./cloudflare-worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  // Keep variables that were added in the Cloudflare dashboard across deploys.
+  "keep_vars": true,
+  "vars": {
+    // Cloudflare sets this header itself; X-Forwarded-For can be forged by callers.
+    "CLIENT_IP_HEADER": "cf-connecting-ip",
+    // The free plan allows 50 outgoing requests per run; each job uses at least 3.
+    "FOLLOW_UP_BATCH_SIZE": "12",
+    // Workers cannot pin DNS for the website importer; it uses fetch instead.
+    "WEBSITE_DNS_PINNING": "off"
+  },
+  // Keep empty while Render's cron is running, or follow-ups are processed twice.
+  // At cutover use: ["*/5 * * * *"]
+  "triggers": { "crons": [] }
+}

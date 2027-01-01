@@ -21,8 +21,12 @@ export async function cancelFollowUpJob(accessToken:string,organizationId:string
  return rpc<boolean>('classpilot_cancel_follow_up',{target_organization:organizationId,target_task_id:taskId},accessToken);
 }
 export type ClaimedFollowUp={id:string;organization_id:string;task_id:string;due_at:string;attempts:number};
+function followUpBatchSize(){
+ const size=Number(process.env.FOLLOW_UP_BATCH_SIZE);
+ return Number.isInteger(size)&&size>=1&&size<=25?size:25;
+}
 export async function claimFollowUpJobs(){
- return rpc<ClaimedFollowUp[]>('classpilot_claim_follow_up_jobs',{batch_size:25},undefined,true);
+ return rpc<ClaimedFollowUp[]>('classpilot_claim_follow_up_jobs',{batch_size:followUpBatchSize()},undefined,true);
 }
 export async function finishFollowUpJob(id:string,succeeded:boolean,error?:string){
  return rpc<boolean>('classpilot_finish_follow_up_job',{target_job:id,succeeded,error_message:error??null},undefined,true);

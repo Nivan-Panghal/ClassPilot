@@ -2,11 +2,9 @@
 
 Billing is operated by the KursoFlow platform owner. There is no payment gateway and no automatic charging.
 
-> `database/013_kursoflow_manual_billing.sql` currently fails to run. See [known issues](KNOWN_ISSUES.md) before setting this up.
-
 ## Setup
 
-1. Apply migration 013 after the tenant foundation (once fixed).
+1. Apply migration 013 after the tenant foundation.
 2. Set `SUPABASE_SECRET_KEY` and `KURSOFLOW_BILLING_ADMIN_EMAILS` (comma-separated, case-insensitive) on the server.
 3. Sign in with a listed email and open `/admin/billing`. The account must also belong to an institute.
 

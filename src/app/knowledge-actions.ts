@@ -45,6 +45,23 @@ async function assertPublicHost(url:URL) {
     throw new Error('This website address is not publicly accessible.');
   return {address:addresses[0],family:isIP(addresses[0])};
 }
+// Cloudflare Workers cannot pin DNS (`lookup` is not implemented). Its fetch only
+// reaches the public internet, and the host is still checked before each request.
+async function fetchCheckedWebsite(url:URL) {
+  await assertPublicHost(url);
+  const response=await fetch(url,{
+    headers:{'User-Agent':'ClassPilotKnowledgeImporter/1.0','Accept':'text/html'},
+    redirect:'manual',cache:'no-store',signal:AbortSignal.timeout(10000),
+  });
+  if(response.status!==200||!response.body)throw new Error('Could not read this public website page.');
+  const chunks:Uint8Array[]=[];let size=0;
+  for await(const chunk of response.body as unknown as AsyncIterable<Uint8Array>){
+    size+=chunk.byteLength;
+    if(size>MAX_PAGE_BYTES)throw new Error('Website page is too large.');
+    chunks.push(chunk);
+  }
+  return {html:Buffer.concat(chunks).toString('utf8'),contentType:response.headers.get('content-type')||''};
+}
 async function fetchPinnedWebsite(url:URL) {
   const resolved=await assertPublicHost(url);
   return new Promise<{html:string;contentType:string}>((resolve,reject)=>{
@@ -107,7 +124,8 @@ async function crawlWebsite(start:URL) {
     if(seen.has(address))continue;
     seen.add(address);
     const url=new URL(address);
-    const response=await fetchPinnedWebsite(url);
+    const fetchPage=process.env.WEBSITE_DNS_PINNING==='off'?fetchCheckedWebsite:fetchPinnedWebsite;
+    const response=await fetchPage(url);
     if(!response.contentType.toLowerCase().includes('text/html'))continue;
     const text=cleanHtml(response.html);
     if(text.length>=80) {

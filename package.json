@@ -12,18 +12,22 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:smoke": "node scripts/smoke.mjs"
+    "test:smoke": "node scripts/smoke.mjs",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "npm run cf:build && wrangler dev",
+    "cf:deploy": "npm run cf:build && wrangler deploy"
   },
   "dependencies": {
     "lucide-react": "1.95.0",
     "next": "16.5.3",
+    "pdfjs-dist": "5.4.449",
     "postgres": "^3.4.11",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "zod": "^4.0.0",
-    "pdfjs-dist": "5.4.449"
+    "zod": "^4.0.0"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "1.21.2",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
@@ -33,6 +37,7 @@
     "picomatch": "^4.0.7",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3",
-    "vitest": "^4.0.0"
+    "vitest": "^4.0.0",
+    "wrangler": "4.177.0"
   }
 }
