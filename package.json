@@ -12,7 +12,12 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:smoke": "node scripts/smoke.mjs"
+    "test:smoke": "node scripts/smoke.mjs",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "npm run cf:build && wrangler dev",
+    "cf:deploy": "npm run cf:build && wrangler deploy",
+    "cf:typegen": "wrangler types cloudflare-env.d.ts",
+    "cf:smoke": "node scripts/cloudflare-smoke.mjs"
   },
   "dependencies": {
     "lucide-react": "1.95.0",

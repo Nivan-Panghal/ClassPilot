@@ -9,15 +9,11 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: classpilot-ci-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   quality-and-e2e:
     name: Typecheck, lint, unit and webhook E2E
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -26,8 +22,12 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Install dependencies
+      - name: Install application dependencies
         run: npm ci
+      - name: Install Cloudflare build tooling
+        run: npm install --no-save --package-lock=false @opennextjs/cloudflare@1.21.2 wrangler@4
+      - name: Verify Cloudflare adapter is available
+        run: node -e "require.resolve('@opennextjs/cloudflare/package.json')"
       - name: TypeScript
         run: npm run typecheck
       - name: ESLint
@@ -46,13 +46,42 @@ jobs:
           WHATSAPP_CREDENTIALS_ENCRYPTION_KEY: MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA=
           META_APP_ID: '123456789012345'
           META_APP_SECRET: ci-placeholder
-
+          WHATSAPP_WEBHOOK_VERIFY_TOKEN: ci-webhook-token
+      - name: Build for Cloudflare Workers
+        if: success()
+        run: npm run cf:build
+        env:
+          NEXT_PUBLIC_APP_URL: https://flow.kurso.in
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+          SUPABASE_SECRET_KEY: sb_secret_ci_placeholder
+          WHATSAPP_CREDENTIALS_ENCRYPTION_KEY: MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA=
+          META_APP_ID: '123456789012345'
+          META_APP_SECRET: ci-placeholder
+          WHATSAPP_WEBHOOK_VERIFY_TOKEN: ci-webhook-token
+      - name: Validate generated Worker bundle without deploying
+        if: success()
+        run: npx wrangler deploy --dry-run --outdir=/tmp/kursoflow-worker-dry-run
+      - name: Start local Cloudflare Workers runtime and smoke test
+        if: success()
+        run: npm run cf:smoke
+        env:
+          NEXT_PUBLIC_APP_URL: https://flow.kurso.in
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+          SUPABASE_SECRET_KEY: sb_secret_ci_placeholder
+          WHATSAPP_CREDENTIALS_ENCRYPTION_KEY: MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA=
+          META_APP_ID: '123456789012345'
+          META_APP_SECRET: ci-placeholder
+          WHATSAPP_WEBHOOK_VERIFY_TOKEN: ci-webhook-token
       - name: Production server smoke tests
+        if: always()
         run: npm run test:smoke
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
           SUPABASE_SECRET_KEY: sb_secret_ci_placeholder
-          WHATSAPP_CREDENTIALS_ENCRYPTION_KEY: MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA=
+          WHATSAPP_CREDENTIALS_ENCRYPTION_KEY: MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA=
           META_APP_ID: '123456789012345'
           META_APP_SECRET: ci-placeholder
+          WHATSAPP_WEBHOOK_VERIFY_TOKEN: ci-webhook-token
