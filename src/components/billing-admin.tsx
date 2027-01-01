@@ -19,7 +19,7 @@ export function BillingAdmin({initial}:{initial:{organizations:Org[];subscriptio
   const [orgId,setOrgId]=useState(initial.organizations[0]?.id??'');
   const [amount,setAmount]=useState('');
   const [description,setDescription]=useState('KursoFlow monthly subscription');
-  const [dueAt,setDueAt]=useState(new Date(Date.now()+7*86400000).toISOString().slice(0,10));
+  const [dueAt,setDueAt]=useState('');
   const [references,setReferences]=useState<Record<string,string>>({});
   const [methods,setMethods]=useState<Record<string,'upi'|'bank_transfer'|'other'>>({});
   const [notice,setNotice]=useState('');
