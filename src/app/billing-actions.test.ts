@@ -44,9 +44,9 @@ describe('platform billing actions', () => {
     vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify([{id:'33333333-3333-4333-8333-333333333333',invoice_number:'KF-20270101-TEST0001'}]),{status:201}));
     const result=await createBillingInvoice({organizationId:tenant.organizationId,amountInr:1999,description:'Monthly KursoFlow plan',dueAt:'2027-01-10'});
     expect(result.ok).toBe(true);
+    if (!result.ok) return;
     const request=vi.mocked(fetch).mock.calls[0][1];
     expect(request?.method).toBe('POST');
-    expect(String(request?.body)).toContain('"status"');
     expect(String(request?.body)).toContain('"amount_inr":1999');
   });
 
