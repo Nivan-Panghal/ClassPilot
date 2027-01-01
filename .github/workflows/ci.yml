@@ -60,6 +60,17 @@ jobs:
       - name: Validate generated Worker bundle without deploying
         if: success()
         run: npx wrangler deploy --dry-run --outdir=/tmp/kursoflow-worker-dry-run
+      - name: Start local Cloudflare Workers runtime and smoke test
+        if: success()
+        run: npm run cf:smoke
+        env:
+          NEXT_PUBLIC_APP_URL: https://flow.kurso.in
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+          SUPABASE_SECRET_KEY: sb_secret_ci_placeholder
+          WHATSAPP_CREDENTIALS_ENCRYPTION_KEY: MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA=
+          META_APP_ID: '123456789012345'
+          META_APP_SECRET: ci-placeholder
       - name: Production server smoke tests
         if: always()
         run: npm run test:smoke
