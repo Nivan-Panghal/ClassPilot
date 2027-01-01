@@ -1,6 +1,6 @@
 # Security controls and review status
 
-ClassPilot uses authenticated Supabase sessions and resolves the active institute from the signed-in user's memberships. The active-organization cookie is only a preference: server-side membership lookup determines the effective organization and role.
+KursoFlow uses authenticated Supabase sessions and resolves the active institute from the signed-in user's memberships. The active-organization cookie is only a preference: server-side membership lookup determines the effective organization and role.
 
 ## Current controls
 
@@ -9,6 +9,8 @@ ClassPilot uses authenticated Supabase sessions and resolves the active institut
 - Team administration RPCs check the caller's membership and role, protect the owner account, and prevent admins from changing or removing other administrators.
 - Invitation acceptance is granted only after Supabase Auth confirms the invited email. Pending invitations expire after seven days and can be revoked.
 - Team invitation and membership lifecycle changes are recorded in the tenant audit history by database triggers. The history is capped at the most recent 2,000 events per workspace and remains subject to the configured retention policy.
+- Billing actions require a signed-in email listed in `KURSOFLOW_BILLING_ADMIN_EMAILS`; billing tables are granted only to `service_role`.
+- Google sign-in uses the PKCE flow with a short-lived HTTP-only verifier cookie.
 - WhatsApp credentials are stored encrypted per institute; webhook routing is server-side.
 - Knowledge Hub import, review and deletion server actions require an authenticated owner, admin or manager; agent and unauthenticated calls are rejected before content processing.
 - Server-only credentials must remain in the deployment environment and must never be exposed to browser code.

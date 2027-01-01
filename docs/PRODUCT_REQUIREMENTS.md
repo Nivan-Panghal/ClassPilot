@@ -1,6 +1,6 @@
 # Product requirements
 
-ClassPilot is a configurable admissions and enquiry workspace for education and training institutes. It supports different program types without subject-specific assumptions.
+KursoFlow is a configurable admissions and enquiry workspace for education and training institutes. It supports different program types without subject-specific assumptions.
 
 The initial product focuses on prospective-student enquiries, conversations and follow-ups. Attendance, fee collection, examinations and payroll are outside the initial product scope.
 
@@ -23,4 +23,4 @@ An institute should be able to set up its profile, programs, knowledge, staff an
 
 ## Current boundaries
 
-The local workspace demonstrates the core operational flows with fictional data. Account onboarding, live channels, organization isolation, background processing and production operations remain future work. No admissions outcomes are guaranteed.
+See [features and user flows](FEATURES_AND_FLOWS.md) for what is implemented. Still outstanding: Meta Embedded Signup and approved templates, automatic outbound messaging, a configurable pipeline (stages are fixed), billing enforcement, password reset, and the production operations checks. No admissions outcomes are guaranteed.

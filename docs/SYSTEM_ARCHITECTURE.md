@@ -1,13 +1,17 @@
 # System architecture
 
-## Current implementation
+KursoFlow is a Next.js App Router application. Internal names (package, database functions, schema, cookies prefixed `cp_`) still use the earlier name, ClassPilot.
 
-The application is a Next.js App Router modular monolith. Server components load the local workspace from SQLite. Client components render the application shell and interactive forms. Server actions validate and persist edits. Domain types and the development knowledge matcher live in `src/lib/domain.ts`. CSV parsing lives in `src/lib/csv.ts`.
+## Components
 
-The store keeps a single workspace document in a transaction. It uses SQLite by default and PostgreSQL when `DATABASE_URL` is set. PostgreSQL storage requires `database/002_workspace_documents.sql`. This is suitable for local iteration and does not support multi-tenant production operation.
+- **Pages and components** (`src/app`, `src/components`): server components load the tenant workspace; client components render it.
+- **Server actions** (`src/app/*actions.ts`): validate input, check the session and role, and persist changes.
+- **Route handlers:** `/auth/google`, `/auth/callback`, `/api/public/enquiries`, `/api/webhooks/whatsapp`, `/api/cron/follow-ups`, `/api/cron/retention`, `/api/health`.
+- **Proxy** (`src/proxy.ts`): refreshes Supabase sessions.
+- **Supabase:** Auth, plus Postgres reached through PostgREST RPCs and, for billing, tables.
+- **External services:** Meta WhatsApp Cloud API and Cloudflare Workers AI.
+- **Hosting:** Render ([deployment](DEPLOYMENT.md)).
 
-## Intended direction
+## Data access
 
-Move domain data to PostgreSQL on Supabase. Separate repositories for organizations, programs, CRM, conversations, tasks and knowledge. Add provider adapters for WhatsApp and AI, and durable jobs for ingestion and delivery. Use explicit configuration status for unavailable integrations.
-
-The proposed relational entities are outlined in `database/001_domain_draft.sql`. The application currently uses the separate document table from `database/002_workspace_documents.sql`.
+Each institute has one JSON workspace document. `src/lib/store.ts` reads it and writes it back with an `updated_at` check, retrying on conflict. Signed-in requests use the user's token; the webhook and follow-up worker use service-role RPCs. See [database design](DATABASE_DESIGN.md).

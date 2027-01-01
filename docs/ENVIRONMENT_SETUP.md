@@ -23,6 +23,10 @@ Set these values in the local `.env.local` and in the Render Web Service environ
 
 The secret key must remain server-side. Never prefix it with `NEXT_PUBLIC_`, expose it to browser code, commit it, or paste it into support messages. Supabase's modern `sb_secret_...` key replaces the legacy `service_role` JWT for server-side access. The app retains a legacy environment-variable fallback for migration compatibility, but new deployments should configure `SUPABASE_SECRET_KEY`.
 
+## Sign-in providers
+
+Email and password work with Supabase Auth's email provider. For Google sign-in, enable the Google provider in Supabase Authentication and add `<app origin>/auth/callback` to the allowed redirect URLs (also for local development).
+
 ## Other server-side services
 
 Configure only the integrations enabled for your deployment:
@@ -32,19 +36,20 @@ Configure only the integrations enabled for your deployment:
 - `META_APP_ID`, `META_APP_SECRET`, `META_GRAPH_API_VERSION` and `WHATSAPP_WEBHOOK_VERIFY_TOKEN` for Meta webhook verification and WhatsApp operations.
 - `CRON_SECRET`: at least 32 random characters. The scheduled request must send `Authorization: Bearer <CRON_SECRET>`.
 - `PUBLIC_ENQUIRY_RATE_LIMIT_SECRET`: server-only secret used to protect public enquiry submissions.
-- `NEXT_PUBLIC_APP_URL`: canonical public app URL.
+- `NEXT_PUBLIC_APP_URL`: canonical public app URL. Used for Google sign-in redirects, invitation links and the public enquiry origin check.
+- `KURSOFLOW_BILLING_ADMIN_EMAILS`: comma-separated emails allowed to use `/admin/billing`.
 
 Keep every secret in the host's secret/environment settings. Do not share secret values in chat, screenshots, issue trackers or source control.
 
 ## WhatsApp setup
 
-Each institute connects its own WhatsApp Business account and phone number from Workspace → WhatsApp setup. The app encrypts the supplied access token before storing it. The older `WHATSAPP_TEST_*` variables are retained only for the pinned development webhook compatibility path; they are not the per-institute connection configuration.
+Each institute connects its own WhatsApp Business account and phone number from Workspace → Connections. The app encrypts the supplied access token before storing it. The older `WHATSAPP_TEST_*` variables are retained only for the pinned development webhook compatibility path; they are not the per-institute connection configuration.
 
 Meta app review, advanced permissions and Embedded Signup are separate Meta onboarding requirements. The current manual connection flow does not remove those requirements for production onboarding.
 
 ## Database migrations
 
-Read [the migration inventory](MIGRATIONS.md) before applying SQL. Apply migrations only after checking their prerequisites and whether the objects already exist. The durable follow-up worker requires migration 009. Automatic audit retention requires migration 010 after 009.
+Read [the migration inventory](MIGRATIONS.md) before applying SQL. Apply migrations only after checking their prerequisites and whether the objects already exist. The durable follow-up worker requires migration 009. Automatic audit retention requires migration 010 after 009. Billing requires migration 013.
 
 ## Quality checks
 

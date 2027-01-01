@@ -4,7 +4,7 @@
 
 Each institute has a public form at `/enquire/{organization-id}`. The organization UUID is a public routing identifier, not an authentication secret. The form exposes only the institute name and programme names. Submissions are resolved server-side to exactly that organization and create a lead plus a Website conversation in its workspace.
 
-The Integrations page also generates an institute-specific website widget snippet. The generated script includes the organization ID and opens the same public form in an iframe. Each institute must use its own generated snippet; the generic `/enquire` route is only an explanation page and is not a working destination for the widget.
+The Connections page also generates an institute-specific website widget snippet. The generated script includes the organization ID and opens the same public form in an iframe. Each institute must use its own generated snippet; the generic `/enquire` route is only an explanation page and is not a working destination for the widget.
 
 ## Security boundaries
 
@@ -27,7 +27,7 @@ The repository contains two historical scripts whose filenames begin with `006_`
 3. Apply `database/006_tenant_public_enquiry_forms.sql` once if its rate-limit table and public enquiry RPCs are not already present. It is independent of the team-invitations migration.
 4. Set `NEXT_PUBLIC_APP_URL` to the exact deployed HTTPS origin (for example, your Render service URL or verified custom domain). The API rejects requests from any other origin.
 5. Set `PUBLIC_ENQUIRY_RATE_LIMIT_SECRET` in Render to a randomly generated secret of at least 32 characters. Keep it server-only and do not commit or share it.
-6. Deploy the app, then copy the public form link or generate the website widget snippet from Workspace → Integrations.
-7. Add the generated snippet to the institute website, then submit one test enquiry and confirm it appears only in that institute's Leads and Inbox.
+6. Deploy the app, then copy the public form link or generate the website widget snippet from Workspace → Connections.
+7. Add the generated snippet to the institute website, then submit one test enquiry and confirm it appears only in that institute's Enquiries and Messages.
 
 The generated widget snippet is bound to one institute. If the institute changes, generate a new snippet from that institute's workspace.

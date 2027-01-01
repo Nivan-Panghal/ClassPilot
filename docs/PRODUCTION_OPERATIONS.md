@@ -1,6 +1,6 @@
 # Production operations runbook
 
-This runbook is for the person operating the ClassPilot Render, Supabase, Meta and AI accounts. It is a response guide, not evidence that production monitoring or backups have already been configured.
+This runbook is for the person operating the KursoFlow Render, Supabase, Meta and AI accounts. It is a response guide, not evidence that production monitoring or backups have already been configured.
 
 ## 1. Service ownership and access
 
@@ -29,7 +29,7 @@ Configure alerts in the provider dashboards or an approved monitoring service. V
 | Database | Provider CPU/storage/connection saturation or backup failure | Check Supabase incidents, query/connection load and backup status; escalate before attempting restore. |
 | TLS/domain | Certificate renewal or domain verification warning | Check DNS and Render domain status; do not replace service DNS records with guessed values. |
 
-Thresholds above are starting recommendations, not measured ClassPilot baselines. Tune them after observing real traffic. Alert on symptoms and delivery failures, not only server uptime.
+Thresholds above are starting recommendations, not measured KursoFlow baselines. Tune them after observing real traffic. Alert on symptoms and delivery failures, not only server uptime.
 
 ## 3. Daily and weekly checks
 
@@ -93,6 +93,6 @@ Use synthetic test contacts and a dedicated test institute/number wherever possi
 
 ## 8. Release gate
 
-Do not treat ClassPilot as production-ready until the owner has recorded completion of live domain/TLS and Supabase redirect verification, live Meta and AI integration checks, backup restore rehearsal and RTO/RPO, monitoring/alert delivery tests, privacy/terms/support/commercial review, and final full-product acceptance across two institutes and all relevant roles.
+Do not treat KursoFlow as production-ready until the owner has recorded completion of live domain/TLS and Supabase redirect verification, live Meta and AI integration checks, backup restore rehearsal and RTO/RPO, monitoring/alert delivery tests, privacy/terms/support/commercial review, and final full-product acceptance across two institutes and all relevant roles.
 
 A green CI pipeline proves repository checks only. It does not prove live provider availability, DNS, backups, monitoring or legal compliance.

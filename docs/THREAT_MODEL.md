@@ -1,4 +1,4 @@
-# ClassPilot threat model
+# KursoFlow threat model
 
 ## Assets
 
@@ -25,6 +25,7 @@
 | Invitation abuse | Validated email/role, seven-day expiry, revocation, confirmed-email acceptance and owner-only admin invitations | Test expired, revoked, duplicate, changed-email and concurrent acceptance cases |
 | Secret exposure | Server-only environment variables and encrypted institute WhatsApp credentials | Review deployment configuration, logs and build artifacts |
 | Forged or replayed webhooks | Signature verification, event deduplication and per-phone tenant routing | Verify replay and malformed-signature behavior with provider fixtures |
+| Unauthorized billing changes | Server-side administrator email allowlist; billing tables granted to `service_role` only | Review who is listed; test non-admin access |
 | Audit tampering or omission | Team lifecycle audit events are appended in database triggers; retention cleanup is service-role-only | Review all other sensitive actions for audit coverage and test retention boundaries |
 
 ## Production gate

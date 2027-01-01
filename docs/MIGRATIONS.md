@@ -25,6 +25,14 @@ This repository has accumulated SQL scripts from several independently developed
  
 The public enquiry and team invitation scripts both have the `006_` prefix but create different objects. They may be applied independently after their prerequisites. The public enquiry SQL is required only if the corresponding table and RPCs are not already installed.
 
+## Billing
+
+| Script | Purpose | Prerequisite |
+| --- | --- | --- |
+| `013_kursoflow_manual_billing.sql` | Trial and invoice tables, new-institute trial trigger, payment verification RPC | 003 |
+
+013 currently has a syntax error and will not run; see [known issues](KNOWN_ISSUES.md).
+
 ## Historical local-development scripts
 
 - `001_domain_draft.sql` is a relational design draft, not part of the current tenant rollout.

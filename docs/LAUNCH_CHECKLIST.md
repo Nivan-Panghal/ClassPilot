@@ -17,6 +17,7 @@ This checklist is the release gate for the first real institute. A merged pull r
 - [ ] Confirm migrations 003–010 and the feature-specific 006 migrations are installed where required.
 - [ ] Confirm migration 011 is installed if durable follow-up jobs are enabled; it is tracked in this repository for repeatable recovery.
 - [ ] Confirm migration 012 team security audit is installed if team audit events are enabled.
+- [ ] Fix and apply migration 013 if billing is used, and resolve the high-priority items in [known issues](KNOWN_ISSUES.md).
 - [ ] Confirm RLS, RPC grants and role checks in Supabase; verify one institute cannot read or change another institute's data.
 - [ ] Confirm backup schedule and perform a restore rehearsal before storing real student data.
 
@@ -40,6 +41,7 @@ This checklist is the release gate for the first real institute. A merged pull r
 - [ ] Verify scheduled follow-up notifications and retry/recovery behavior.
 - [ ] Review AI reply suggestions and qualification suggestions; verify staff approval is required before sending or saving.
 - [ ] Connect an institute's own WhatsApp Business number and verify inbound/outbound message handling, webhook status updates and tenant separation.
+- [ ] Verify Google sign-in, and billing invoice and payment verification.
 - [ ] Verify analytics date ranges, report definitions and CSV export.
 - [ ] Verify workspace export, audit history and retention settings.
 - [ ] Test responsive layouts and empty/error/loading states on supported devices.

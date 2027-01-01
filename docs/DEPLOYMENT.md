@@ -1,6 +1,6 @@
 # Render deployment
 
-ClassPilot is a Next.js server application. Deploy it as a Render Web Service, not a static site.
+KursoFlow is a Next.js server application. Deploy it as a Render Web Service, not a static site.
 
 ## Web Service
 
@@ -11,6 +11,8 @@ ClassPilot is a Next.js server application. Deploy it as a Render Web Service, n
 - Health check path: `/api/health`
 
 Configure the Supabase URL, publishable key and server-only `SUPABASE_SECRET_KEY` as described in [environment setup](ENVIRONMENT_SETUP.md). Also configure the required AI, WhatsApp encryption, Meta webhook and rate-limit variables for the features enabled in the deployment.
+
+For billing administration, set `KURSOFLOW_BILLING_ADMIN_EMAILS` and see [billing](BILLING.md).
 
 Never put `SUPABASE_SECRET_KEY`, Meta secrets, WhatsApp access tokens, `CRON_SECRET` or encryption keys in `NEXT_PUBLIC_*` variables or source control.
 
@@ -23,7 +25,7 @@ Use the final domain selected by the product owner; do not configure a provision
 3. Render will display the DNS record type, name and target required for that service. Copy those exact values into the domain registrar's DNS panel. Do not reuse generic IP addresses or DNS targets from another Render service; the values shown for this service are authoritative.
 4. Wait until Render reports the domain as verified and its TLS certificate is issued. Enable HTTPS redirection/Force HTTPS if offered for the service.
 5. Set `NEXT_PUBLIC_APP_URL` in the Render Web Service environment to the canonical HTTPS origin (for example, `https://app.example.in`, replacing it with the domain actually selected), then redeploy.
-6. In Supabase Authentication → URL Configuration, set the Site URL to that same canonical origin and add the exact production redirect URL `https://<canonical-host>/login`. Keep local/preview redirect URLs only where they are still needed.
+6. In Supabase Authentication → URL Configuration, set the Site URL to that same canonical origin and add the exact production redirect URLs `https://<canonical-host>/login` and `https://<canonical-host>/auth/callback` (Google sign-in). Keep local/preview redirect URLs only where they are still needed.
 7. Set the Meta WhatsApp webhook callback to `https://<canonical-host>/api/webhooks/whatsapp`; use the same verification token in Render and Meta.
 8. Confirm the scheduled Render Cron Job calls `https://<canonical-host>/api/cron/follow-ups` every five minutes with the configured bearer secret.
 9. Verify `https://<canonical-host>/api/health`, sign-in, sign-out, invitation links, public enquiry forms, webhook verification and redirects over HTTPS.
