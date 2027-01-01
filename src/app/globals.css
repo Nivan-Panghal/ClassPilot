@@ -810,3 +810,35 @@ th,td{border-bottom-color:var(--color-border)}
 .whatsapp-connected-list>.card-head h3{font-size:16px}
 .whatsapp-connected-list>.card-head p{color:var(--muted);font-size:12px;margin-top:3px}
 @media(max-width:640px){.whatsapp-guide{padding:14px}.whatsapp-webhook-note{align-items:flex-start;flex-direction:column}.whatsapp-webhook-note .btn{width:100%}.whatsapp-connect-form-wrap .whatsapp-connect-form{padding:13px}.whatsapp-connection-row{align-items:flex-start;flex-direction:column}.whatsapp-connection-actions{width:100%}}
+
+
+/* Platform billing administration */
+.billing-admin{max-width:1180px;margin:0 auto;padding:38px 28px 64px;display:grid;gap:20px;color:var(--color-text)}
+.billing-header{display:flex;align-items:flex-end;justify-content:space-between;gap:18px}
+.billing-eyebrow{font-size:10px;font-weight:750;letter-spacing:1.5px;color:var(--color-primary);margin-bottom:8px}
+.billing-header p{color:var(--color-text-secondary);margin-top:8px;font-size:14px}
+.billing-note{padding:15px 17px;border:1px solid var(--color-primary-tint);border-radius:12px;background:var(--color-primary-soft);color:var(--color-text-secondary);line-height:1.6}
+.billing-note b{color:var(--color-text)}
+.billing-card{padding:21px;display:grid;gap:16px}
+.billing-card h2{font-size:18px}
+.billing-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.billing-form label{display:grid;gap:7px;font-size:12px;font-weight:650;color:var(--color-text-secondary)}
+.billing-form input,.billing-verify input{min-width:0;border:1px solid var(--border);border-radius:8px;padding:10px 11px;background:var(--color-primary-soft);color:var(--color-text)}
+.billing-form select,.billing-verify select{width:100%}
+.billing-table-wrap{overflow-x:auto}
+.billing-table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}
+.billing-table th,.billing-table td{padding:12px 10px;border-bottom:1px solid var(--border);font-size:13px}
+.billing-table th{color:var(--color-text-secondary);font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+.billing-status{display:inline-flex;padding:4px 9px;border-radius:20px;font-size:11px;font-weight:700;text-transform:capitalize;background:var(--color-primary-tint);color:var(--color-text)}
+.billing-active,.billing-paid{background:var(--color-success-soft);color:var(--color-success)}
+.billing-trial,.billing-pending{background:var(--color-warning-soft);color:var(--color-warning)}
+.billing-expired,.billing-suspended,.billing-void{background:var(--color-danger-soft);color:var(--color-danger)}
+.billing-invoices{display:grid;gap:12px}
+.billing-invoice{padding:15px;border:1px solid var(--border);border-radius:11px;display:grid;gap:12px;min-width:0}
+.billing-invoice-top{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+.billing-invoice-top p,.billing-meta{font-size:12px;color:var(--color-text-secondary);margin-top:4px}
+.billing-invoice-top strong{font-size:17px}
+.billing-verify{display:grid;grid-template-columns:150px minmax(160px,1fr) auto;gap:9px;align-items:center}
+.billing-notice{padding:12px 15px;border-radius:9px;background:var(--color-primary-soft);border:1px solid var(--color-primary-tint);color:var(--color-text)}
+.billing-footer{font-size:12px;color:var(--color-text-secondary)}
+@media(max-width:700px){.billing-admin{padding:25px 15px 42px}.billing-header{align-items:flex-start;flex-direction:column}.billing-form{grid-template-columns:1fr}.billing-verify{grid-template-columns:1fr}.billing-invoice-top{align-items:flex-start;flex-direction:column}.billing-card{padding:16px}}
