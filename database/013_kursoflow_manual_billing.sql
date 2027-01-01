@@ -76,7 +76,7 @@ returns void
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   target_org uuid;
 begin
@@ -108,7 +108,7 @@ begin
       current_period_ends_at = greatest(coalesce(public.kursoflow_subscriptions.current_period_ends_at,now()),now()) + interval '30 days',
       updated_at = now();
 end;
-$;
+$$;
 
 revoke all on function public.kursoflow_start_trial_for_new_organization() from public, anon, authenticated;
 revoke all on function public.kursoflow_mark_invoice_paid(uuid,text,text,text) from public, anon, authenticated;
