@@ -31,7 +31,14 @@ describe('platform billing actions', () => {
     const result=await getBillingOverview();
     expect(result.ok).toBe(true);
     expect(vi.mocked(fetch)).toHaveBeenCalledTimes(3);
-    expect(vi.mocked(fetch).mock.calls[0][1]?.headers).toMatchObject({apikey:'sb_secret_test',Authorization:'Bearer sb_secret_test','Accept-Profile':'classpilot'});
+    const [url,init]=vi.mocked(fetch).mock.calls[0];
+    expect(String(url)).toContain('/rest/v1/rpc/kursoflow_list_organizations');
+    for (const call of vi.mocked(fetch).mock.calls) {
+      expect(call[1]?.headers).toMatchObject({apikey:'sb_secret_test'});
+      expect(call[1]?.headers).not.toHaveProperty('Authorization');
+      expect(call[1]?.headers).not.toHaveProperty('Accept-Profile');
+    }
+    expect(init?.method).toBe('POST');
   });
 
   it('validates invoice input before database writes', async () => {

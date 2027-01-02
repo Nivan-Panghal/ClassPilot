@@ -1,6 +1,7 @@
 'use server';
 
 import { requireTenantContext } from '@/lib/supabase-auth';
+import { buildSupabaseAdminHeaders } from '@/lib/supabase-headers';
 
 type Organization = { id: string; name: string };
 type Subscription = { organization_id: string; status: string; trial_started_at: string; trial_ends_at: string; current_period_ends_at: string | null };
@@ -28,8 +29,7 @@ async function dbRequest<T>(url: string, key: string, path: string, init?: Reque
     ...init,
     cache: 'no-store',
     headers: {
-      apikey: key,
-      Authorization: 'Bearer ' + key,
+      ...buildSupabaseAdminHeaders(key),
       'Content-Type': 'application/json',
       ...(init?.headers || {}),
     },
@@ -43,7 +43,7 @@ export async function getBillingOverview() {
   try {
     const { tenant, url, key } = await requireBillingAdmin();
     const [organizations, subscriptions, invoices] = await Promise.all([
-      dbRequest<Organization[]>(url,key,'organizations?select=id,name&order=created_at.desc', { headers: { 'Accept-Profile': 'classpilot' } }),
+      dbRequest<Organization[]>(url,key,'rpc/kursoflow_list_organizations', { method: 'POST', body: '{}' }),
       dbRequest<Subscription[]>(url,key,'kursoflow_subscriptions?select=organization_id,status,trial_started_at,trial_ends_at,current_period_ends_at'),
       dbRequest<Invoice[]>(url,key,'kursoflow_invoices?select=id,organization_id,invoice_number,amount_inr,description,status,issued_at,due_at,paid_at,payment_method,payment_reference,verified_by&order=created_at.desc'),
     ]);

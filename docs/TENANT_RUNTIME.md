@@ -67,23 +67,23 @@ Test with two distinct Supabase Auth users and two organizations:
 
 ## Workspace role permissions
 
-Migration `005_role_enforced_workspace_writes.sql` enforces these limits in the database RPC. The browser UI is not the security boundary.
+Migration `005_role_enforced_workspace_writes.sql` and `014_team_role_writes_and_billing_access.sql` enforce these limits in the database RPC. The browser UI is not the security boundary.
 
 | Membership role | Workspace fields allowed to change |
 |---|---|
-| Agent | Leads, tasks, conversations, messages, activity timeline |
-| Manager | Agent fields plus programmes, approved knowledge, automation rules |
+| Agent | Leads, tasks, conversations, messages, activity timeline; may add their own audit events and clear pending WhatsApp delivery statuses |
+| Manager | Agent access plus programmes, knowledge and its sources, automation rules |
 | Admin / Owner | All workspace fields |
 
 Direct authenticated INSERT/UPDATE/DELETE access to `classpilot.organization_workspaces` is revoked. Workspace writes must go through the role-checking RPC. Organization membership changes are not available through direct client writes; invitations and membership administration go through the role-checked RPCs in the team migration.
 
 Apply migration 005 only after 004. Test each role with separate Auth accounts before onboarding staff:
 
-- Agent: a lead/task update succeeds; an institute profile, programme, FAQ, team, or automation-rule change is rejected.
+- Agent: a lead/task update and its reminder succeed; an institute profile, programme, FAQ, team, or automation-rule change is rejected.
 - Manager: operational, programme, FAQ, and automation-rule changes succeed; institute profile, team, and WhatsApp-plan changes are rejected.
 - Admin and owner: authorized workspace changes succeed.
 - Every role: direct REST INSERT/UPDATE/DELETE against the workspace table is denied; another organization's workspace remains inaccessible.
 
-The application does not yet fully match these limits: some agent and manager actions also write other keys. See [known issues](KNOWN_ISSUES.md).
+For agents and managers the audit history is append-only: new events must carry their own email and role, and existing events cannot be edited or removed (except the oldest beyond the 5,000 cap). Every institute member, including agents, can schedule and cancel follow-up reminders.
 
 Run these checks using each user's real Supabase session JWT, not the SQL Editor's elevated database session. The SQL-level checks are authoritative even if someone bypasses the UI and calls the RPC directly.

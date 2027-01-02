@@ -49,7 +49,7 @@ Meta app review, advanced permissions and Embedded Signup are separate Meta onbo
 
 ## Database migrations
 
-Read [the migration inventory](MIGRATIONS.md) before applying SQL. Apply migrations only after checking their prerequisites and whether the objects already exist. The durable follow-up worker requires migration 009. Automatic audit retention requires migration 010 after 009. Billing requires migration 013.
+Read [the migration inventory](MIGRATIONS.md) before applying SQL. Apply migrations only after checking their prerequisites and whether the objects already exist. The durable follow-up worker requires migration 009. Automatic audit retention requires migration 010 after 009. Billing requires migration 013. Migration 014 is needed for agent and manager saves and for the billing page.
 
 ## Quality checks
 

@@ -22,6 +22,7 @@ This repository has accumulated SQL scripts from several independently developed
 | `009_durable_follow_up_jobs.sql` | Durable scheduled follow-up queue, atomic claiming and bounded retries | 003, 004 and 005 |
 | `010_automated_audit_retention.sql` | Tenant-wide scheduled audit-event retention cleanup | 003 and 004; run after 009 |
 | `011_follow_up_retry_recovery.sql` | Re-queue open follow-ups and recover jobs abandoned during their final attempt | 009 |
+| `014_team_role_writes_and_billing_access.sql` | Agent and manager saves, agent reminders, server-only institute list for billing | 005, 009, 011, 013 |
  
 The public enquiry and team invitation scripts both have the `006_` prefix but create different objects. They may be applied independently after their prerequisites. The public enquiry SQL is required only if the corresponding table and RPCs are not already installed.
 
@@ -31,7 +32,7 @@ The public enquiry and team invitation scripts both have the `006_` prefix but c
 | --- | --- | --- |
 | `013_kursoflow_manual_billing.sql` | Trial and invoice tables, new-institute trial trigger, payment verification RPC | 003 |
 
-013 currently has a syntax error and will not run; see [known issues](KNOWN_ISSUES.md).
+The billing page also needs `014_team_role_writes_and_billing_access.sql`. Do not re-run 005, 009 or 011 after 014, because they would restore the older rules.
 
 ## Historical local-development scripts
 
